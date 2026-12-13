@@ -5,6 +5,7 @@ namespace Core\ORM;
 use Core\Exceptions\ORMException;
 use Core\Exceptions\ORMMappingException;
 use Core\Facades\App;
+use Core\ORM\Attributes\Column;
 use Core\ORM\Traits\FindsModels;
 use Core\ORM\Traits\MapsRowToModel;
 
@@ -14,12 +15,39 @@ abstract class Model
     use MapsRowToModel;
     use FindsModels;
 
+    #[Column]
+    public readonly int $id;
+
     /**
      * Name of the table this model represents.
      *
      * @var string
      */
     protected static string $table;
+
+    /**
+     * Creates a new model instance from an object.
+     *
+     * Does not save to the database.
+     *
+     * @param array<string,mixed> $data
+     *
+     * @return static The created model instance.
+     *
+     * @throws ORMException
+     */
+    public static function new(array $data): static
+    {
+        $model = new static();
+
+        try {
+            self::mapRowToModel($model, $row);
+        } catch (ORMMappingException $e) {
+            throw ORMException::from($e, "Failed to create model: {$e->getMessage()}");
+        }
+
+        return $model;
+    }
 
     /**
      * @inheritDoc
@@ -54,34 +82,40 @@ abstract class Model
 
         /** @var static[] $models */
         $models = [];
-        foreach($rows as $row)
-        {
-            $model = new static();
-
-            try {
-                self::mapRowToModel($model, $row);
-            } catch (ORMMappingException $e) {
-                throw ORMException::from($e, "Failed to create model: {$e->getMessage()}");
-            }
-
-            $models[] = $model;
+        foreach($rows as $row) {
+            $models[] = static::new($row);
         }
-
         return $models;
     }
 
-    public function insert(): void
+    /**
+     * Runs an INSERT or UPDATE query on the database.
+     *
+     * @return void
+     */
+    public function save(): void
     {
+        // ID can only be retrieved (readonly), therefore its absence
+        // means that a Model instance was newly created.
+        $isNew = !isset($this->id);
 
-    }
+        $query = $isNew
+            ? implode(' ', array_filter([
+                'INSERT INTO', static::$table,
+                '(', implode(', ', array_keys($data)), ')',
+                'VALUES',
+                '(', implode(', ', array_values($data)), ')'
+            ]))
+            : implode(' ', array_filter([
+                'UPDATE', static::$table,
+                'SET',
+                implode(' = ', )
+            ]));
 
-    public function update(): void
-    {
 
-    }
 
-    public function delete(): void
-    {
-
+        $query = implode(' ', array_filter([
+            'INSERT INTO', static::$table,
+        ]));
     }
 }

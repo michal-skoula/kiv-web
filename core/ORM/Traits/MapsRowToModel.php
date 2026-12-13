@@ -26,15 +26,15 @@ trait MapsRowToModel
     private static array $mappingCache;
 
     /**
-     * @param array<string, mixed> $tableRow
+     * @param array<string, mixed> $data
      *
      * @throws ORMMappingException
      */
-    protected static function mapRowToModel(Model $model, array $tableRow): void
+    protected static function mapRowToModel(Model $model, array $data): void
     {
         $reflector = new ReflectionClass($model);
 
-        foreach($tableRow as $column => $value)
+        foreach($data as $column => $value)
         {
             try {
                 $property = $reflector->getProperty($column);
