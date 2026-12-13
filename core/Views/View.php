@@ -2,10 +2,7 @@
 
 namespace Core\Views;
 
-class View
+interface View
 {
-    public static function render(): void
-    {
-        //todo: implement
-    }
+    public function render(): void;
 }

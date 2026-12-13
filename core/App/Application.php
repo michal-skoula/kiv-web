@@ -13,6 +13,9 @@ use Dotenv\Dotenv;
 use PDOException;
 use Pdo\Sqlite;
 use Throwable;
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
+use Twig\Loader\LoaderInterface;
 use ValueError;
 
 final readonly class Application
@@ -27,16 +30,24 @@ final readonly class Application
     public string $environment;
 
     /**
-     * @var Sqlite $db Connected database instance.
+     * Connected database instance.
+     *
+     * @var Sqlite
      */
     public SQLite $db;
 
     /**
-     * @var Logger Configured logger.
+     * Configured logger.
+     *
+     * @var Logger
      */
     public Logger $logger;
 
-    /** @var Router Application router. */
+    /**
+     * Application router.
+     *
+     * @var Router
+     */
     public Router $router;
 
     /**
@@ -45,6 +56,13 @@ final readonly class Application
      * @var PathsManager
      */
     public PathsManager $paths;
+
+    /**
+     * Configured Twig environment.
+     *
+     * @var Environment
+     */
+    public Environment $twig;
 
     /**
      * Builds the application and initializes facades.
@@ -77,6 +95,7 @@ final readonly class Application
         $this->bootstrapEnv($customArgs);
         $this->bootstrapLogger();
         $this->bootstrapDb();
+        $this->bootstrapTemplating();
     }
 
     /**
@@ -139,6 +158,19 @@ final readonly class Application
         }
 
         $this->logger = new Logger($logLevel);
+    }
+
+    private function bootstrapTemplating(): void
+    {
+        if(! file_exists($this->paths->getTemplatesDir())) {
+            return;
+        }
+        $loader = new FilesystemLoader($this->paths->getTemplatesDir());
+        $twig = new Environment($loader, [
+             'debug' => true
+        ]);
+
+        $this->twig = $twig;
     }
 
     /**

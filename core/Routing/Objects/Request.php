@@ -90,7 +90,9 @@ final class Request implements Arrayable
     private static function normalizeHeaderKey(string $key, bool $stripHtmlPrefix): string
     {
         $offset = $stripHtmlPrefix ? 5 : 0;
-        return strtolower(str_replace('_', '-', substr($key, $offset)));
+        return substr($key, $offset)
+                |> (fn($x) => str_replace('_', '-', $x))
+                |> strtolower(...);
     }
 
     public function toArray(): array

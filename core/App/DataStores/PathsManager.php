@@ -40,6 +40,9 @@ final class PathsManager
      */
     private string $migrations;
 
+    /** @var string Twig templates directory. */
+    private string $templates;
+
     public function __construct(string $appRoot)
     {
         $this->appRoot = $this->normalizePath($appRoot);
@@ -81,6 +84,12 @@ final class PathsManager
         return $this;
     }
 
+    public function setTemplatesPath(string $path): self
+    {
+        $this->templates = $path;
+        return $this;
+    }
+
     /**
      * Produces an absolute path **WITHOUT A TRAILING SLASH** from a
      * relative one, or returns null if non-existent or undefined.
@@ -106,11 +115,21 @@ final class PathsManager
 
     public function getMigrationFile(string $filename): string
     {
-        return $this->pathTo($this->migrations . '/' . $filename);
+        return $this->pathTo($this->migrations . DIRECTORY_SEPARATOR . $filename);
     }
 
     public function getRoutesFile(): string
     {
         return $this->pathTo($this->routes);
+    }
+
+    public function getTemplatesDir(): string
+    {
+        return $this->pathTo($this->templates);
+    }
+
+    public function getTemplateFile(string $filename): string
+    {
+        return $this->pathTo($this->templates . DIRECTORY_SEPARATOR . $filename);
     }
 }

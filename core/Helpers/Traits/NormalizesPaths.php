@@ -18,6 +18,6 @@ trait NormalizesPaths
      */
     public static function normalizePath(string $path): string
     {
-        return '/' . trim($path, '/');
+        return DIRECTORY_SEPARATOR . trim($path, DIRECTORY_SEPARATOR);
     }
 }
