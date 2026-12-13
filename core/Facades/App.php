@@ -4,9 +4,11 @@ namespace Core\Facades;
 
 use Core\App\Application;
 use Core\App\DataStores\PathsManager;
+use Core\Exceptions\ViewException;
 use Core\Logging\Logger;
 use Core\Routing\Objects\Router;
 use Pdo\Sqlite;
+use Twig\Environment;
 
 /**
  * Unified facade for providing access to app services.
@@ -53,5 +55,14 @@ final class App
     public static function router(): Router
     {
         return self::instance()->router;
+    }
+
+    /**
+     * @throws ViewException If the app has no templates directory configured.
+     */
+    public static function twig(): Environment
+    {
+        return self::instance()->twig
+            ?? throw new ViewException('Twig is not available: templates directory does not exist.');
     }
 }

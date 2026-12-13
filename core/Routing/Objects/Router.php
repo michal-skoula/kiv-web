@@ -3,7 +3,6 @@
 namespace Core\Routing\Objects;
 
 use Closure;
-use Core\Exceptions\NotImplementedException;
 use Core\Exceptions\RoutingException;
 use Core\Routing\Controllers\Controller;
 use Core\Routing\Controllers\NotFoundController;
@@ -109,7 +108,11 @@ final class Router
             return $result;
         }
         else if($result instanceof View) {
-            throw new NotImplementedException("View handling isn't handled yet in the router.");
+            try {
+                return $result->render();
+            } catch (Throwable $e) {
+                return Response::serverError($e->getMessage());
+            }
         }
         else {
             return Response::serverError('Something went wrong on our end.');

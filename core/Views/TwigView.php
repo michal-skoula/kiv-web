@@ -5,10 +5,8 @@ namespace Core\Views;
 use Core\App\DataStores\PathsManager;
 use Core\Exceptions\ViewException;
 use Core\Facades\App;
-use Throwable;
-use Twig\Error\LoaderError;
-use Twig\Loader\FilesystemLoader;
-use Twig\Loader\LoaderInterface;
+use Core\Routing\Objects\Response;
+use Twig\Error\Error as TwigError;
 
 class TwigView implements View
 {
@@ -24,47 +22,35 @@ class TwigView implements View
      */
     public function __construct(
         protected string $template,
-        protected array $props,
+        protected array $props = [],
     ) {}
 
     /**
-     * @throws ViewException
+     * Twig template name relative to the loader root, ex. `auth/pages/login.twig.html`.
+     *
+     * Twig always uses `/` in template names regardless of OS.
      */
-    private function getTemplatePath(): string
+    private function templateName(): string
     {
-        $relativePath = str_replace('.', DIRECTORY_SEPARATOR, $this->template . '.twig.html');
-        $fullPath = App::paths()->getTemplateFile($relativePath);
-        if(! file_exists($fullPath)) {
-            throw new ViewException('Template file not found: ' . $fullPath);
-        }
-
-        return $fullPath;
+        return str_replace('.', '/', $this->template) . '.twig.html';
     }
 
     /**
      * @throws ViewException
      */
-    private function loadTemplate(): LoaderInterface
+    public function render(): Response
     {
-        $loader = new FilesystemLoader();
         try {
-            $loader->addPath($this->getTemplatePath());
-        } catch(Throwable $e) {
-            throw ViewException::from($e, sprintf('Could not load template: %s', $e->getMessage()));
+            $html = App::twig()->render($this->templateName(), $this->props);
+        }
+        // Base class of LoaderError (missing template), SyntaxError and RuntimeError.
+        catch(TwigError $e) {
+            throw ViewException::from($e, sprintf('Could not render template "%s": %s', $this->template, $e->getMessage()));
         }
 
-        return $loader;
-    }
-
-    public function loader()
-    {
-    }
-
-    public function render(): void
-    {
-        $d= $this->loadTemplate();
-        // TODO: Implement render() method.
-
-        $twig->render($this->props);
+        return Response::ok()
+            ->addHeader('Content-Type', 'text/html')
+            ->addHeader('charset', 'utf-8')
+            ->body($html);
     }
 }

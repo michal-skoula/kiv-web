@@ -14,8 +14,8 @@ use PDOException;
 use Pdo\Sqlite;
 use Throwable;
 use Twig\Environment;
+use Twig\Extension\DebugExtension;
 use Twig\Loader\FilesystemLoader;
-use Twig\Loader\LoaderInterface;
 use ValueError;
 
 final readonly class Application
@@ -58,11 +58,11 @@ final readonly class Application
     public PathsManager $paths;
 
     /**
-     * Configured Twig environment.
+     * Configured Twig environment, or null if the app has no templates directory.
      *
-     * @var Environment
+     * @var Environment|null
      */
-    public Environment $twig;
+    public ?Environment $twig;
 
     /**
      * Builds the application and initializes facades.
@@ -162,13 +162,24 @@ final readonly class Application
 
     private function bootstrapTemplating(): void
     {
-        if(! file_exists($this->paths->getTemplatesDir())) {
+        if(! is_dir($this->paths->getTemplatesDir())) {
+            $this->twig = null;
             return;
         }
+
+        $debug = filter_var($_ENV['APP_DEBUG'] ?? false, FILTER_VALIDATE_BOOL);
+
         $loader = new FilesystemLoader($this->paths->getTemplatesDir());
         $twig = new Environment($loader, [
-             'debug' => true
+            'debug' => $debug,
+            // Throw on undefined variables instead of silently rendering an empty string.
+            'strict_variables' => $debug,
         ]);
+
+        // Enables {{ dump(var) }} in templates.
+        if($debug) {
+            $twig->addExtension(new DebugExtension());
+        }
 
         $this->twig = $twig;
     }
