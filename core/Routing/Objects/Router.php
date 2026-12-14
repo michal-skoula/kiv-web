@@ -37,12 +37,12 @@ final class Router
     private string|Closure $fallbackController;
 
     /**
-     * @param Request $request
+     * @param ?Request $request
      * @param class-string<Controller> $fallbackController
      */
-    public function __construct(Request $request, string $fallbackController = NotFoundController::class)
+    public function __construct(?Request $request = null, string $fallbackController = NotFoundController::class)
     {
-        $this->request = $request;
+        $this->request = $request ?? Request::current();
         $this->fallbackController = $fallbackController;
     }
 

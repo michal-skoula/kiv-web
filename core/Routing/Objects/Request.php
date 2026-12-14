@@ -7,6 +7,10 @@ use Core\Routing\Enums\Method;
 
 final class Request implements Arrayable
 {
+    protected static Request $instance;
+
+    public readonly Session $session;
+
     /**
      * @param string $host Hostname (domain) of the request.
      * @param string $uri Everything after the hostname, with query parameters stripped.
@@ -18,34 +22,43 @@ final class Request implements Arrayable
      * @param array $cookies The request's cookies.
      */
     public function __construct(
-        public string $host = 'localhost',
-        public string $uri = '/',
-        public Method $method = Method::GET,
-        public ?string $userAgent = null,
-        public ?array $accepts = null,
-        public array $headers = [],
-        public array $params = [],
-        public array $cookies = [],
-    ) {}
+        public readonly string $host = 'localhost',
+        public readonly string $uri = '/',
+        public readonly Method $method = Method::GET,
+        public readonly ?string $userAgent = null,
+        public readonly ?array $accepts = null,
+        public readonly array $headers = [],
+        public readonly array $params = [],
+        public readonly array $cookies = [],
+        ?Session $session = null,
+    ) {
+        $this->session = $session ?? Session::instance();
+    }
 
     /**
-     * Builds the request object and populates it with data from PHP's superglobals.
+     * Singleton Request instance populated with data from PHP's superglobals.
      *
      * @return self
      */
-    public static function make(): self
+    public static function current(): self
     {
         // todo: this currently doesn't capture anything from $_POST because I haven't tinkered with it yet
-        return new self(
-            host: $_SERVER['HTTP_HOST'],
-            uri: parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH),
-            method: Method::tryFrom(strtolower($_SERVER['REQUEST_METHOD'])) ?? Method::UNSUPPORTED,
-            userAgent: $_SERVER['HTTP_USER_AGENT'] ?? null,
-            accepts: explode(',', $_SERVER['HTTP_ACCEPT'] ?? '') ?: null,
-            headers: self::getHeaders(),
-            params: $_GET,
-            cookies: $_COOKIE,
-        );
+        if(! isset(self::$instance))
+        {
+             self::$instance = new self(
+                 host: $_SERVER['HTTP_HOST'],
+                 uri: parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH),
+                 method: Method::tryFrom(strtolower($_SERVER['REQUEST_METHOD'])) ?? Method::UNSUPPORTED,
+                 userAgent: $_SERVER['HTTP_USER_AGENT'] ?? null,
+                 accepts: explode(',', $_SERVER['HTTP_ACCEPT'] ?? '') ?: null,
+                 headers: self::getHeaders(),
+                 params: $_GET,
+                 cookies: $_COOKIE,
+                 session: Session::instance(),
+             );
+        }
+
+        return self::$instance;
     }
 
     /**
@@ -95,6 +108,9 @@ final class Request implements Arrayable
                 |> strtolower(...);
     }
 
+    /**
+     * @return array<string,mixed>
+     */
     public function toArray(): array
     {
         return [
@@ -105,7 +121,8 @@ final class Request implements Arrayable
             'accepts' => $this->accepts,
             'headers' => $this->headers,
             'params' => $this->params,
-            'cookies' => $this->cookies
+            'cookies' => $this->cookies,
+            'session' => $this->session->toArray(),
         ];
     }
 }

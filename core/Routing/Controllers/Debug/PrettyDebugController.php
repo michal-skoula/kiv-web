@@ -4,6 +4,7 @@ namespace Core\Routing\Controllers\Debug;
 
 use Core\Facades\App;
 use Core\Routing\Objects\Response;
+use Core\Routing\Objects\Session;
 use Symfony\Component\VarDumper\Cloner\VarCloner;
 use Symfony\Component\VarDumper\Dumper\HtmlDumper;
 
@@ -17,7 +18,7 @@ class PrettyDebugController extends DebugController
     {
         // symfony/var-dumper is a dev-only dependency.
         if(App::inProduction()) {
-            return Response::serverError('Cannot use pretty debug controller in production. Use the regular controller instead.');
+            return Response::serverError('Cannot use pretty debug controller in production. Use the regular DebugController instead.');
         }
 
         return parent::handle();
@@ -46,7 +47,8 @@ class PrettyDebugController extends DebugController
                 "Server" => $_SERVER,
                 "Get" => $_GET,
                 "Post" => $_POST,
-                "Cookie" => $_COOKIE
+                "Cookie" => $_COOKIE,
+                "Session" => Session::instance()->toArray(),
             ])
         );
     }

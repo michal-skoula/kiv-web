@@ -25,10 +25,7 @@
 <!--            <file>core/helpers.php</file>-->
         </exclude>
     </source>
-    <coverage branchCoverage="true">
-        <report>
-            <text outputFile="storage/coverage/coverage.txt" showUncoveredFiles="false"/>
-            <html outputDirectory="public/coverage"/>
-        </report>
-    </coverage>
+    <!-- Report paths live in the composer `coverage` script. Declaring them here makes every
+         plain `pest` run (PhpStorm's run button included) demand XDEBUG_MODE=coverage. -->
+    <coverage branchCoverage="true"/>
 </phpunit>

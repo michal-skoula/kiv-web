@@ -78,6 +78,7 @@ final readonly class Application
     ): void
     {
         $application = new self($paths,$customEnv);
+        session_start();
 
         AppFacade::initialize($application);
     }
@@ -206,7 +207,7 @@ final readonly class Application
             exit(1);
         }
 
-        $this->router = new Router(Request::make());
+        $this->router = new Router();
 
         // Loads in all `Route::` definitions.
         require_once $this->paths->getRoutesFile();
