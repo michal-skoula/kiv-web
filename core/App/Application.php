@@ -62,7 +62,7 @@ final readonly class Application
      *
      * @var Environment|null
      */
-    public ?Environment $twig;
+    public Environment $twig;
 
     /**
      * Builds the application and initializes facades.
@@ -160,11 +160,20 @@ final readonly class Application
         $this->logger = new Logger($logLevel);
     }
 
+    /**
+     * @throws ApplicationException
+     */
     private function bootstrapTemplating(): void
     {
-        if(! is_dir($this->paths->getTemplatesDir())) {
-            $this->twig = null;
+        try {
+            $templatesPath = $this->paths->getTemplatesDir();
+        } catch(ApplicationException) {
+            // Templates aren't configured, skip bootstrapping
             return;
+        }
+
+        if(! is_dir($templatesPath)) {
+            throw new ApplicationException("Templates directory isn't.");
         }
 
         $debug = filter_var($_ENV['APP_DEBUG'] ?? false, FILTER_VALIDATE_BOOL);

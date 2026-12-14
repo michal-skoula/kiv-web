@@ -4,10 +4,21 @@ namespace Tests\Unit\Core\ORM;
 
 use Core\App\Application;
 use Core\App\DataStores\PathsManager;
+use Core\Exceptions\ORMException;
 use Core\Facades\App;
+use Core\ORM\Model;
+use Tests\Unit\Core\ORM\Fixtures\Post;
+use Tests\Unit\Core\ORM\Fixtures\Status;
+
+covers(Model::class);
 
 beforeAll(function () {
-    Application::bootstrap(new PathsManager(__DIR__ . '/../../../../'));
+    Application::bootstrap(
+        paths: new PathsManager(__DIR__ . '/../../../../'),
+        customEnv: [
+            'DB_PATH' => 'database_tests.sqlite'
+        ]
+    );
 
     App::db()->prepare(<<<SQL
     DROP TABLE IF EXISTS test_posts_table;
@@ -29,5 +40,83 @@ afterAll(function () {
     App::db()->prepare('DROP TABLE IF EXISTS test_posts_table')->execute();
 });
 
-//
+/**
+ * Column values for a valid Post, as `Post::new()` takes them.
+ *
+ * @param array<string,mixed> $overrides
+ *
+ * @return array<string,mixed>
+ */
+function postColumns(array $overrides = []): array
+{
+    return [
+        'title' => 'Tram 22 diverted via Malostranská',
+        'text' => null,
+        'status' => 'draft',
+        'is_pinned' => false,
+        'view_count' => 0,
+        'tags' => '["trams","diversions"]',
+        'publishedAt' => '2026-12-01T10:00:00+00:00',
+        'createdAt' => '2026-12-01T09:00:00+00:00',
+        ...$overrides,
+    ];
+}
+
+describe('creating and saving a new model', function () {
+    it('saves it and sets its id', function () {
+        $post = Post::new(postColumns());
+        $post->save();
+
+        expect(isset($post->id))->toBeTrue();
+    });
+
+    it('fails when a non-nullable column is missing', function () {
+        $post = Post::new(array_diff_key(postColumns(), ['title' => null]));
+
+        $post->save();
+    })->throws(ORMException::class);
+
+    it('returns the saved model when selecting the latest row', function () {
+        $post = Post::new(postColumns(['title' => 'Metro C closed between Florenc and Kačerov']));
+        $post->save();
+
+        $latest = Post::select(orderBy: 'id DESC', limit: 1)[0];
+
+        expect($latest->id)->toBe($post->id)
+            ->and($latest->title)->toBe('Metro C closed between Florenc and Kačerov');
+    });
+});
+
+it('saves changes to a retrieved model', function () {
+    $created = Post::new(postColumns());
+    $created->save();
+
+    $post = Post::find($created->id);
+    $post->title = 'Tram 22 back on its regular route';
+    $post->status = Status::PUBLISHED;
+    $post->view_count = 42;
+    $post->save();
+
+    $found = Post::find($created->id);
+
+    expect($found->title)->toBe('Tram 22 back on its regular route')
+        ->and($found->status)->toBe(Status::PUBLISHED)
+        ->and($found->view_count)->toBe(42);
+});
+
+describe('deleting a model', function () {
+    it('fails before the model is saved', function () {
+        Post::new(postColumns())->delete();
+    })->throws(ORMException::class);
+
+    it('removes the row after the model is saved', function () {
+        $post = Post::new(postColumns());
+        $post->save();
+        $id = $post->id;
+
+        $post->delete();
+
+        expect(Post::find($id))->toBeNull();
+    });
+});
 

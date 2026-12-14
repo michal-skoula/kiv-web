@@ -2,6 +2,7 @@
 
 namespace Core\App\DataStores;
 
+use Core\Exceptions\ApplicationException;
 use Core\Helpers\Traits\NormalizesPaths;
 
 /**
@@ -92,7 +93,7 @@ final class PathsManager
 
     /**
      * Produces an absolute path **WITHOUT A TRAILING SLASH** from a
-     * relative one, or returns null if non-existent or undefined.
+     * relative one, or returns null undefined.
      *
      * @param string|null $relativePath Relative path, which can be unset.
      * @return string|null
@@ -108,28 +109,56 @@ final class PathsManager
         return self::normalizePath($this->root() . $relativeNormalized);
     }
 
+    /**
+     * @throws ApplicationException If the path wasn't set.
+     */
     public function getMigrationsDir(): string
     {
-        return $this->pathTo($this->migrations);
+        return $this->pathTo($this->configured('migrations'));
     }
 
+    /**
+     * @throws ApplicationException If the path wasn't set.
+     */
     public function getMigrationFile(string $filename): string
     {
-        return $this->pathTo($this->migrations . DIRECTORY_SEPARATOR . $filename);
+        return $this->pathTo($this->configured('migrations') . DIRECTORY_SEPARATOR . $filename);
     }
 
+    /**
+     * @throws ApplicationException If the path wasn't set.
+     */
     public function getRoutesFile(): string
     {
-        return $this->pathTo($this->routes);
+        return $this->pathTo($this->configured('routes'));
     }
 
+    /**
+     * @throws ApplicationException If the path wasn't set.
+     */
     public function getTemplatesDir(): string
     {
-        return $this->pathTo($this->templates);
+        return $this->pathTo($this->configured('templates'));
     }
 
+    /**
+     * @throws ApplicationException If the path wasn't set.
+     */
     public function getTemplateFile(string $filename): string
     {
-        return $this->pathTo($this->templates . DIRECTORY_SEPARATOR . $filename);
+        return $this->pathTo($this->configured('templates') . DIRECTORY_SEPARATOR . $filename);
+    }
+
+    /**
+     * Reads a path property, failing with a clear message if its setter was never called.
+     *
+     * @throws ApplicationException
+     */
+    private function configured(string $property): string
+    {
+        $name = ucfirst($property);
+
+        return $this->{$property}
+            ?? throw new ApplicationException("$name path not set, call set{$name}Path().");
     }
 }

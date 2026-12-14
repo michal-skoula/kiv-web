@@ -111,7 +111,8 @@ abstract class Model
                 'INSERT INTO', static::$table,
                 '(', implode(', ', array_keys($data)), ')',
                 'VALUES',
-                '(', implode(', ', array_values($data)), ')'
+                '(', implode(', ', array_values($data)), ')',
+                'RETURNING id'
             ]));
         }
         else {
@@ -131,6 +132,12 @@ abstract class Model
             $statement = App::db()->prepare($query);
             $statement->execute();
 
+            // Set before the snapshot so that `id` is part of it and
+            // doesn't show up as a changed column on the next `->save()`.
+            if($isNew) {
+                $this->id = (int) $statement->fetchColumn();
+            }
+
             // Update the "before" to the values just saved, so that a second `->save()`
             // call in the same app lifecycle doesn't drift from the state in the DB.
             $this->saveSnapshot();
@@ -138,6 +145,18 @@ abstract class Model
         } catch(PDOException $e) {
             throw ORMException::from($e, "Failed to persist model: {$e->getMessage()}");
         }
+    }
 
+    /**
+     * @throws ORMException when the model isn't in the database.
+     */
+    public function delete(): void
+    {
+        if(!isset($this->id)) {
+            throw new ORMException("Model hasn't been peristed to the database, nothing to delete.");
+        }
+
+        $statement = App::db()->prepare('DELETE FROM ? WHERE id = ?');
+        $statement->execute([static::$table, $this->id]);
     }
 }

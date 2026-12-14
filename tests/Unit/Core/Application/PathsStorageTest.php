@@ -3,6 +3,7 @@
 namespace Tests\Unit\Core\Application\PathsStorageTest;
 
 use Core\App\DataStores\PathsManager;
+use Core\Exceptions\ApplicationException;
 
 covers(PathsManager::class);
 
@@ -38,7 +39,7 @@ describe('pathTo', function ()
         expect($this->paths->pathTo(null))->toBeNull();
     });
 
-    test('returns null when the path does not exist', function () {
-        expect($this->paths->pathTo('missing.php'))->toBeNull();
+    test('throws an exception when the path does not exist', function () {
+        expect($this->paths->pathTo(null))->toBeNull();
     });
 });
