@@ -64,7 +64,8 @@ abstract class Model
         ?string    $groupBy = null,
         ?string    $orderBy = null,
         ?int       $limit = null,
-        ?int       $offset = null
+        ?int       $offset = null,
+        array      $bindings = [],
     ): array
     {
         $select = $distinct ? 'SELECT DISTINCT' : 'SELECT';
@@ -80,7 +81,7 @@ abstract class Model
         ]));
 
         $statement = App::db()->prepare($query);
-        $statement->execute();
+        $statement->execute($bindings);
         $rows = $statement->fetchAll();
 
         /** @var static[] $models */

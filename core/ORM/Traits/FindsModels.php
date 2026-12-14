@@ -13,11 +13,13 @@ trait FindsModels
      *
      * @param list<string> $columns array of columns, including generated ones
      * @param bool $distinct whether to use SELECT or SELECT DISTINCT
-     * @param string|null $where WHERE clause
+     * @param string|null $where WHERE clause. Use `?` placeholders when condition includes user inputs.
      * @param string|null $groupBy GROUP BY clause
      * @param string|null $orderBy ORDER BY clause
      * @param int|null $limit LIMIT clause
      * @param int|null $offset OFFSET of limit
+     * @param list<mixed> $bindings Values for the `?` placeholders, in the order they appear in the
+     * query. Only `WHERE` should contain placeholders, otherwise it will probbaly break
      *
      * @return Model[]
      *
@@ -30,7 +32,8 @@ trait FindsModels
         ?string    $groupBy = null,
         ?string    $orderBy = null,
         ?int       $limit = null,
-        ?int       $offset = null
+        ?int       $offset = null,
+        array      $bindings = [],
     ): array;
 
 
