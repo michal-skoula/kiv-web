@@ -1,0 +1,12 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block content %}
+    <h1 class="my-4 text-3xl font-bold">PID Reports</h1>
+
+    {% set user = auth_user() %}
+    {% if user %}
+        <p>Logged in as {{ user.email }}.</p>
+    {% else %}
+        <p><a href="/login" class="underline">Log in</a> or <a href="/register" class="underline">register</a> to report a problem.</p>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "description": "Front-end build tooling only. Scripts in composer.json.",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

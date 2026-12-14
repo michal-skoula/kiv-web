@@ -105,6 +105,43 @@ class Response
         return new static($permanent ? 301 : 302, headers: ['Location' => $url]);
     }
 
+    /**
+     * Flashes a value into the session for the next request, ex. a "Saved." message.
+     */
+    public function flash(string $key, mixed $value): static
+    {
+        Session::instance()->flash($key, $value);
+        return $this;
+    }
+
+    /**
+     * Flashes validation errors for the next request.
+     *
+     * @param array<string, string> $errors Field name => message.
+     */
+    public function withErrors(array $errors): static
+    {
+        return $this->flash(Session::ERRORS, $errors);
+    }
+
+    /**
+     * Flashes submitted form input for the next request, so the form can be refilled.
+     *
+     * @param array<string, mixed> $input Usually `$request->post`.
+     */
+    public function withOldInput(array $input): static
+    {
+        // Passwords are never sent back to the form, so don't keep them in the session.
+        $safe = [];
+        foreach($input as $field => $value) {
+            if(! str_contains($field, 'password')) {
+                $safe[$field] = $value;
+            }
+        }
+
+        return $this->flash(Session::OLD_INPUT, $safe);
+    }
+
     public function send(): never
     {
         foreach ($this->headers as $header => $value) {

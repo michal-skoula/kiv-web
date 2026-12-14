@@ -13,8 +13,10 @@ final class Session implements Arrayable
 {
     private static Session $instance;
 
-    private const string FLASH_NEW = '_flash_new';
-    private const string FLASH_OLD = '_flash_old';
+    public const string FLASH_NEW = '_flash_new';
+    public const string FLASH_OLD = '_flash_old';
+    public const string ERRORS = '_errors';
+    public const string OLD_INPUT = '_old_input';
 
     /**
      * Shared Session instance for the current request.
@@ -106,6 +108,29 @@ final class Session implements Arrayable
     public function toArray(): array
     {
         return $this->all();
+    }
+
+    /**
+     * Gives the session a new id and deletes the old one, keeping the data.
+     *
+     * Should be called on every privilege change (login, role switch etc.)
+     *
+     * @return void
+     */
+    public function regenerate(): void
+    {
+        session_regenerate_id(delete_old_session: true);
+    }
+
+    /**
+     * Deletes all session data and gives the session a new id. (logout)
+     *
+     * @return void
+     */
+    public function invalidate(): void
+    {
+        $_SESSION = [];
+        $this->regenerate();
     }
 
     /**

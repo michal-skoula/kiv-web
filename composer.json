@@ -17,7 +17,7 @@
     "scripts": {
         "dev": [
             "Composer\\Config::disableProcessTimeout",
-            "@php -d upload_max_filesize=10M -d post_max_size=12M -S localhost:8000 -t public"
+            "./node_modules/.bin/tailwindcss -i public/styles.css -o public/output.css --watch=always & TW=$!; trap 'kill $TW 2>/dev/null' EXIT INT TERM; \"$PHP_BINARY\" -d upload_max_filesize=10M -d post_max_size=12M -S localhost:8000 -t public"
         ],
         "repl": [
             "Composer\\Config::disableProcessTimeout",
@@ -37,6 +37,10 @@
         ],
         "loc": [
             "echo $(find core src tests -name '*.php' -exec cat {} + | wc -l | tr -d ' ') Lines written \uD83D\uDC68\uD83C\uDFFB\u200D\uD83D\uDCBB"
+        ],
+        "build": [
+            "npm install --no-audit --no-fund --loglevel=error",
+            "./node_modules/.bin/tailwindcss -i public/styles.css -o public/output.css --minify"
         ]
     },
     "authors": [

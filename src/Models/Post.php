@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Models\Enums\PostStatus;
-use Core\ORM\Attributes\Column;
+use Core\ORM\Attributes\ORM;
 use Core\ORM\Model;
 use DateTimeImmutable;
 
@@ -11,19 +11,19 @@ class Post extends Model
 {
     protected static string $table = 'test_posts';
 
-    #[Column] public string $title;
+    #[ORM] public string $title;
 
-    #[Column] public ?string $body;
+    #[ORM] public ?string $body;
 
-    #[Column] public PostStatus $status;
+    #[ORM] public PostStatus $status;
 
-    #[Column] public bool $is_pinned;
+    #[ORM] public bool $is_pinned;
 
-    #[Column] public int $view_count;
+    #[ORM] public int $view_count;
 
-    #[Column] public array $tags;
+    #[ORM] public array $tags;
 
-    #[Column] public readonly DateTimeImmutable $created_at;
+    #[ORM] public readonly DateTimeImmutable $created_at;
 
-    #[Column] public ?DateTimeImmutable $published_at;
+    #[ORM] public ?DateTimeImmutable $published_at;
 }

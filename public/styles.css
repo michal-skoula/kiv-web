@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@source "../src/Views/"
+
+@theme {
+
+}
+
+@layer base {
+
+}
+
+@layer utilities {
+
+}
+
+@layer components {
+
+}

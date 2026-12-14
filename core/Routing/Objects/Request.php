@@ -20,22 +20,23 @@ final class Request implements Arrayable
      * @param string|null $userAgent The request's user-agent string.
      * @param array<string>|null $accepts List of accepted response types, such as `application/json`, in order of most to least preferred.
      * @param array<string, string> $headers The request's headers.
-     * @param array<string, string> $params The request's parameters.
+     * @param array<string, string> $params The request's parameters (GET).
      * @param array $cookies The request's cookies.
+     * @param array $form The request's form parameters (POST).
      * @param FileUpload[] $files Array of files which were uploaded.
      */
     public function __construct(
-        public readonly string $host = 'localhost',
-        public readonly string $uri = '/',
-        public readonly Method $method = Method::GET,
+        public readonly string  $host = 'localhost',
+        public readonly string  $uri = '/',
+        public readonly Method  $method = Method::GET,
         public readonly ?string $userAgent = null,
-        public readonly ?array $accepts = null,
-        public readonly array $headers = [],
-        public readonly array $params = [],
-        public readonly array $cookies = [],
-        public readonly array $post = [],
-        public readonly array $files = [],
-        ?Session $session = null,
+        public readonly ?array  $accepts = null,
+        public readonly array   $headers = [],
+        public readonly array   $params = [],
+        public readonly array   $cookies = [],
+        public readonly array   $form = [],
+        public readonly array   $files = [],
+        ?Session                $session = null,
     ) {
         $this->session = $session ?? Session::instance();
     }
@@ -60,7 +61,7 @@ final class Request implements Arrayable
                  headers: self::getHeaders(),
                  params: $_GET,
                  cookies: $_COOKIE,
-                 post: $_POST,
+                 form: $_POST,
                  files: self::getFileUploadObjects(),
                  session: Session::instance()
              );

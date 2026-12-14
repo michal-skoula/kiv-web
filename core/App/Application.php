@@ -8,8 +8,8 @@ use Core\Facades\App as AppFacade;
 use Core\Logging\Logger;
 use Core\Logging\LogLevel;
 use Core\Routing\Contracts\Middleware;
-use Core\Routing\Objects\Request;
 use Core\Routing\Objects\Router;
+use Core\Routing\Objects\Session;
 use Dotenv\Dotenv;
 use PDOException;
 use Pdo\Sqlite;
@@ -17,6 +17,7 @@ use Throwable;
 use Twig\Environment;
 use Twig\Extension\DebugExtension;
 use Twig\Loader\FilesystemLoader;
+use Twig\TwigFunction;
 use ValueError;
 
 final readonly class Application
@@ -68,7 +69,7 @@ final readonly class Application
     /**
      * Configured Twig environment, or null if the app has no templates directory.
      *
-     * @var Environment|null
+     * @var Environment
      */
     public Environment $twig;
 
@@ -88,11 +89,7 @@ final readonly class Application
     ): void
     {
         $application = new self($paths,$customEnv, $defaultMiddleware);
-        session_start([
-            'cookie_httponly' => true,
-            'cookie_samesite' => 'Lax',
-            'use_strict_mode' => true,
-        ]);
+        session_start();
 
         AppFacade::initialize($application);
     }
@@ -207,6 +204,13 @@ final readonly class Application
         if($debug) {
             $twig->addExtension(new DebugExtension());
         }
+
+        $twig->addFunction(new TwigFunction('flash', fn(string $key) =>
+            Session::instance()->get($key)));
+        $twig->addFunction(new TwigFunction('error', fn(string $field) =>
+            Session::instance()->get(Session::ERRORS, [])[$field] ?? null));
+        $twig->addFunction(new TwigFunction('old', fn(string $field) =>
+            Session::instance()->get(Session::OLD_INPUT, [])[$field] ?? null));
 
         $this->twig = $twig;
     }

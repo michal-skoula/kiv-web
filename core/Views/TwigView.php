@@ -11,12 +11,12 @@ use Twig\Error\Error as TwigError;
 class TwigView implements View
 {
     /**
-     * @param string $template The `.twig.html` template file. Loaded from the Application
+     * @param string $template The `.html.twig` template file. Loaded from the Application
      * templates root as set in {@see PathsManager}.
      *
      * Nested views are loaded using dot notation.
      *
-     * Example: `auth.pages.login` -> `TEMPLATES_ROOT/auth/pages/login.twig.html`.
+     * Example: `auth.pages.login` -> `TEMPLATES_ROOT/auth/pages/login.html.twig`.
      *
      * @param array<string, mixed> $props Key-value pairs that will be passed to the template.
      */
@@ -26,13 +26,13 @@ class TwigView implements View
     ) {}
 
     /**
-     * Twig template name relative to the loader root, ex. `auth/pages/login.twig.html`.
+     * Twig template name relative to the loader root, ex. `auth/pages/login.html.twig`.
      *
      * Twig always uses `/` in template names regardless of OS.
      */
     private function templateName(): string
     {
-        return str_replace('.', '/', $this->template) . '.twig.html';
+        return str_replace('.', '/', $this->template) . '.html.twig';
     }
 
     /**

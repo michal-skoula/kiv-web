@@ -5,7 +5,7 @@ namespace Core\ORM;
 use Core\Exceptions\ORMException;
 use Core\Exceptions\ORMMappingException;
 use Core\Facades\App;
-use Core\ORM\Attributes\Column;
+use Core\ORM\Attributes\ORM;
 use Core\ORM\Traits\FindsModels;
 use Core\ORM\Traits\MapsRowToModel;
 use Core\ORM\Traits\PersistsModelsToDatabase;
@@ -18,7 +18,7 @@ abstract class Model
     use MapsRowToModel;
     use PersistsModelsToDatabase;
 
-    #[Column]
+    #[ORM]
     final readonly public int $id;
 
     /**

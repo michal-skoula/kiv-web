@@ -3,7 +3,7 @@
 namespace Core\ORM\Traits;
 
 use Core\Exceptions\ORMMappingException;
-use Core\ORM\Attributes\Column;
+use Core\ORM\Attributes\ORM;
 use Core\ORM\Services\PropertySerializationService;
 use ReflectionClass;
 
@@ -46,7 +46,7 @@ trait PersistsModelsToDatabase
         $reflector = new ReflectionClass($this);
 
         foreach($reflector->getProperties() as $property) {
-            if(! $property->getAttributes(Column::class) || $property->isStatic() || ! $property->isInitialized($this)) {
+            if(! $property->getAttributes(ORM::class) || $property->isStatic() || ! $property->isInitialized($this)) {
                 continue;
             }
 

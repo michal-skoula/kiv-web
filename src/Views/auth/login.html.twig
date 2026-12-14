@@ -1,0 +1,46 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Log in{% endblock %}
+
+{% block content %}
+    <h1 class="my-4 text-6xl font-bold">Log in</h1>
+
+    <form method="post" action="/login" novalidate>
+        {# CSRF #}
+
+        <!-- Email -->
+        <label class="mt-4 block" for="email">Email</label>
+        <input
+            class="block w-full border border-gray-400 p-1.5"
+            id="email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            value="{{ old('email') }}"
+            required
+            autofocus
+        >
+        {% if error('email') %}
+            <p class="text-sm text-red-700">{{ error('email') }}</p>
+        {% endif %}
+
+        <!-- Password -->
+        <label class="mt-4 block" for="password">Password</label>
+        <input
+            class="block w-full border border-gray-400 p-1.5"
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+        >
+        {% if error('password') %}
+            <p class="text-sm text-red-700">{{ error('password') }}</p>
+        {% endif %}
+
+        <!-- Submit -->
+        <button type="submit" class="mt-4 cursor-pointer border px-3 py-1">Log in</button>
+    </form>
+
+    <p class="mt-4">No account yet? <a href="/register" class="underline">Register</a></p>
+{% endblock %}

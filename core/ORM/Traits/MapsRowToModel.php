@@ -3,7 +3,7 @@
 namespace Core\ORM\Traits;
 
 use Core\Exceptions\ORMMappingException;
-use Core\ORM\Attributes\Column;
+use Core\ORM\Attributes\ORM;
 use Core\ORM\Contracts\Serializer;
 use Core\ORM\Model;
 use Core\ORM\Services\PropertySerializationService;
@@ -51,7 +51,7 @@ trait MapsRowToModel
      */
     private static function castAndSetOrFail(Model $model, ReflectionProperty $property, mixed $value): void
     {
-        if(! $property->getAttributes(Column::class)) {
+        if(! $property->getAttributes(ORM::class)) {
             throw ORMMappingException::propertyNotAttributed($property->getName());
         }
 

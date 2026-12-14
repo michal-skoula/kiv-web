@@ -1,0 +1,77 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+    <h1 class="my-4 text-3xl font-bold">Register</h1>
+
+    <form method="post" action="/register" novalidate>
+        {# CSRF #}
+
+        <!-- Name -->
+        <label class="mt-4 block" for="name">Name</label>
+        <input
+            class="block w-full border border-gray-400 p-1.5"
+            id="name"
+            name="name"
+            type="text"
+            autocomplete="name"
+            maxlength="100"
+            value="{{ old('name') }}"
+            required
+            autofocus
+        >
+        {% if error('name') %}
+            <p class="text-sm text-red-700">{{ error('name') }}</p>
+        {% endif %}
+
+        <!-- Email -->
+        <label class="mt-4 block" for="email">Email</label>
+        <input
+            class="block w-full border border-gray-400 p-1.5"
+            id="email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            value="{{ old('email') }}"
+            required
+        >
+        {% if error('email') %}
+            <p class="text-sm text-red-700">{{ error('email') }}</p>
+        {% endif %}
+
+        <!-- Password -->
+        <label class="mt-4 block" for="password">Password</label>
+        <input
+            class="block w-full border border-gray-400 p-1.5"
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            required
+        >
+        {% if error('password') %}
+            <p class="text-sm text-red-700">{{ error('password') }}</p>
+        {% endif %}
+
+        <!-- Repeat password -->
+        <label class="mt-4 block" for="password_confirmation">Password again</label>
+        <input
+            class="block w-full border border-gray-400 p-1.5"
+            id="password_confirmation"
+            name="password_confirmation"
+            type="password"
+            autocomplete="new-password"
+            required
+        >
+        {% if error('password_confirmation') %}
+            <p class="text-sm text-red-700">{{ error('password_confirmation') }}</p>
+        {% endif %}
+
+        <!-- Submit -->
+        <button type="submit" class="mt-4 cursor-pointer border px-3 py-1">Create account</button>
+    </form>
+
+    <p class="mt-4">Already registered? <a href="/login" class="underline">Log in</a></p>
+{% endblock %}

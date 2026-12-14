@@ -22,3 +22,4 @@ There are a few exceptions to where you can make agentic changes to the codebase
 - **Auxiliary tooling & visualizations:** If i ask to create a HTML artifact or similar to visualize something or help me understand it, apply the learn skill strategies and produce the output. Same goes for documentation related stuff, such as when I ask you to map out some API I want to use like `Golemio`.
 - **Configuration:** Setting up a package like `PHPUnit` or `Xdebug`, configuring PHP and composer binaries is fine.
 - **RegEx:** Fuck regex. Skill issue? yes. do I care? no. If I ask for regex that's fair game, though do point me in the direction of using `str_` stdlib functions and similar where it makes more sense then a regex query.   
+- **Front-end work:** Writing css and html markup is allowed, but leave the interesting twig work to me as I haven't used it before and want to learn the API it exposes.
