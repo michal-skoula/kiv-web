@@ -62,7 +62,7 @@ describe('Routing', function ()
     });
 });
 
-describe('Handlers', function ()
+describe('Controllers', function ()
 {
     it('supports Controller-handled route returns a Response', function () {
         $router = router(new Request(uri: '/about'));

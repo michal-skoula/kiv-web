@@ -4,6 +4,8 @@ namespace Core\Routing\Objects;
 
 use Closure;
 use Core\Exceptions\RoutingException;
+use Core\Facades\App;
+use Core\Routing\Contracts\Middleware;
 use Core\Routing\Controllers\Controller;
 use Core\Routing\Controllers\NotFoundController;
 use Core\Routing\Enums\Method;
@@ -69,6 +71,9 @@ final class Router
         $this->fallbackController = $controller;
     }
 
+    /**
+     * @throws RoutingException
+     */
     public function handleRequest(): Response
     {
         if($this->request->method === Method::UNSUPPORTED) {
@@ -76,16 +81,23 @@ final class Router
         }
 
         $route = $this->resolveRoute();
-
-        try {
-            $paramsWithoutBindings = $route ? new RouteParameterService($route, $this->request->uri)
-                ->resolveParameters() : [];
-        }
-        // Invalid wildcard type
-        catch (RoutingException) {
-            return new $this->fallbackController($this->request)->handle();
+        if(! $route) {
+            $result = $this->executeController($this->fallbackController, $route);
+            return $this->executeResult($result);
         }
 
+        /** @var Middleware[] $middleware */
+        $middleware = array_merge(App::instance()->defaultMiddleware, $route->middleware ?? []);
+        foreach($middleware as $mw) {
+            $response = new $mw()->handle($this->request);
+            $response?->send();
+        }
+
+        // Maps the type enum to the value for binding
+        $paramsWithoutBindings = new RouteParameterService($route, $this->request->uri)
+            ->resolveParameters();
+
+        // Runs the Binding Resolver as defined on the DataType enum
         try {
             $params = RouteObjectBindingService::bind($paramsWithoutBindings);
         } catch (RoutingException $e) {
@@ -94,29 +106,11 @@ final class Router
             return Response::serverError($e->getMessage());
         }
 
+        // Handling (Controller)
         /** @var class-string<Controller>|Closure $handler */
-        $handler = $route?->handler ?? $this->fallbackController;
+        $result = $this->executeController($route->controller, $route, $params);
+        return $this->executeResult($result);
 
-
-        // todo: this code is kind of a mess and the test covering it is really screaming
-        //       "turn this into a service!!" - refactor when doing Views.
-        $result = $handler instanceof Closure
-            ? $handler($this->request, $route, $params)
-            : new $handler($this->request, $route, $params)->handle();
-
-        if($result instanceof Response) {
-            return $result;
-        }
-        else if($result instanceof View) {
-            try {
-                return $result->render();
-            } catch (Throwable $e) {
-                return Response::serverError($e->getMessage());
-            }
-        }
-        else {
-            return Response::serverError('Something went wrong on our end.');
-        }
     }
 
     private function resolveRoute(): Route|null
@@ -130,5 +124,29 @@ final class Router
 
         return new RouteResolverService($routes, $this->request->uri)
             ->findRouteOrNull();
+    }
+
+    /**
+     * @param class-string<Controller>|Closure $controller
+     */
+    private function executeController(Closure|string $controller, ?Route $route, array $params = []): View|Response
+    {
+        return $controller instanceof Closure
+            ? $controller($this->request, $route, $params)
+            : new $controller($this->request, $route, $params)->handle();
+    }
+
+    private function executeResult(Response|View $result): Response
+    {
+        if($result instanceof Response) {
+            return $result;
+        }
+        else {
+            try {
+                return $result->render();
+            } catch (Throwable $e) {
+                return Response::serverError($e->getMessage());
+            }
+        }
     }
 }

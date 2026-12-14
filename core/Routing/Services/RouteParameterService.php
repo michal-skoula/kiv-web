@@ -21,7 +21,8 @@ final readonly class RouteParameterService
     /**
      * @return array<string, RouteParameter>
      *
-     * @throws RoutingException
+     * @throws RoutingException When the segment does not match the expected type. Ex. `'foo'` on a `Model::class`
+     * binding. Should never fire, as this is called after the route is resolved, which has its own check.
      */
     public function resolveParameters(): array
     {

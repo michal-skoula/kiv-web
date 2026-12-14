@@ -45,27 +45,32 @@ class Response
         $this->cookies = $cookies;
     }
 
-    public static function ok(?string $body = null): static
+    public static function ok(?string $body = '🙂👍'): static
     {
         return new static(200, $body);
     }
 
-    public static function created(?string $body = null): static
+    public static function created(?string $body = 'Created'): static
     {
         return new static(201, $body);
     }
 
-    public static function forbidden(?string $body = null): static
+    public static function unauthorized(?string $body = 'Unauthorized'): static
+    {
+        return new static(401, $body);
+    }
+
+    public static function forbidden(?string $body = 'Forbidden'): static
     {
         return new static(403, $body);
     }
 
-    public static function notFound(?string $body = null): static
+    public static function notFound(?string $body = 'Not Found'): static
     {
         return new static(404, $body);
     }
 
-    public static function serverError(?string $body = null): static
+    public static function serverError(?string $body = 'Internal Server Error'): static
     {
         return new static(500, $body);
     }

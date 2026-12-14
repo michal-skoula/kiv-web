@@ -38,25 +38,25 @@ class Route
     public Method $method;
 
     /**
-     * The Route's handler.
+     * The Route's controller.
      *
      * @var class-string<Controller>|Closure(Request, Route, array<string, mixed>): (View|Response)
      */
-    public Closure|string $handler;
+    public Closure|string $controller;
 
     /**
      * Ordered list of middleware guarding this route.
      *
-     * @var list<class-string<Middleware>>
+     * @var Middleware[]
      */
-    protected array $middleware = [];
+    public array $middleware;
 
     /**
      * Creates a new route.
      *
      * @param string $route
      * @param Method $method
-     * @param class-string<Controller>|Closure(Request, Route, array<string, mixed>): (View|Response) $handler
+     * @param class-string<Controller>|Closure(Request, Route, array<string, mixed>): (View|Response) $controller
      * @throws RoutingException
      *
      * @internal Use the named constructors for registering routes primarily.
@@ -64,7 +64,7 @@ class Route
     public function __construct(
         string         $route,
         Method         $method,
-        string|Closure $handler
+        string|Closure $controller
     ) {
         // All routes start from app root, making trailing slashes on either end unnecessary.
         $this->definition = trim($route, '/');
@@ -72,7 +72,8 @@ class Route
             throw new RoutingException("Routes cannot be registered with an UNSUPPORTED method.");
         }
         $this->method = $method;
-        $this->handler = $handler;
+        $this->controller = $controller;
+        $this->middleware = [];
     }
 
     /**
@@ -80,14 +81,14 @@ class Route
      *
      * @param string $route
      * @param Method $type
-     * @param class-string<Controller>|Closure(Request, Route, array<string, mixed>): (View|Response) $handler
+     * @param class-string<Controller>|Closure(Request, Route, array<string, mixed>): (View|Response) $controller
      *
      * @return static
      * @throws RoutingException
      */
-    public static function make(string $route, Method $type, string|Closure $handler): static
+    public static function make(string $route, Method $type, string|Closure $controller): static
     {
-        $route = new static($route, $type, $handler);
+        $route = new static($route, $type, $controller);
 
         App::router()->registerRoute($route);
 
@@ -175,6 +176,12 @@ class Route
         App::router()->setFallbackController($controller);
     }
 
+    /**
+     * Gives the route an identifiable name, ex. `users.add`.
+     *
+     * @param string $name
+     * @return $this
+     */
     public function name(string $name): static
     {
         $this->name = $name;
@@ -182,12 +189,20 @@ class Route
     }
 
     /**
-     * @param array<class-string<Middleware>> $middleware
+     * Registers new middleware to the route.
+     *
+     * @param <class-string<Middleware>|class-string<Middleware>[] $middleware
      * @return self
      */
-    public function middleware(array $middleware): static
+    public function middleware(string|array $middleware): static
     {
-        $this->middleware = $middleware;
+        if(is_string($middleware)) {
+            $this->middleware[] = $middleware;
+        }
+
+        if(is_array($middleware)) {
+            $this->middleware = array_merge($this->middleware, $middleware);
+        }
 
         return $this;
     }

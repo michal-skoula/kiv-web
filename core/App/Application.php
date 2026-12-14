@@ -77,16 +77,22 @@ final readonly class Application
      *
      * @param PathsManager $paths
      * @param array<string, string> $customEnv Add or override environment variables outside of .env.
+     * @param class-string<Middleware>[] $defaultMiddleware Middleware added to every route by default.
      *
      * @throws ApplicationException
      */
     public static function bootstrap(
         PathsManager $paths,
-        array        $customEnv = []
+        array        $customEnv = [],
+        array        $defaultMiddleware = [],
     ): void
     {
-        $application = new self($paths,$customEnv);
-        session_start();
+        $application = new self($paths,$customEnv, $defaultMiddleware);
+        session_start([
+            'cookie_httponly' => true,
+            'cookie_samesite' => 'Lax',
+            'use_strict_mode' => true,
+        ]);
 
         AppFacade::initialize($application);
     }
