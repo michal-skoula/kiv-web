@@ -3,7 +3,9 @@
 namespace Core\Routing\Objects;
 
 use Core\Contracts\Arrayable;
+use Core\Exceptions\FileException;
 use Core\Routing\Enums\Method;
+use Core\Routing\Enums\UploadStatusCode;
 
 final class Request implements Arrayable
 {
@@ -20,6 +22,7 @@ final class Request implements Arrayable
      * @param array<string, string> $headers The request's headers.
      * @param array<string, string> $params The request's parameters.
      * @param array $cookies The request's cookies.
+     * @param FileUpload[] $files Array of files which were uploaded.
      */
     public function __construct(
         public readonly string $host = 'localhost',
@@ -31,6 +34,7 @@ final class Request implements Arrayable
         public readonly array $params = [],
         public readonly array $cookies = [],
         public readonly array $post = [],
+        public readonly array $files = [],
         ?Session $session = null,
     ) {
         $this->session = $session ?? Session::instance();
@@ -40,6 +44,7 @@ final class Request implements Arrayable
      * Singleton Request instance populated with data from PHP's superglobals.
      *
      * @return self
+     * @throws FileException
      */
     public static function current(): self
     {
@@ -56,7 +61,8 @@ final class Request implements Arrayable
                  params: $_GET,
                  cookies: $_COOKIE,
                  post: $_POST,
-                 session: Session::instance(),
+                 files: self::getFileUploadObjects(),
+                 session: Session::instance()
              );
         }
 
@@ -108,6 +114,25 @@ final class Request implements Arrayable
         return substr($key, $offset)
                 |> (fn($x) => str_replace('_', '-', $x))
                 |> strtolower(...);
+    }
+
+    /**
+     * Turns the $_FILES superglobal into an array of typed FileUpload objects.
+     *
+     * @return FileUpload[]
+     *
+     * @throws FileException When at least one of the files uploaded is missing on disk.
+     */
+    private static function getFileUploadObjects(): array
+    {
+        $fileUploadObjects = [];
+        foreach($_FILES as $name => $fileData)
+        {
+            $path = $fileData['tmp_name'];
+            $code = UploadStatusCode::from($fileData['error']);
+            $fileUploadObjects[$name] = FileUpload::make($path, $code);
+        }
+        return $fileUploadObjects;
     }
 
     /**

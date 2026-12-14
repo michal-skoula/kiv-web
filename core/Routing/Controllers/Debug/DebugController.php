@@ -39,7 +39,8 @@ class DebugController extends Controller
             "Server" => $_SERVER,
             "Get" => $_GET,
             "Post" => $_POST,
-            "Cookie" => $_COOKIE
+            "Cookie" => $_COOKIE,
+            "Files" => $this->request->files
         ]);
 
         return sprintf(

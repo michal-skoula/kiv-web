@@ -49,6 +49,7 @@ class PrettyDebugController extends DebugController
                 "Post" => $_POST,
                 "Cookie" => $_COOKIE,
                 "Session" => Session::instance()->toArray(),
+                "Files" => $this->request->files
             ])
         );
     }

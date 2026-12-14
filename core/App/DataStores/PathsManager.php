@@ -44,6 +44,9 @@ final class PathsManager
     /** @var string Twig templates directory. */
     private string $templates;
 
+    /** @var string Permanent storage directory for uploaded files. */
+    private string $uploads;
+
     public function __construct(string $appRoot)
     {
         $this->appRoot = $this->normalizePath($appRoot);
@@ -88,6 +91,19 @@ final class PathsManager
     public function setTemplatesPath(string $path): self
     {
         $this->templates = $path;
+        return $this;
+    }
+
+    /**
+     * Set the directory uploaded files are stored in, relative to app root.
+     *
+     * @param string $path Relative path to uploads directory.
+     *
+     * @return self
+     */
+    public function setUploadsPath(string $path): self
+    {
+        $this->uploads = $path;
         return $this;
     }
 
@@ -147,6 +163,22 @@ final class PathsManager
     public function getTemplateFile(string $filename): string
     {
         return $this->pathTo($this->configured('templates') . DIRECTORY_SEPARATOR . $filename);
+    }
+
+    /**
+     * @throws ApplicationException If the path wasn't set.
+     */
+    public function getUploadsDir(): string
+    {
+        return $this->pathTo($this->configured('uploads'));
+    }
+
+    /**
+     * @throws ApplicationException If the path wasn't set.
+     */
+    public function getUploadFile(string $filename): string
+    {
+        return $this->pathTo($this->configured('uploads') . DIRECTORY_SEPARATOR . $filename);
     }
 
     /**

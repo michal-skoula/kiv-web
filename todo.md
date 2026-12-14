@@ -1,4 +1,6 @@
 - [ ] Check whether my explicit passing of `$argv` in CLI stuff makes sense or if i should just grab it from superglobals
 - [ ] Implement output buffering for Router so Response always get sent first, then html
 - `set_exception_handler` should be something im using and im not
-- [ ] 
+- [ ] After submission: `set_error_handler`to turn warnings into `ErrorException` and refactor the places that rely on returning false
+    - [ ] Pass `E_WARNING | E_USER_WARNING` as the second arg, so deprecations don't become fatal
+    - [ ] Pest won't catch breakage (PHPUnit swaps in its own handler per test), so check `migrator` and the error branches by hand

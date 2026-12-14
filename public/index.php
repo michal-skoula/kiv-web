@@ -12,6 +12,7 @@ Application::bootstrap(
     paths: new PathsManager(__DIR__ . '/../')
         ->setRoutesPath('src/Http/routes.php')
         ->setTemplatesPath('src/Views')
+        ->setUploadsPath('public/storage/uploads')
     ,
     customEnv: []
 );
