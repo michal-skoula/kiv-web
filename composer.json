@@ -17,7 +17,7 @@
     "scripts": {
         "dev": [
             "Composer\\Config::disableProcessTimeout",
-            "@php -S localhost:8000 -t public"
+            "@php -d upload_max_filesize=10M -d post_max_size=12M -S localhost:8000 -t public"
         ],
         "repl": [
             "Composer\\Config::disableProcessTimeout",

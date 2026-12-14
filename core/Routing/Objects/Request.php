@@ -30,6 +30,7 @@ final class Request implements Arrayable
         public readonly array $headers = [],
         public readonly array $params = [],
         public readonly array $cookies = [],
+        public readonly array $post = [],
         ?Session $session = null,
     ) {
         $this->session = $session ?? Session::instance();
@@ -54,6 +55,7 @@ final class Request implements Arrayable
                  headers: self::getHeaders(),
                  params: $_GET,
                  cookies: $_COOKIE,
+                 post: $_POST,
                  session: Session::instance(),
              );
         }

@@ -1,16 +1,15 @@
 <?php
 
-use App\Models\Post;
 use Core\Facades\App;
 use Core\Routing\Controllers\Debug\CoverageRedirectController;
 use Core\Routing\Controllers\Debug\DebugController;
 use Core\Routing\Controllers\Debug\PrettyDebugController;
-use Core\Routing\Objects\Request;
+use Core\Routing\Objects\Response;
 use Core\Routing\Objects\Route;
+use Core\Routing\Objects\Request;
 
 if(! App::inProduction()) {
-    Route::get('/debug/coverage', CoverageRedirectController::class);
-
+    Route::get('/coverage', CoverageRedirectController::class);
     Route::fallback(PrettyDebugController::class);
 }
 

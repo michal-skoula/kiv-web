@@ -16,4 +16,5 @@ Application::bootstrap(
     customEnv: []
 );
 
-App::instance()->handleHttpRequests();
+$app = App::instance();
+$app->handleHttpRequest();

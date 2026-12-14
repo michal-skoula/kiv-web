@@ -7,6 +7,7 @@ use Core\Exceptions\ApplicationException;
 use Core\Facades\App as AppFacade;
 use Core\Logging\Logger;
 use Core\Logging\LogLevel;
+use Core\Routing\Contracts\Middleware;
 use Core\Routing\Objects\Request;
 use Core\Routing\Objects\Router;
 use Dotenv\Dotenv;
@@ -28,6 +29,13 @@ final readonly class Application
      * @var string
      */
     public string $environment;
+
+    /**
+     * Middleware ran on every request.
+     *
+     * @var class-string<Middleware>[]
+     */
+    public array $defaultMiddleware;
 
     /**
      * Connected database instance.
@@ -90,9 +98,12 @@ final readonly class Application
      */
     public function __construct(
         PathsManager $paths,
-        array        $customArgs = []
+        array        $customArgs = [],
+        array        $defaultMiddleware = [],
     ) {
         $this->paths = $paths;
+        $this->defaultMiddleware = $defaultMiddleware;
+
         $this->bootstrapEnv($customArgs);
         $this->bootstrapLogger();
         $this->bootstrapDb();
@@ -199,7 +210,7 @@ final readonly class Application
      *
      * @throws ApplicationException
      */
-    public function handleHttpRequests(): never
+    public function handleHttpRequest(): never
     {
         if(! file_exists($this->paths->getRoutesFile())) {
             $this->logger->critical("App doesn't have a routes file configured but is attempting to handle HTTP requests.");
