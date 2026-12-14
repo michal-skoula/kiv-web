@@ -8,15 +8,18 @@ use Core\Facades\App;
 use Core\ORM\Attributes\Column;
 use Core\ORM\Traits\FindsModels;
 use Core\ORM\Traits\MapsRowToModel;
+use Core\ORM\Traits\PersistsModelsToDatabase;
+use PDOException;
 
 abstract class Model
 {
     // todo: implement row map caching, no reason to have it recompute per-row.
-    use MapsRowToModel;
     use FindsModels;
+    use MapsRowToModel;
+    use PersistsModelsToDatabase;
 
     #[Column]
-    public readonly int $id;
+    final readonly public int $id;
 
     /**
      * Name of the table this model represents.
@@ -41,7 +44,7 @@ abstract class Model
         $model = new static();
 
         try {
-            self::mapRowToModel($model, $row);
+            self::mapRowToModel($model, $data);
         } catch (ORMMappingException $e) {
             throw ORMException::from($e, "Failed to create model: {$e->getMessage()}");
         }
@@ -83,7 +86,9 @@ abstract class Model
         /** @var static[] $models */
         $models = [];
         foreach($rows as $row) {
-            $models[] = static::new($row);
+            $model = static::new($row);
+            $model->saveSnapshot();
+            $models[] = $model;
         }
         return $models;
     }
@@ -92,30 +97,47 @@ abstract class Model
      * Runs an INSERT or UPDATE query on the database.
      *
      * @return void
+     * @throws ORMException
      */
     public function save(): void
     {
         // ID can only be retrieved (readonly), therefore its absence
         // means that a Model instance was newly created.
         $isNew = !isset($this->id);
+        $data = $this->getDiffSerialized();
 
-        $query = $isNew
-            ? implode(' ', array_filter([
+        if($isNew) {
+            $query = implode(' ', array_filter([
                 'INSERT INTO', static::$table,
                 '(', implode(', ', array_keys($data)), ')',
                 'VALUES',
                 '(', implode(', ', array_values($data)), ')'
-            ]))
-            : implode(' ', array_filter([
-                'UPDATE', static::$table,
-                'SET',
-                implode(' = ', )
             ]));
+        }
+        else {
+            $rows = [];
+            foreach($data as $column => $value) {
+                $rows[] = sprintf("%s = %s", $column, $value);
+            }
 
+            $query = implode(' ', array_filter([
+                'UPDATE', static::$table,
+                'SET', implode(', ', $rows),
+                "WHERE id = {$this->id}"
+            ]));
+        }
 
+        try {
+            $statement = App::db()->prepare($query);
+            $statement->execute();
 
-        $query = implode(' ', array_filter([
-            'INSERT INTO', static::$table,
-        ]));
+            // Update the "before" to the values just saved, so that a second `->save()`
+            // call in the same app lifecycle doesn't drift from the state in the DB.
+            $this->saveSnapshot();
+
+        } catch(PDOException $e) {
+            throw ORMException::from($e, "Failed to persist model: {$e->getMessage()}");
+        }
+
     }
 }
