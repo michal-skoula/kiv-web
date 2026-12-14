@@ -58,10 +58,15 @@ trait InteractsWithMigrationsTable
         try {
             $db->beginTransaction();
             $db->exec($statement);
-            $db->prepare(match($direction) {
-                Direction::UP => "insert into migrations (migration, batch) values (?, ?)",
-                Direction::DOWN => "delete from migrations where migration = ?"
-            })->execute([$migration, $batch]);
+
+            if($direction === Direction::UP) {
+                $db->prepare('insert into migrations (migration, batch) values (?, ?)')
+                    ->execute([$migration, $batch]);
+            }
+            else {
+                $db->prepare('delete from migrations where migration = ?')
+                    ->execute([$migration]);
+            }
             $db->commit();
         }
         catch (PDOException $e) {

@@ -17,7 +17,7 @@ final class MakeMigrationFile implements CommandExecutor
     use InteractsWithMigrationFiles;
     use InteractsWithCliArguments;
 
-    private const string TIMESTAMP_FORMAT = 'Y-m-d\TH:i:s';
+    private const string TIMESTAMP_FORMAT = 'Y-m-d\TH-i-s';
 
     public static function execute(array $argv): Status
     {

@@ -1,4 +1,4 @@
--- Migration name: 2026-11-04T22:20:42 create_posts_table.sql
+-- Migration name: 2026-11-04T22-20-42 create_posts_table.sql
 
 -- START UP MIGRATION BLOCK --
 

@@ -16,7 +16,7 @@ beforeAll(function () {
     Application::bootstrap(
         paths: new PathsManager(__DIR__ . '/../../../../'),
         customEnv: [
-            'DB_PATH' => 'database_tests.sqlite'
+            'DB_PATH' => 'db/database_tests.sqlite'
         ]
     );
 });
