@@ -9,9 +9,7 @@ use DateTimeImmutable;
 
 class Post extends Model
 {
-    protected static string $table = 'posts';
-
-    #[Column] public readonly int $id;
+    protected static string $table = 'test_posts';
 
     #[Column] public string $title;
 

@@ -94,6 +94,30 @@ abstract class Model
     }
 
     /**
+     * The model with the lowest id, or null if the table is empty.
+     *
+     * @param list<string> $columns
+     *
+     * @throws ORMException
+     */
+    public static function first(array $columns = ['*']): ?static
+    {
+        return static::select(columns: $columns, orderBy: 'id ASC', limit: 1)[0] ?? null;
+    }
+
+    /**
+     * The model with the highest id, or null if the table is empty.
+     *
+     * @param list<string> $columns
+     *
+     * @throws ORMException
+     */
+    public static function last(array $columns = ['*']): ?static
+    {
+        return static::select(columns: $columns, orderBy: 'id DESC', limit: 1)[0] ?? null;
+    }
+
+    /**
      * Runs an INSERT or UPDATE query on the database.
      *
      * @return void
@@ -106,31 +130,41 @@ abstract class Model
         $isNew = !isset($this->id);
         $data = $this->getDiffSerialized();
 
+        // Nothing changed since the last snapshot, so there's nothing to write.
+        if(! $isNew && $data === []) {
+            return;
+        }
+
         if($isNew) {
-            $query = implode(' ', array_filter([
+            // quote-escaping had a lot of edge-cases, so i opted to let PDO handle it instead.
+            // this produces the right amount of question marks for the values being inserted.
+            $questionMarks = $data
+                |> count(...)
+                |> (fn(int $cnt) => str_repeat('?,', $cnt))
+                |> (fn(string $qMarks) => rtrim($qMarks, characters: ','));
+            $query = implode(' ', [
                 'INSERT INTO', static::$table,
                 '(', implode(', ', array_keys($data)), ')',
                 'VALUES',
-                '(', implode(', ', array_values($data)), ')',
-                'RETURNING id'
-            ]));
+                "($questionMarks)",
+                'RETURNING id',
+            ]);
+            $params = array_values($data);
         }
         else {
-            $rows = [];
-            foreach($data as $column => $value) {
-                $rows[] = sprintf("%s = %s", $column, $value);
-            }
+            $assignments = array_map(fn(string $column) => "$column = ?", array_keys($data));
 
-            $query = implode(' ', array_filter([
+            $query = implode(' ', [
                 'UPDATE', static::$table,
-                'SET', implode(', ', $rows),
-                "WHERE id = {$this->id}"
-            ]));
+                'SET', implode(', ', $assignments),
+                'WHERE id = ?',
+            ]);
+            $params = [...array_values($data), $this->id];
         }
 
         try {
             $statement = App::db()->prepare($query);
-            $statement->execute();
+            $statement->execute($params);
 
             // Set before the snapshot so that `id` is part of it and
             // doesn't show up as a changed column on the next `->save()`.
@@ -143,7 +177,7 @@ abstract class Model
             $this->saveSnapshot();
 
         } catch(PDOException $e) {
-            throw ORMException::from($e, "Failed to persist model: {$e->getMessage()}");
+            throw ORMException::from($e, "Failed to persist model: {$e->getMessage()}\nQuery: $query");
         }
     }
 
@@ -156,7 +190,14 @@ abstract class Model
             throw new ORMException("Model hasn't been peristed to the database, nothing to delete.");
         }
 
-        $statement = App::db()->prepare('DELETE FROM ? WHERE id = ?');
-        $statement->execute([static::$table, $this->id]);
+        // Table names can't be bound as parameters, only values can.
+        $query = 'DELETE FROM ' . static::$table . ' WHERE id = ?';
+
+        try {
+            $statement = App::db()->prepare($query);
+            $statement->execute([$this->id]);
+        } catch(PDOException $e) {
+            throw ORMException::from($e, "Failed to delete model: {$e->getMessage()}\nQuery: $query");
+        }
     }
 }

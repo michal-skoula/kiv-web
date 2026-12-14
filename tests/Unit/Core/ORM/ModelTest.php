@@ -19,13 +19,15 @@ beforeAll(function () {
             'DB_PATH' => 'database_tests.sqlite'
         ]
     );
+});
 
-    App::db()->prepare(<<<SQL
-    DROP TABLE IF EXISTS test_posts_table;
-    CREATE TABLE test_posts_table (
+beforeEach(function () {
+    App::db()->exec(<<<SQL
+    DROP TABLE IF EXISTS test_posts;
+    CREATE TABLE test_posts (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT NOT NULL,
-        body TEXT,
+        text TEXT,
         status TEXT NOT NULL,
         is_pinned INTEGER NOT NULL DEFAULT 0,
         view_count INTEGER NOT NULL DEFAULT 0,
@@ -33,15 +35,15 @@ beforeAll(function () {
         created_at TEXT NOT NULL,
         published_at TEXT
     );
-    SQL)->execute();
+    SQL);
 });
 
-afterAll(function () {
-    App::db()->prepare('DROP TABLE IF EXISTS test_posts_table')->execute();
+afterEach(function () {
+    App::db()->exec('DROP TABLE IF EXISTS test_posts');
 });
 
 /**
- * Column values for a valid Post, as `Post::new()` takes them.
+ * Column values for a valid Post, as `Post::new()` expects.
  *
  * @param array<string,mixed> $overrides
  *
@@ -56,13 +58,14 @@ function postColumns(array $overrides = []): array
         'is_pinned' => false,
         'view_count' => 0,
         'tags' => '["trams","diversions"]',
-        'publishedAt' => '2026-12-01T10:00:00+00:00',
-        'createdAt' => '2026-12-01T09:00:00+00:00',
+        'published_at' => '2026-12-01T10:00:00+00:00',
+        'created_at' => '2026-12-01T09:00:00+00:00',
         ...$overrides,
     ];
 }
 
-describe('creating and saving a new model', function () {
+describe('creating and saving a new model', function ()
+{
     it('saves it and sets its id', function () {
         $post = Post::new(postColumns());
         $post->save();
@@ -85,6 +88,21 @@ describe('creating and saving a new model', function () {
         expect($latest->id)->toBe($post->id)
             ->and($latest->title)->toBe('Metro C closed between Florenc and Kačerov');
     });
+});
+
+it('returns the row with the lowest id from first()', function () {
+    $post = Post::new(postColumns());
+    $post->save();
+    Post::new(postColumns())->save();
+
+    expect(Post::first()->id)->toBe($post->id);
+});
+
+it('returns the most recently saved row from last()', function () {
+    $post = Post::new(postColumns());
+    $post->save();
+
+    expect(Post::last()->id)->toBe($post->id);
 });
 
 it('saves changes to a retrieved model', function () {

@@ -4,7 +4,7 @@ namespace Tests\Unit\Core\ORM;
 
 use Core\ORM\Services\PropertySerializationService as Service;
 use ArrayIterator;
-use Core\Exceptions\ORMMappingException as Exception;
+use Core\Exceptions\ORMMappingException;
 use Countable;
 use ReflectionIntersectionType;
 use ReflectionNamedType;
@@ -29,6 +29,7 @@ function propertyType(string $property): ReflectionNamedType|ReflectionUnionType
         public string $string;
         public int $int;
         public ?int $nullableInt;
+        public bool $bool;
         public array $array;
         public Status $stringEnum;
         public Priority $intEnum;
@@ -48,6 +49,8 @@ dataset('conversions', [
     'int' => ['int', 42, 42],
     '?int with a value' => ['nullableInt', 42, 42],
     '?int with null' => ['nullableInt', null, null],
+    'bool true' => ['bool', true, 1],
+    'bool false' => ['bool', false, 0],
     'associative array' => ['array', ['foo' => 'bar', 'baz' => 1], '{"foo":"bar","baz":1}'],
     'regular array' => ['array', [1, 2, 3], '[1,2,3]'],
     'string backed enum' => ['stringEnum', Status::DRAFT, 'draft'],
@@ -79,25 +82,25 @@ dataset('unsupported', [
         'plainClass',
         new stdClass(),
         '{}',
-        Exception::typeNotSupported(propertyType('plainClass'), 'It must implement ModelPropertySerializable.'),
+        ORMMappingException::typeNotSupported(propertyType('plainClass'), 'It must implement ModelPropertySerializable.'),
     ],
     'union type' => [
         'union',
         42,
         42,
-        Exception::unionTypeNotSupported()
+        ORMMappingException::unionTypeNotSupported()
     ],
     'intersection type' => [
         'intersection',
         new ArrayIterator(),
         '[]',
-        Exception::intersectionTypeNotSupported()
+        ORMMappingException::intersectionTypeNotSupported()
     ],
     'null on a non-nullable type' => [
         'int',
         null,
         null,
-        Exception::typeNotSupported(propertyType('int'), 'It does not allow null values.'),
+        ORMMappingException::typeNotSupported(propertyType('int'), 'It does not allow null values.'),
     ],
 ]);
 

@@ -8,6 +8,7 @@ use Core\ORM\Contracts\ModelPropertySerializable;
 use Core\ORM\Contracts\Serializer;
 use Core\ORM\Services\Serializers\ArrayStringSerializer;
 use Core\ORM\Services\Serializers\BackedEnumSerializer;
+use Core\ORM\Services\Serializers\BoolIntSerializer;
 use Core\ORM\Services\Serializers\CustomClassSerializer;
 use Core\ORM\Services\Serializers\DateTimeSerializer;
 use DateTimeImmutable;
@@ -28,6 +29,7 @@ final class PropertySerializationService
         DateTimeImmutable::class => DateTimeSerializer::class,
         BackedEnum::class => BackedEnumSerializer::class,
         'array' => ArrayStringSerializer::class,
+        'bool' => BoolIntSerializer::class,
     ];
 
     /**
@@ -68,7 +70,7 @@ final class PropertySerializationService
 
     /**
      * Whether the value needs no conversion: it's a null on a nullable type,
-     * or a built-in type apart from arrays, which PHP's casting will handle.
+     * or a built-in type without its own serializer, which PHP's casting will handle.
      *
      * @throws ORMMappingException
      */
@@ -78,7 +80,7 @@ final class PropertySerializationService
             throw ORMMappingException::typeNotSupported($type, 'It does not allow null values.');
         }
 
-        return $value === null || ($type->isBuiltin() && $type->getName() !== 'array');
+        return $value === null || ($type->isBuiltin() && ! isset(self::$serializers[$type->getName()]));
     }
 
     /**

@@ -21,9 +21,9 @@ class Post extends Model
 
     #[Column] public array $tags;
 
-    #[Column] public DateTimeImmutable $publishedAt;
+    #[Column] public DateTimeImmutable $published_at;
 
-    #[Column] public readonly DateTimeImmutable $createdAt;
+    #[Column] public readonly DateTimeImmutable $created_at;
 }
 
 
