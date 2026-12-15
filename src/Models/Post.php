@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Models\Enums\PostStatus;
+use App\Enums\PostStatus;
 use Core\ORM\Attributes\Belongs;
 use Core\ORM\Attributes\ORM;
 use Core\ORM\Model;

@@ -102,7 +102,7 @@ it('returns the most recently saved row from last()', function () {
     $post = Post::new(postColumns());
     $post->save();
 
-    expect(Post::last()->id)->toBe($post->id);
+    expect(Post::latest()->id)->toBe($post->id);
 });
 
 it('saves changes to a retrieved model', function () {

@@ -13,7 +13,7 @@ use Core\Migrations\Enums\Command;
 try {
     Application::bootstrap(
         paths: new PathsManager(appRoot: __DIR__ . '/../')
-            ->setMigrationsPath('db/migrations'),
+            ->setMigrationsPath('db/Migrations'),
         customEnv: [
             'LOG_LEVEL' => 'info'
         ]

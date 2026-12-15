@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Models\Enums\UserRole;
+use App\Enums\UserRole;
 use Core\Exceptions\ORMException;
 use Core\ORM\Attributes\Has;
 use Core\ORM\Attributes\ORM;

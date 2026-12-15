@@ -6,12 +6,12 @@ use Core\Exceptions\ORMException;
 use Core\Exceptions\ORMMappingException;
 use Core\Facades\App;
 use Core\ORM\Attributes\ORM;
+use Core\ORM\Traits\AutoSetsCreatedAt;
 use Core\ORM\Traits\FindsModels;
 use Core\ORM\Traits\MapsRowToModel;
 use Core\ORM\Traits\PersistsModelsToDatabase;
 use Core\ORM\Traits\ResolvesRelationships;
 use PDOException;
-use PDOStatement;
 
 abstract class Model
 {
@@ -20,8 +20,13 @@ abstract class Model
     use MapsRowToModel;
     use PersistsModelsToDatabase;
     use ResolvesRelationships;
+    use AutoSetsCreatedAt;
 
-    #[ORM] final readonly public int $id;
+    /**
+     * The primary key.
+     */
+    #[ORM]
+    final readonly public int $id;
 
     /**
      * Name of the table this model represents.
@@ -121,7 +126,7 @@ abstract class Model
      *
      * @throws ORMException
      */
-    public static function last(array $columns = ['*']): ?static
+    public static function latest(array $columns = ['*']): ?static
     {
         return static::select(columns: $columns, orderBy: 'id DESC', limit: 1)[0] ?? null;
     }
@@ -152,6 +157,11 @@ abstract class Model
         // ID can only be retrieved (readonly), therefore its absence
         // means that a Model instance was newly created.
         $isNew = !isset($this->id);
+
+        if($isNew) {
+            $this->setCreatedAtTimestampIfMissing();
+        }
+
         $data = $this->getDiffSerialized();
 
         // Nothing changed since the last snapshot, so there's nothing to write.
