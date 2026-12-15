@@ -2,7 +2,6 @@
 
 namespace Core\ORM;
 
-use Core\Exceptions\ModelException;
 use Core\Exceptions\ORMException;
 use Core\Exceptions\ORMMappingException;
 use Core\Facades\App;
@@ -53,26 +52,6 @@ abstract class Model
         }
 
         return $model;
-    }
-
-    /**
-     * Attempts to build the
-     *
-     * @param PDOStatement $statement
-     * @return static[]
-     *
-     * @throws ORMException
-     */
-    public static function fromPdo(PDOStatement $statement): array
-    {
-        $rows = $statement->fetchAll();
-
-        $models = [];
-        foreach($rows as $row) {
-            $models[] = static::new($row);
-        }
-
-        return $models;
     }
 
     /**
@@ -244,26 +223,5 @@ abstract class Model
         } catch(PDOException $e) {
             throw ORMException::from($e, "Failed to delete model: {$e->getMessage()}\nQuery: $query");
         }
-    }
-
-    /**
-     * @param class-string<Model> $model
-     * @param string $table
-     * @param string $relationship
-     * @param int $foreignKey
-     * @return self
-     */
-    public static function with(string $model, string $relationToMethod, string $relationFromMethod, int $foreignKey): self
-    {
-        // concrete example: User hasMany Posts hasOne TagPost
-        // 1. run User::select(), get ModelCollection<User>
-        // 2. run a Post::findAll($ids) where the IDs come from ModelCollection<User>->ids()
-        // 3. link them together:
-        //      0. check whether its a belongsTo(Many) or hasOne(Many) first, somehow.. the examples below go both ways.
-        //         some kind of object like laravel has with HasOne, HasMany etc. sharing the same Interface maybe?
-        //         or better, a #[OneToMany] attribute on a property named `$posts`
-        //      1. if is_method($relationToMethod), then set `Post->belongsTo[User::class] = $user`
-        //      2. if is_method($relationFromMethod), then set User->hasMany[Post::class] = ModelCollection<Post>
-        // 4. if nested like `Posts.TagPost.Foo`, run steps 1 - 3 recursively until there are no more segments.
     }
 }
