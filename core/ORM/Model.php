@@ -162,7 +162,7 @@ abstract class Model
             $this->setCreatedAtTimestampIfMissing();
         }
 
-        $data = $this->getDiffSerialized();
+        $data = $this->diffSerialized();
 
         // Nothing changed since the last snapshot, so there's nothing to write.
         if(! $isNew && $data === []) {

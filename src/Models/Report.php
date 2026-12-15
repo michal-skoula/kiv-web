@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\ReportStatus;
+use Core\ORM\Attributes\BelongsTo;
+use Core\ORM\Attributes\ORM;
+use Core\ORM\Model;
+use DateTimeImmutable;
+
+class Report extends Model
+{
+    public static string $table = 'reports';
+
+    #[ORM] public int $user_id;
+
+    #[ORM] public int $category_id;
+
+    #[ORM] public ReportStatus $status;
+
+    #[ORM] public string $description;
+
+    #[ORM] public DateTimeImmutable $created_at;
+
+    #[BelongsTo(Category::class, 'category_id')]
+    public function category(): ?Category
+    {
+        return $this->getRelated('category');
+    }
+
+    #[BelongsTo(User::class, 'user_id')]
+    public function user(): ?User
+    {
+        return $this->getRelated('user');
+    }
+}

@@ -69,7 +69,7 @@ trait PersistsModelsToDatabase
      *
      * @throws ORMMappingException
      */
-    protected function getDiffSerialized(): array
+    protected function diffSerialized(): array
     {
         $old = $this->snapshot;
 
@@ -89,6 +89,6 @@ trait PersistsModelsToDatabase
      */
     private function getChangedColumns(): array
     {
-        return array_keys($this->getDiffSerialized());
+        return array_keys($this->diffSerialized());
     }
 }

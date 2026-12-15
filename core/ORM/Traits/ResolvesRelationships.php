@@ -4,66 +4,65 @@ namespace Core\ORM\Traits;
 
 use Core\Exceptions\ORMException;
 use Core\Facades\App;
-use Core\ORM\Attributes\Belongs;
+use Core\ORM\Attributes\BelongsTo;
 use Core\ORM\Attributes\RelationshipAttribute;
 use Core\ORM\Model;
 use ReflectionAttribute;
 use ReflectionException;
 use ReflectionNamedType;
-use ReflectionProperty;
+use ReflectionMethod;
 
 /**
- * Reads relationship properties marked with #[Has] or #[Belongs], for use in property hooks,
- * and eager-loads them for many models at once.
+ * Reads relationship methods marked with #[HasChildren] or #[BelongsTo], and eager-loads them for many models at once.
  */
 trait ResolvesRelationships
 {
     /**
-     * Related models already looked up, keyed by property name, so each relationship is queried once.
-     * Filled either by the first read of the property, or by {@see self::loadEagerly()}.
+     * Related models already looked up, keyed by relationship method name, so each relationship is queried once.
+     * Filled either by the first call of the method, or by {@see self::loadEagerly()}.
      *
      * @var array<string, Model|Model[]|null>
      */
     private array $lookedUpRelations = [];
 
     /**
-     * Reads a relationship property. Meant for a property hook:
+     * Reads a relationship. Meant to be returned from a relationship method:
      * ```
-     * #[Belongs(User::class, 'user_id')]
-     * public ?User $user { get => $this->related('user'); }
+     * #[BelongsTo(User::class, 'user_id')]
+     * public function user(): ?User { return $this->getRelated('user'); }
      *
-     * #[Has(Post::class, 'user_id')]
-     * public array $posts { get => $this->related('posts'); }
+     * #[HasChildren(Post::class, 'user_id')]
+     * public function posts(): array { return $this->getRelated('posts'); }
      * ```
      *
-     * The property's type says whether it holds one model (`?User`) or many (`array`).
+     * The method's return type says whether it gives one model (`?User`) or many (`array`).
      *
-     * @param string $relationship Name of the relationship property.
+     * @param string $relationshipName Name of the relationship method.
      *
      * @return Model|Model[]|null One model or null, or an array of models that may be empty.
      *
      * @throws ORMException
      */
-    protected function getRelated(string $relationship): mixed
+    protected function getRelated(string $relationshipName): mixed
     {
         // Already looked up, or filled by loadEagerly().
-        if(array_key_exists($relationship, $this->lookedUpRelations)) {
-            return $this->lookedUpRelations[$relationship];
+        if(array_key_exists($relationshipName, $this->lookedUpRelations)) {
+            return $this->lookedUpRelations[$relationshipName];
         }
 
         static $debug_counter = 0;
-        App::log()->debug("Lazy-load #{$debug_counter} for {$relationship}");
+        App::log()->debug("Lazy-load #{$debug_counter} for {$relationshipName}");
         $debug_counter++;
 
 
-        $relation = static::relationship($relationship);
-        $isMany = static::isManyRelationship($relationship);
+        $relation = static::relationship($relationshipName);
+        $isMany = static::isManyRelationship($relationshipName);
         $related = $relation->relatedModel;
         $key = $relation->foreignKey;
 
-        if($relation instanceof Belongs) {
+        if($relation instanceof BelongsTo) {
             if($isMany) {
-                throw new ORMException(static::class . "::\$$relationship belongs to one model, type it as ?$related.");
+                throw new ORMException(static::class . "::$relationshipName() belongs to one model, make it return ?$related.");
             }
 
             // This model holds the key, ex. posts.user_id -> users.id
@@ -71,22 +70,26 @@ trait ResolvesRelationships
         }
         else {
             // The related models hold the key, ex. users.id <- posts.user_id
-            $models = $related::select(where: "{$key} = ?", limit: $isMany ? null : 1, bindings: [$this->id]);
+            $models = $related::select(
+                where: "{$key} = ?",
+                limit: $isMany ? null : 1,
+                bindings: [$this->id]
+            );
             $result = $isMany ? $models : ($models[0] ?? null);
         }
 
-        $this->lookedUpRelations[$relationship] = $result;
+        $this->lookedUpRelations[$relationshipName] = $result;
         return $result;
     }
 
     /**
      * Loads relationships eagerly.
      *
-     * Example: `User::loadEagerly(User::all(), ['posts'])`, after which reading `$user->posts` runs no query.
+     * Example: `User::loadEagerly(User::all(), ['posts'])`, after which calling `$user->posts()` runs no query.
      * Usually called through the finders instead: `User::all(with: ['posts'])`.
      *
      * @param static[] $models Models of this class to load the relationships for.
-     * @param list<string> $relationships Names of relationship properties.
+     * @param list<string> $relationships Names of relationship methods.
      *
      * @return static[] The same models, so the call can wrap a finder.
      *
@@ -98,13 +101,13 @@ trait ResolvesRelationships
             return $models;
         }
 
-        foreach($relationships as $property)
+        foreach($relationships as $relationship)
         {
-            $relation = static::relationship($property);
+            $relation = static::relationship($relationship);
             $related = $relation->relatedModel;
             $key = $relation->foreignKey;
 
-            if($relation instanceof Belongs)
+            if($relation instanceof BelongsTo)
             {
                 // Each model holds the key, ex. posts.user_id: load all those users by id in one query.
                 $ids = array_map(fn(Model $model) => $model->{$key}, $models)
@@ -119,7 +122,7 @@ trait ResolvesRelationships
                 }
 
                 foreach($models as $model) {
-                    $model->lookedUpRelations[$property] = $byId[$model->{$key}] ?? null;
+                    $model->lookedUpRelations[$relationship] = $byId[$model->{$key}] ?? null;
                 }
 
                 continue;
@@ -134,12 +137,12 @@ trait ResolvesRelationships
                 $byParent[$found->{$key}][] = $found;
             }
 
-            $isMany = static::isManyRelationship($property);
+            $isMany = static::isManyRelationship($relationship);
             foreach($models as $model) {
                 $group = $byParent[$model->id] ?? [];
 
-                // An empty array or null still counts as loaded, so the hook won't query again.
-                $model->lookedUpRelations[$property] = $isMany ? $group : ($group[0] ?? null);
+                // An empty array or null still counts as loaded, so the method won't query again.
+                $model->lookedUpRelations[$relationship] = $isMany ? $group : ($group[0] ?? null);
             }
         }
 
@@ -147,25 +150,25 @@ trait ResolvesRelationships
     }
 
     /**
-     * The `#[Has]` or `#[Belongs]` attribute on a relationship property.
+     * The `#[HasChildren]` or `#[BelongsTo]` attribute on a relationship method.
      *
      * Static, because eager loading reads it once for a whole class, without an instance.
      *
-     * @throws ORMException When the property doesn't exist or has neither attribute.
+     * @throws ORMException When the method doesn't exist or has neither attribute.
      */
-    private static function relationship(string $property): RelationshipAttribute
+    private static function relationship(string $method): RelationshipAttribute
     {
         try {
-            $reflection = new ReflectionProperty(static::class, $property);
+            $reflection = new ReflectionMethod(static::class, $method);
         } catch(ReflectionException) {
-            throw new ORMException(static::class . " has no relationship property \$$property.");
+            throw new ORMException(static::class . " has no relationship method $method().");
         }
 
         // IS_INSTANCEOF matches any subclass of RelationshipAttribute, not just that exact class.
         $attributes = $reflection->getAttributes(RelationshipAttribute::class, ReflectionAttribute::IS_INSTANCEOF);
 
         if(! $attributes) {
-            throw new ORMException(static::class . "::\$$property has no #[Has] or #[Belongs] attribute.");
+            throw new ORMException(static::class . "::$method() has no #[HasChildren] or #[BelongsTo] attribute.");
         }
 
         /** @var RelationshipAttribute $instance */
@@ -175,11 +178,11 @@ trait ResolvesRelationships
     }
 
     /**
-     * Whether a relationship property holds many models (typed as `array`) or one.
+     * Whether a relationship method returns many models (return type `array`) or one.
      */
-    private static function isManyRelationship(string $property): bool
+    private static function isManyRelationship(string $method): bool
     {
-        $type = new ReflectionProperty(static::class, $property)->getType();
+        $type = new ReflectionMethod(static::class, $method)->getReturnType();
 
         return $type instanceof ReflectionNamedType && $type->getName() === 'array';
     }

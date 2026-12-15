@@ -26,9 +26,9 @@ enum UserRole: int
     public function label(): string
     {
         return match($this) {
-            self::REPORTER => 'Reporter',
-            self::DISPATCHER => 'Dispatcher',
-            self::ADMIN => 'Admin',
+            self::REPORTER => 'Oznamovatel',
+            self::DISPATCHER => 'Dispečer',
+            self::ADMIN => 'Administrátor',
         };
     }
 }

@@ -127,6 +127,8 @@ final readonly class Application
             // Makes PDO return a key => value array, ex. `[id => 1]` instead of the weird default.
             // @see https://www.php.net/manual/en/pdo.constants.fetch-modes.php
             $conn->setAttribute(Sqlite::ATTR_DEFAULT_FETCH_MODE, Sqlite::FETCH_ASSOC);
+            // Enables enforcing foreign keys
+            $conn->exec('PRAGMA foreign_keys = ON');
 
             $this->db = $conn;
             $this->logger->info("SQLite database connected successfully.");

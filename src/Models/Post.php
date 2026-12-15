@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PostStatus;
-use Core\ORM\Attributes\Belongs;
+use Core\ORM\Attributes\BelongsTo;
 use Core\ORM\Attributes\ORM;
 use Core\ORM\Model;
 use DateTimeImmutable;
@@ -31,6 +31,9 @@ class Post extends Model
 
     #[ORM] public ?DateTimeImmutable $published_at;
 
-    #[Belongs(User::class, 'user_id')]
-    public ?User $user { get => $this->getRelated('user'); }
+    #[BelongsTo(User::class, 'user_id')]
+    public function user(): ?User
+    {
+        return $this->getRelated('user');
+    }
 }

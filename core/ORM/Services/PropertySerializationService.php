@@ -65,7 +65,13 @@ final class PropertySerializationService
             return $value;
         }
 
-        return self::findSerializer($type)::deserialize($value, $type->getName());
+        // Already the property's type, ex. `UserRole::ADMIN` given to Model::new(), so there's nothing to convert.
+        $class = $type->getName();
+        if(! $type->isBuiltin() && $value instanceof $class) {
+            return $value;
+        }
+
+        return self::findSerializer($type)::deserialize($value, $class);
     }
 
     /**
