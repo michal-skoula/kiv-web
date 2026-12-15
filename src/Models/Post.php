@@ -9,7 +9,7 @@ use DateTimeImmutable;
 
 class Post extends Model
 {
-    protected static string $table = 'posts';
+    public static string $table = 'posts';
 
     /** Author, see User::$posts. */
     #[ORM] public int $user_id;

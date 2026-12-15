@@ -17,3 +17,12 @@
 - [ ] Table joins
   - [ ] Each join is its own model, extending a base `JoinModel` class that defines a join strategy and query
 - [ ] (?) Relationships: probably not. Still yet to decide.
+
+
+---
+
+## Relationships
+
+- defined with `#[HasMany]` attributes
+- types using either `Model` or `ModelCollection` depending on what it returns
+- uses a property `{get => $this->related() }` or `{get => $this->relatedMany() }` hook to get the actual data inferred from the attribute type

@@ -60,7 +60,7 @@ final class ModelCollection
     /**
      * @return T[]
      */
-    public function models(): array
+    public function items(): array
     {
         return array_values($this->models);
     }

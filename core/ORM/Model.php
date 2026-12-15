@@ -58,11 +58,11 @@ abstract class Model
      * Attempts to build the
      *
      * @param PDOStatement $statement
-     * @return ModelCollection
+     * @return static[]
      *
      * @throws ORMException
      */
-    public static function fromPdo(PDOStatement $statement): ModelCollection
+    public static function fromPdo(PDOStatement $statement): array
     {
         $rows = $statement->fetchAll();
 
@@ -71,7 +71,7 @@ abstract class Model
             $models[] = static::new($row);
         }
 
-        return ModelCollection::collect($models);
+        return $models;
     }
 
     /**
@@ -88,7 +88,7 @@ abstract class Model
         ?int       $limit = null,
         ?int       $offset = null,
         array      $bindings = [],
-    ): ModelCollection
+    ): array
     {
         $select = $distinct ? 'SELECT DISTINCT' : 'SELECT';
         $cols = implode(',', $columns);
@@ -113,7 +113,7 @@ abstract class Model
             $model->saveSnapshot();
             $models[] = $model;
         }
-        return ModelCollection::collect($models);
+        return $models;
     }
 
     /**
@@ -145,11 +145,11 @@ abstract class Model
      *
      * @param list<string> $columns
      *
-     * @return ModelCollection<static>
+     * @return static[]
      *
      * @throws ORMException
      */
-    public static function all(array $columns = ['*']): ModelCollection
+    public static function all(array $columns = ['*']): array
     {
         return static::select(columns: $columns, orderBy: 'id ASC');
     }

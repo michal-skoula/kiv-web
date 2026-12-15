@@ -12,7 +12,7 @@ use DateTimeImmutable;
 
 class User extends Model
 {
-    protected static string $table = 'users';
+    public static string $table = 'users';
 
     #[ORM]
     public string $name;
@@ -36,7 +36,7 @@ class User extends Model
      * @var ModelCollection<Post>
      */
     #[HasMany(Post::class, 'user_id')]
-    public ModelCollection $posts;
+    public ModelCollection $posts { get => $this->associated(__PROPERTY__); }
 
     /**
      * Builds a new, unsaved user with a hashed password.
