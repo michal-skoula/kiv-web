@@ -15,6 +15,13 @@
         }
     },
     "scripts": {
+        "setup-fresh": [
+            "echo '== Migrating =='",
+            "@php db/migrator fresh",
+            "echo '== Seeding =='",
+            "@php db/seed.php"
+        ],
+
         "dev": [
             "Composer\\Config::disableProcessTimeout",
             "./node_modules/.bin/tailwindcss -i public/styles.css -o public/output.css --watch=always & TW=$!; trap 'kill $TW 2>/dev/null' EXIT INT TERM; \"$PHP_BINARY\" -d upload_max_filesize=10M -d post_max_size=12M -S localhost:8000 -t public"
