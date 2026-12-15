@@ -7,9 +7,9 @@ use Throwable;
 
 class ORMMappingException extends ORMException
 {
-    public static function propertyDoesntExist(string $column): self
+    public static function propertyDoesntExist(string $property): self
     {
-        return new self("Column '$column' has no property to map to.");
+        return new self("The specified property '$property' does not exist.");
     }
 
     public static function missingTypeDeclaration(string $property): self

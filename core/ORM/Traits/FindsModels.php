@@ -5,6 +5,7 @@ namespace Core\ORM\Traits;
 use Core\Exceptions\ModelException;
 use Core\Exceptions\ORMException;
 use Core\ORM\Model;
+use Core\ORM\ModelCollection;
 
 trait FindsModels
 {
@@ -21,7 +22,7 @@ trait FindsModels
      * @param list<mixed> $bindings Values for the `?` placeholders, in the order they appear in the
      * query. Only `WHERE` should contain placeholders, otherwise it will probbaly break
      *
-     * @return Model[]
+     * @return ModelCollection<static>
      *
      * @throws ORMException
      */
@@ -34,7 +35,7 @@ trait FindsModels
         ?int       $limit = null,
         ?int       $offset = null,
         array      $bindings = [],
-    ): array;
+    ): ModelCollection;
 
 
 
@@ -77,7 +78,7 @@ trait FindsModels
      * @param array $columns
      * @param string|null $orderBy
      *
-     * @return Model[]
+     * @return ModelCollection<static>
      *
      * @throws ORMException
      */
@@ -85,7 +86,7 @@ trait FindsModels
         array   $ids,
         array   $columns = ['*'],
         ?string $orderBy = null,
-    ): array
+    ): ModelCollection
     {
         $idList = implode(',', $ids);
 
@@ -103,7 +104,7 @@ trait FindsModels
      * @param array $columns
      * @param string|null $orderBy
      *
-     * @return Model[]
+     * @return ModelCollection<static>
      *
      * @throws ORMException
      * @throws ModelException If any id has no row.
@@ -112,17 +113,17 @@ trait FindsModels
         array   $ids,
         array   $columns = ['*'],
         ?string $orderBy = null,
-    ): array
+    ): ModelCollection
     {
-        $models = static::findAny($ids, $columns, $orderBy);
+        $collection = static::findAny($ids, $columns, $orderBy);
 
-        if(count($models) !== count($ids)) {
+        if($collection->count() !== count($ids)) {
             throw new ModelException(
                 "Expected " . count($ids) . " " . static::class .
-                " models, found " . count($models) . "."
+                " models, found " . $collection->count() . "."
             );
         }
 
-        return $models;
+        return $collection;
     }
 }

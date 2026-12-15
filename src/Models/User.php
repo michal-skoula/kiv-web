@@ -4,26 +4,39 @@ namespace App\Models;
 
 use App\Models\Enums\UserRole;
 use Core\Exceptions\ORMException;
+use Core\ORM\Attributes\HasMany;
 use Core\ORM\Attributes\ORM;
 use Core\ORM\Model;
+use Core\ORM\ModelCollection;
 use DateTimeImmutable;
 
 class User extends Model
 {
     protected static string $table = 'users';
 
-    #[ORM] public string $name;
+    #[ORM]
+    public string $name;
 
-    #[ORM] public string $email;
+    #[ORM]
+    public string $email;
 
     /**
      * bcrypt hash, private so it can't end up leaked in some random log or dump.
      */
-    #[ORM] private string $password;
+    #[ORM]
+    private string $password;
 
-    #[ORM] public UserRole $role;
+    #[ORM]
+    public UserRole $role;
 
-    #[ORM] public readonly DateTimeImmutable $created_at;
+    #[ORM]
+    public readonly DateTimeImmutable $created_at;
+
+    /**
+     * @var ModelCollection<Post>
+     */
+    #[HasMany(Post::class, 'user_id')]
+    public ModelCollection $posts;
 
     /**
      * Builds a new, unsaved user with a hashed password.
