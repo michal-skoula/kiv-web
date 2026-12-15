@@ -23,6 +23,6 @@
 
 ## Relationships
 
-- defined with `#[HasMany]` attributes
-- types using either `Model` or `ModelCollection` depending on what it returns
-- uses a property `{get => $this->related() }` or `{get => $this->relatedMany() }` hook to get the actual data inferred from the attribute type
+- defined with `#[Has]` or `#[BelongsTo]` attributes, they say which side holds the foreign key
+- the property type says how many, either `?Model` (one) or `array` (many)
+- uses a property `{ get => $this->related('name') }` hook; one model or a collection is inferred from the property type

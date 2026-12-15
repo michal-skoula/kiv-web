@@ -20,6 +20,8 @@ trait FindsModels
      * @param int|null $offset OFFSET of limit
      * @param list<mixed> $bindings Values for the `?` placeholders, in the order they appear in the
      * query. Only `WHERE` should contain placeholders, otherwise it will probbaly break
+     * @param list<string> $with Relationship properties to eager-load, ex. `['posts', 'reviews']`.
+     * Reading them afterwards runs no query, see {@see ResolvesRelationships::loadEagerly()}.
      *
      * @return static[]
      *
@@ -34,6 +36,7 @@ trait FindsModels
         ?int       $limit = null,
         ?int       $offset = null,
         array      $bindings = [],
+        array      $with = [],
     ): array;
 
 

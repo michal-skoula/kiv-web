@@ -6,11 +6,11 @@ use Core\Exceptions\ModelException;
 use Core\Exceptions\ORMException;
 use Core\Exceptions\ORMMappingException;
 use Core\Facades\App;
-use Core\ORM\Attributes\BelongsTo;
 use Core\ORM\Attributes\ORM;
 use Core\ORM\Traits\FindsModels;
 use Core\ORM\Traits\MapsRowToModel;
 use Core\ORM\Traits\PersistsModelsToDatabase;
+use Core\ORM\Traits\ResolvesRelationships;
 use PDOException;
 use PDOStatement;
 
@@ -20,6 +20,7 @@ abstract class Model
     use FindsModels;
     use MapsRowToModel;
     use PersistsModelsToDatabase;
+    use ResolvesRelationships;
 
     #[ORM] final readonly public int $id;
 
@@ -88,6 +89,7 @@ abstract class Model
         ?int       $limit = null,
         ?int       $offset = null,
         array      $bindings = [],
+        array      $with = [],
     ): array
     {
         $select = $distinct ? 'SELECT DISTINCT' : 'SELECT';
@@ -113,6 +115,11 @@ abstract class Model
             $model->saveSnapshot();
             $models[] = $model;
         }
+
+        if($with) {
+            static::loadEagerly($models, $with);
+        }
+
         return $models;
     }
 
@@ -144,14 +151,15 @@ abstract class Model
      * Every row of the table, ordered by id.
      *
      * @param list<string> $columns
+     * @param list<string> $with Relationship properties to eager-load, ex. `['posts']`.
      *
      * @return static[]
      *
      * @throws ORMException
      */
-    public static function all(array $columns = ['*']): array
+    public static function all(array $columns = ['*'], array $with = []): array
     {
-        return static::select(columns: $columns, orderBy: 'id ASC');
+        return static::select(columns: $columns, orderBy: 'id ASC', with: $with);
     }
 
     /**

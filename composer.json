@@ -7,10 +7,7 @@
         "psr-4": {
             "App\\": "src/",
             "Core\\": "core/"
-        },
-        "files": [
-            "core/ORM/collect.php"
-        ]
+        }
     },
     "autoload-dev": {
         "psr-4": {

@@ -4,10 +4,9 @@ namespace App\Models;
 
 use App\Models\Enums\UserRole;
 use Core\Exceptions\ORMException;
-use Core\ORM\Attributes\HasMany;
+use Core\ORM\Attributes\Has;
 use Core\ORM\Attributes\ORM;
 use Core\ORM\Model;
-use Core\ORM\ModelCollection;
 use DateTimeImmutable;
 
 class User extends Model
@@ -20,9 +19,7 @@ class User extends Model
     #[ORM]
     public string $email;
 
-    /**
-     * bcrypt hash, private so it can't end up leaked in some random log or dump.
-     */
+    /** bcrypt hash, private so it can't end up leaked in some random log or dump. */
     #[ORM]
     private string $password;
 
@@ -32,11 +29,9 @@ class User extends Model
     #[ORM]
     public readonly DateTimeImmutable $created_at;
 
-    /**
-     * @var ModelCollection<Post>
-     */
-    #[HasMany(Post::class, 'user_id')]
-    public ModelCollection $posts { get => $this->associated(__PROPERTY__); }
+    /** @var Post[] */
+    #[Has(Post::class, 'user_id')]
+    public array $posts { get => $this->getRelated(relationship: 'posts'); }
 
     /**
      * Builds a new, unsaved user with a hashed password.

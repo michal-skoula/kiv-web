@@ -2,24 +2,21 @@
 
 namespace Core\ORM;
 
-use App\Models\Post;
-use Core\Exceptions\ORMException;
-use Core\Facades\App;
-use Core\ORM\Attributes\RelationshipAttribute;
-use Core\ORM\Traits\EagerLoadsModels;
-use PhpParser\Node\Expr\AssignOp\Mod;
+use Traversable;
 
 /**
+ * A Collection of models.
+ *
  * @template T of Model
  */
-final class ModelCollection
+final class Collection
 {
-    use EagerLoadsModels;
+    // todo: implement Iterable interface
 
     /**
      * @var array<int, T> $models Models keyed by their id.
      */
-    private array $models;
+    private array $models = [];
 
     /**
      * @param T[] $models
