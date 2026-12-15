@@ -29,11 +29,11 @@ class User extends Model
     #[ORM]
     public readonly DateTimeImmutable $created_at;
 
-    /** @return Post[] */
-    #[HasChildren(Post::class, 'user_id')]
-    public function posts(): array
+    /** @return Report[] */
+    #[HasChildren(Report::class, 'user_id')]
+    public function reports(): array
     {
-        return $this->getRelated('posts');
+        return $this->getRelated('reports');
     }
 
     /**

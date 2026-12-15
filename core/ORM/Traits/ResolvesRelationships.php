@@ -31,45 +31,45 @@ trait ResolvesRelationships
      * #[BelongsTo(User::class, 'user_id')]
      * public function user(): ?User { return $this->getRelated('user'); }
      *
-     * #[HasChildren(Post::class, 'user_id')]
-     * public function posts(): array { return $this->getRelated('posts'); }
+     * #[HasChildren(Report::class, 'user_id')]
+     * public function reports(): array { return $this->getRelated('reports'); }
      * ```
      *
      * The method's return type says whether it gives one model (`?User`) or many (`array`).
      *
-     * @param string $relationshipName Name of the relationship method.
+     * @param string $method Name of the relationship method.
      *
      * @return Model|Model[]|null One model or null, or an array of models that may be empty.
      *
      * @throws ORMException
      */
-    protected function getRelated(string $relationshipName): mixed
+    protected function getRelated(string $method): mixed
     {
         // Already looked up, or filled by loadEagerly().
-        if(array_key_exists($relationshipName, $this->lookedUpRelations)) {
-            return $this->lookedUpRelations[$relationshipName];
+        if(array_key_exists($method, $this->lookedUpRelations)) {
+            return $this->lookedUpRelations[$method];
         }
 
         static $debug_counter = 0;
-        App::log()->debug("Lazy-load #{$debug_counter} for {$relationshipName}");
+        App::log()->debug("Lazy-load #{$debug_counter} for {$method}");
         $debug_counter++;
 
 
-        $relation = static::relationship($relationshipName);
-        $isMany = static::isManyRelationship($relationshipName);
+        $relation = static::relationship($method);
+        $isMany = static::isManyRelationship($method);
         $related = $relation->relatedModel;
         $key = $relation->foreignKey;
 
         if($relation instanceof BelongsTo) {
             if($isMany) {
-                throw new ORMException(static::class . "::$relationshipName() belongs to one model, make it return ?$related.");
+                throw new ORMException(static::class . "::$method() belongs to one model, make it return ?$related.");
             }
 
-            // This model holds the key, ex. posts.user_id -> users.id
+            // This model holds the key, ex. reports.user_id -> users.id
             $result = $related::find($this->{$key});
         }
         else {
-            // The related models hold the key, ex. users.id <- posts.user_id
+            // The related models hold the key, ex. users.id <- reports.user_id
             $models = $related::select(
                 where: "{$key} = ?",
                 limit: $isMany ? null : 1,
@@ -78,15 +78,15 @@ trait ResolvesRelationships
             $result = $isMany ? $models : ($models[0] ?? null);
         }
 
-        $this->lookedUpRelations[$relationshipName] = $result;
+        $this->lookedUpRelations[$method] = $result;
         return $result;
     }
 
     /**
      * Loads relationships eagerly.
      *
-     * Example: `User::loadEagerly(User::all(), ['posts'])`, after which calling `$user->posts()` runs no query.
-     * Usually called through the finders instead: `User::all(with: ['posts'])`.
+     * Example: `User::loadEagerly(User::all(), ['reports'])`, after which calling `$user->reports()` runs no query.
+     * Usually called through the finders instead: `User::all(with: ['reports'])`.
      *
      * @param static[] $models Models of this class to load the relationships for.
      * @param list<string> $relationships Names of relationship methods.
@@ -109,7 +109,7 @@ trait ResolvesRelationships
 
             if($relation instanceof BelongsTo)
             {
-                // Each model holds the key, ex. posts.user_id: load all those users by id in one query.
+                // Each model holds the key, ex. reports.user_id: load all those users by id in one query.
                 $ids = array_map(fn(Model $model) => $model->{$key}, $models)
                         |> array_unique(...)
                         |> array_filter(...);
@@ -128,7 +128,7 @@ trait ResolvesRelationships
                 continue;
             }
 
-            // The related models hold the key, ex. posts.user_id: load posts for every user in one query.
+            // The related models hold the key, ex. reports.user_id: load reports for every user in one query.
             // The ids come from our own rows and are ints, so they can be pasted into the SQL.
             $ids = implode(', ', array_map(fn(Model $model) => $model->id, $models));
 

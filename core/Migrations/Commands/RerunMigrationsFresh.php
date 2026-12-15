@@ -27,7 +27,7 @@ final class RerunMigrationsFresh implements CommandExecutor
             CreateMigrationsTable::handle();
         }
 
-        $executed = self::getExecutedMigrations("where batch > 0 order by batch desc");
+        $executed = self::getExecutedMigrations("where batch > 0 order by batch desc, id desc");
 
         foreach ($executed as $migration) {
             $statement = self::getMigrationSql($migration, Direction::DOWN);

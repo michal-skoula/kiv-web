@@ -1,4 +1,4 @@
--- Migration name: 2026-12-14T16-04-16 create_users_table.sql
+-- Migration name: 2026-12-14 16-04-16 create_users_table.sql
 
 -- START UP MIGRATION BLOCK --
 

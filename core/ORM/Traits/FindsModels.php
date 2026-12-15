@@ -20,7 +20,7 @@ trait FindsModels
      * @param int|null $offset OFFSET of limit
      * @param list<mixed> $bindings Values for the `?` placeholders, in the order they appear in the
      * query. Only `WHERE` should contain placeholders, otherwise it will probbaly break
-     * @param list<string> $with Relationship properties to eager-load, ex. `['posts', 'reviews']`.
+     * @param list<string> $with Relationship methods to eager-load, ex. `['reports', 'stop']`.
      * Reading them afterwards runs no query, see {@see ResolvesRelationships::loadEagerly()}.
      *
      * @return static[]

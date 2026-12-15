@@ -52,7 +52,7 @@ final class RollBackMigrations implements CommandExecutor
 
         // IMPORTANT! Must be ordered descending, otherwise reverse
         // order won't be maintained and stuff will probably break.
-        $migrations = self::getExecutedMigrations("where batch > {$rollBackBatchNo} order by batch desc");
+        $migrations = self::getExecutedMigrations("where batch > {$rollBackBatchNo} order by batch desc, id desc");
 
         foreach ($migrations as $migration) {
             $statement = self::getMigrationSql($migration, Direction::DOWN);

@@ -3,7 +3,7 @@
 /**
  * Demo accounts: one per role, plus two more reporters. The password for all of them is `password`.
  *
- * Runs first, the posts and reports seeders point at these ids (1 to 5).
+ * Runs first, the reports seeder points at these ids (1 to 5).
  * Run by `php db/seed.php`, which has to bootstrap the app before requiring this file.
  */
 

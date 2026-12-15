@@ -135,7 +135,7 @@ abstract class Model
      * Every row of the table, ordered by id.
      *
      * @param list<string> $columns
-     * @param list<string> $with Relationship properties to eager-load, ex. `['posts']`.
+     * @param list<string> $with Relationship methods to eager-load, ex. `['reports']`.
      *
      * @return static[]
      *

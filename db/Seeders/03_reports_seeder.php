@@ -1,10 +1,11 @@
 <?php
 
 /**
- * 30 demo reports, sent mostly by the reporters (user ids 3, 4, 5), across all 8 categories.
+ * 30 demo reports, sent mostly by the reporters (user ids 3, 4, 5), across all 8 categories
+ * and 10 of the stops from 02_stops_seeder.php.
  *
- * Runs after 00_users_seeder.php and 02_categories_seeder.php, because foreign keys are enforced:
- * a report pointing at a user or category that doesn't exist yet would fail to save.
+ * Runs last, because foreign keys are enforced: a report pointing at a user, category or stop
+ * that doesn't exist yet would fail to save.
  * Run by `php db/seed.php`, which has to bootstrap the app before requiring this file.
  */
 
@@ -17,211 +18,241 @@ $reports = [
     [
         'user_id' => 3,
         'category_id' => 1,
+        'stop_id' => 1, // Anděl
         'status' => ReportStatus::RESOLVED,
-        'description' => 'Anděl, nástupiště B: boční sklo přístřešku je rozbité, střepy jsou po celém chodníku.',
+        'description' => 'Nástupiště B: boční sklo přístřešku je rozbité, střepy jsou po celém chodníku.',
         'created_at' => '2026-11-21T02:40:00+01:00',
     ],
     [
         'user_id' => 4,
         'category_id' => 2,
+        'stop_id' => 2, // Florenc
         'status' => ReportStatus::RESOLVED,
-        'description' => 'Florenc, autobusové nádraží: odjezdová tabule nad stáním 3 je od rána prázdná.',
+        'description' => 'Autobusové nádraží: odjezdová tabule nad stáním 3 je od rána prázdná.',
         'created_at' => '2026-11-21T22:17:00+01:00',
     ],
     [
         'user_id' => 5,
         'category_id' => 3,
+        'stop_id' => 5, // Karlovo náměstí
         'status' => ReportStatus::REJECTED,
-        'description' => 'Karlovo náměstí: jízdenkový automat nebere karty.',
+        'description' => 'Jízdenkový automat nebere karty.',
         'created_at' => '2026-11-22T18:31:00+01:00',
     ],
     [
         'user_id' => 3,
         'category_id' => 6,
+        'stop_id' => 7, // Náměstí Míru
         'status' => ReportStatus::RESOLVED,
-        'description' => 'Náměstí Míru: výtah do metra se zasekl dole.',
+        'description' => 'Výtah do metra se zasekl dole.',
         'created_at' => '2026-11-23T15:22:00+01:00',
     ],
     [
         'user_id' => 4,
         'category_id' => 4,
+        'stop_id' => 9, // Palmovka
         'status' => ReportStatus::RESOLVED,
-        'description' => 'Palmovka: vitrína s jízdním řádem je posprejovaná, odjezdy nejdou přečíst.',
+        'description' => 'Vitrína s jízdním řádem je posprejovaná, odjezdy nejdou přečíst.',
         'created_at' => '2026-11-24T10:50:00+01:00',
     ],
     [
         'user_id' => 5,
         'category_id' => 5,
+        'stop_id' => 3, // Hlavní nádraží
         'status' => ReportStatus::IN_PROGRESS,
-        'description' => 'Hlavní nádraží, tramvajová zastávka: jízdní řád nočních linek je pořád ten letní.',
+        'description' => 'Tramvajová zastávka: jízdní řád nočních linek je pořád ten letní.',
         'created_at' => '2026-11-25T06:55:00+01:00',
     ],
     [
         'user_id' => 3,
         'category_id' => 7,
+        'stop_id' => 4, // I. P. Pavlova
         'status' => ReportStatus::RESOLVED,
-        'description' => 'I. P. Pavlova: lavičce na tramvajové zastávce chybí dvě prkna.',
+        'description' => 'Lavičce na tramvajové zastávce chybí dvě prkna.',
         'created_at' => '2026-11-26T03:37:00+01:00',
     ],
     [
         'user_id' => 4,
         'category_id' => 8,
+        'stop_id' => 10, // Želivského
         'status' => ReportStatus::IN_PROGRESS,
-        'description' => 'Želivského: světlo v přístřešku nesvítí, po páté odpoledne je na zastávce úplná tma.',
+        'description' => 'Světlo v přístřešku nesvítí, po páté odpoledne je na zastávce úplná tma.',
         'created_at' => '2026-11-26T22:56:00+01:00',
     ],
     [
         'user_id' => 5,
         'category_id' => 1,
+        'stop_id' => 6, // Malostranské náměstí
         'status' => ReportStatus::NEW,
-        'description' => 'Malostranské náměstí: přes zadní sklo přístřešku vede prasklina, vypadá to, že by mohlo vypadnout.',
+        'description' => 'Přes zadní sklo přístřešku vede prasklina, vypadá to, že by mohlo vypadnout.',
         'created_at' => '2026-11-27T18:52:00+01:00',
     ],
     [
         'user_id' => 2,
         'category_id' => 2,
+        'stop_id' => 8, // Národní třída
         'status' => ReportStatus::RESOLVED,
-        'description' => 'Národní třída: odjezdová tabule ukazuje včerejší tramvaje.',
+        'description' => 'Odjezdová tabule ukazuje včerejší tramvaje.',
         'created_at' => '2026-11-28T15:25:00+01:00',
     ],
     [
         'user_id' => 4,
         'category_id' => 3,
+        'stop_id' => 1, // Anděl
         'status' => ReportStatus::IN_PROGRESS,
-        'description' => 'Anděl, výstup z metra: obrazovka jízdenkového automatu zamrzla na výběru jazyka.',
+        'description' => 'Výstup z metra: obrazovka jízdenkového automatu zamrzla na výběru jazyka.',
         'created_at' => '2026-11-29T10:35:00+01:00',
     ],
     [
         'user_id' => 3,
         'category_id' => 4,
+        'stop_id' => 2, // Florenc
         'status' => ReportStatus::REJECTED,
-        'description' => 'Florenc: někdo polepil celý přístřešek plakáty na koncert.',
+        'description' => 'Někdo polepil celý přístřešek plakáty na koncert.',
         'created_at' => '2026-11-30T06:22:00+01:00',
     ],
     [
         'user_id' => 5,
         'category_id' => 6,
+        'stop_id' => 9, // Palmovka
         'status' => ReportStatus::IN_PROGRESS,
-        'description' => 'Palmovka: nájezd na tramvajové nástupiště blokuje rozbitá zábrana.',
+        'description' => 'Nájezd na tramvajové nástupiště blokuje rozbitá zábrana.',
         'created_at' => '2026-12-01T02:46:00+01:00',
     ],
     [
         'user_id' => 4,
         'category_id' => 7,
+        'stop_id' => 7, // Náměstí Míru
         'status' => ReportStatus::NEW,
-        'description' => 'Náměstí Míru: koš u zastávky přetéká a má ulomené víko.',
+        'description' => 'Koš u zastávky přetéká a má ulomené víko.',
         'created_at' => '2026-12-01T21:47:00+01:00',
     ],
     [
         'user_id' => 3,
         'category_id' => 8,
+        'stop_id' => 3, // Hlavní nádraží
         'status' => ReportStatus::RESOLVED,
-        'description' => 'Hlavní nádraží: dvě ze tří lamp na nástupišti nesvítí.',
+        'description' => 'Dvě ze tří lamp na nástupišti nesvítí.',
         'created_at' => '2026-12-02T17:25:00+01:00',
     ],
     [
         'user_id' => 5,
         'category_id' => 5,
+        'stop_id' => 5, // Karlovo náměstí
         'status' => ReportStatus::NEW,
-        'description' => 'Karlovo náměstí: zastávka náhradní autobusové dopravy nemá vůbec žádný jízdní řád.',
+        'description' => 'Zastávka náhradní autobusové dopravy nemá vůbec žádný jízdní řád.',
         'created_at' => '2026-12-03T13:40:00+01:00',
     ],
     [
         'user_id' => 4,
         'category_id' => 1,
+        'stop_id' => 10, // Želivského
         'status' => ReportStatus::IN_PROGRESS,
-        'description' => 'Želivského: panel střechy přístřešku je prasklý a když prší, zatéká.',
+        'description' => 'Panel střechy přístřešku je prasklý a když prší, zatéká.',
         'created_at' => '2026-12-04T10:32:00+01:00',
     ],
     [
         'user_id' => 3,
         'category_id' => 2,
+        'stop_id' => 4, // I. P. Pavlova
         'status' => ReportStatus::NEW,
-        'description' => 'I. P. Pavlova: odjezdová tabule bliká tak, že se nedá přečíst.',
+        'description' => 'Odjezdová tabule bliká tak, že se nedá přečíst.',
         'created_at' => '2026-12-05T06:01:00+01:00',
     ],
     [
         'user_id' => 5,
         'category_id' => 3,
+        'stop_id' => 6, // Malostranské náměstí
         'status' => ReportStatus::RESOLVED,
-        'description' => 'Malostranské náměstí: jízdenkový automat tiskne prázdné jízdenky.',
+        'description' => 'Jízdenkový automat tiskne prázdné jízdenky.',
         'created_at' => '2026-12-06T02:07:00+01:00',
     ],
     [
         'user_id' => 4,
         'category_id' => 4,
+        'stop_id' => 8, // Národní třída
         'status' => ReportStatus::NEW,
-        'description' => 'Národní třída: mapa sítě v přístřešku je tak poškrábaná, že čísla linek nejsou vidět.',
+        'description' => 'Mapa sítě v přístřešku je tak poškrábaná, že čísla linek nejsou vidět.',
         'created_at' => '2026-12-06T22:50:00+01:00',
     ],
     [
         'user_id' => 3,
         'category_id' => 6,
+        'stop_id' => 2, // Florenc
         'status' => ReportStatus::IN_PROGRESS,
-        'description' => 'Florenc, metro: výtah z linky C na autobusové nádraží se nahoře neotevírá.',
+        'description' => 'Metro: výtah z linky C na autobusové nádraží se nahoře neotevírá.',
         'created_at' => '2026-12-07T18:10:00+01:00',
     ],
     [
         'user_id' => 5,
         'category_id' => 7,
+        'stop_id' => 1, // Anděl
         'status' => ReportStatus::REJECTED,
-        'description' => 'Anděl: na této zastávce by mělo být víc laviček.',
+        'description' => 'Na této zastávce by mělo být víc laviček.',
         'created_at' => '2026-12-08T14:07:00+01:00',
     ],
     [
         'user_id' => 2,
         'category_id' => 8,
+        'stop_id' => 9, // Palmovka
         'status' => ReportStatus::NEW,
-        'description' => 'Palmovka: ve vitríně s jízdním řádem nesvítí světlo, v noci se nedá přečíst.',
+        'description' => 'Ve vitríně s jízdním řádem nesvítí světlo, v noci se nedá přečíst.',
         'created_at' => '2026-12-09T10:41:00+01:00',
     ],
     [
         'user_id' => 4,
         'category_id' => 5,
+        'stop_id' => 3, // Hlavní nádraží
         'status' => ReportStatus::IN_PROGRESS,
-        'description' => 'Hlavní nádraží: jízdní řád pořád uvádí linku 9, která tu během výluky nestaví.',
+        'description' => 'Jízdní řád pořád uvádí linku 9, která tu během výluky nestaví.',
         'created_at' => '2026-12-10T05:52:00+01:00',
     ],
     [
         'user_id' => 3,
         'category_id' => 1,
+        'stop_id' => 7, // Náměstí Míru
         'status' => ReportStatus::NEW,
-        'description' => 'Náměstí Míru: malá díra ve skle přístřešku ve výšce hlavy.',
+        'description' => 'Malá díra ve skle přístřešku ve výšce hlavy.',
         'created_at' => '2026-12-11T01:40:00+01:00',
     ],
     [
         'user_id' => 5,
         'category_id' => 2,
+        'stop_id' => 10, // Želivského
         'status' => ReportStatus::IN_PROGRESS,
-        'description' => 'Želivského, autobusová zastávka: tabule hlásí „žádné odjezdy“, přitom autobusy dál přijíždějí.',
+        'description' => 'Autobusová zastávka: tabule hlásí „žádné odjezdy“, přitom autobusy dál přijíždějí.',
         'created_at' => '2026-12-11T22:05:00+01:00',
     ],
     [
         'user_id' => 4,
         'category_id' => 6,
+        'stop_id' => 4, // I. P. Pavlova
         'status' => ReportStatus::NEW,
-        'description' => 'I. P. Pavlova: eskalátor na nástupiště stojí a je ohrazený páskou.',
+        'description' => 'Eskalátor na nástupiště stojí a je ohrazený páskou.',
         'created_at' => '2026-12-12T17:07:00+01:00',
     ],
     [
         'user_id' => 3,
         'category_id' => 3,
+        'stop_id' => 5, // Karlovo náměstí
         'status' => ReportStatus::REJECTED,
-        'description' => 'Karlovo náměstí: automat mi strhl platbu z karty dvakrát.',
+        'description' => 'Automat mi strhl platbu z karty dvakrát.',
         'created_at' => '2026-12-13T12:46:00+01:00',
     ],
     [
         'user_id' => 5,
         'category_id' => 4,
+        'stop_id' => 6, // Malostranské náměstí
         'status' => ReportStatus::NEW,
-        'description' => 'Malostranské náměstí: označník zastávky je ohnutý a otočený na špatnou stranu.',
+        'description' => 'Označník zastávky je ohnutý a otočený na špatnou stranu.',
         'created_at' => '2026-12-14T09:02:00+01:00',
     ],
     [
         'user_id' => 4,
         'category_id' => 7,
+        'stop_id' => 8, // Národní třída
         'status' => ReportStatus::NEW,
-        'description' => 'Národní třída: lavička je celá od rozbitého skla.',
+        'description' => 'Lavička je celá od rozbitého skla.',
         'created_at' => '2026-12-15T05:55:00+01:00',
     ],
 ];

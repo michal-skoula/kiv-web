@@ -16,6 +16,8 @@ class Report extends Model
 
     #[ORM] public int $category_id;
 
+    #[ORM] public int $stop_id;
+
     #[ORM] public ReportStatus $status;
 
     #[ORM] public string $description;
@@ -23,14 +25,21 @@ class Report extends Model
     #[ORM] public DateTimeImmutable $created_at;
 
     #[BelongsTo(Category::class, 'category_id')]
-    public function category(): ?Category
+    public function category(): Category
     {
         return $this->getRelated('category');
     }
 
     #[BelongsTo(User::class, 'user_id')]
-    public function user(): ?User
+    public function user(): User
     {
         return $this->getRelated('user');
+    }
+
+
+    #[BelongsTo(Stop::class, 'stop_id')]
+    public function stop(): Stop
+    {
+        return $this->getRelated('stop');
     }
 }

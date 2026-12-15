@@ -8,7 +8,7 @@ use DateTimeImmutable;
 
 class Post extends Model
 {
-    protected static string $table = 'test_posts';
+    public static string $table = 'test_posts';
 
     #[ORM] public string $title;
 

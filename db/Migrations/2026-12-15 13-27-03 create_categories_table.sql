@@ -1,4 +1,4 @@
--- Migration name: 2026-12-15T13-27-03 create_categories_table.sql
+-- Migration name: 2026-12-15 13-27-03 create_categories_table.sql
 
 -- START UP MIGRATION BLOCK --
 
