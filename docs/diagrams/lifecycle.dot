@@ -1,0 +1,39 @@
+// Request lifecycle, from public/index.php to Response::send(). Rendered by build.sh.
+digraph lifecycle {
+  graph [rankdir=TB, nodesep=0.3, ranksep=0.32, fontname="DejaVu Sans", bgcolor="transparent"];
+  node  [shape=box, style="rounded,filled", fillcolor="#f3f4f6", color="#6b7280", fontname="DejaVu Sans", fontsize=10, margin="0.14,0.06"];
+  edge  [color="#374151", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
+
+  http    [label="HTTP požadavek", shape=plain, style="", fontsize=11];
+  index   [label=<<b>public/index.php</b><br/>jediný vstupní bod>];
+  boot    [label=<<b>Application::bootstrap()</b><br/>.env, Logger, PDO SQLite, Twig, session_start()>];
+  router  [label=<<b>Router</b> + Request::current()<br/>načte src/Http/routes.php>];
+  resolve [label=<<b>RouteResolverService</b><br/>hledá routu podle metody a segmentů URL>];
+  mw      [label=<<b>Middleware</b><br/>PostMaxSizeFix + middleware routy>];
+  bind    [label=<<b>RouteParameterService</b> + <b>RouteObjectBindingService</b><br/>převod typů, {report%m} → Report::find()>];
+  ctrl    [label=<<b>Controller::handle()</b><br/>vrací View nebo Response>];
+  view    [label=<<b>TwigView::render()</b><br/>src/Views/*.html.twig>];
+  send    [label=<<b>Response::send()</b><br/>hlavičky, cookies, stavový kód, tělo>, fillcolor="#1f2937", fontcolor="white", color="#1f2937"];
+
+  fallback [label=<<b>fallback controller</b><br/>404 (v debug režimu ladicí stránka)>, fillcolor="white", style="rounded,dashed"];
+  early    [label=<odpověď middleware<br/>(redirect, 403, 413)>, fillcolor="white", style="rounded,dashed"];
+  notfound [label=<model nenalezen<br/>→ 404>, fillcolor="white", style="rounded,dashed"];
+
+  http -> index -> boot -> router -> resolve;
+  resolve -> mw [label=" nalezena"];
+  resolve -> fallback [label=" žádná shoda", style=dashed];
+  mw -> bind [label=" vše vrátilo null"];
+  mw -> early [label=" vrátil Response", style=dashed];
+  bind -> ctrl;
+  bind -> notfound [style=dashed];
+  ctrl -> view [label=" View"];
+  ctrl -> send [label=" Response"];
+  view -> send;
+  fallback -> send [style=dashed];
+  early -> send [style=dashed];
+  notfound -> send [style=dashed];
+
+  { rank=same; resolve; fallback; }
+  { rank=same; mw; early; }
+  { rank=same; bind; notfound; }
+}

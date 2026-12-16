@@ -1,0 +1,19 @@
+// Report status state machine: ReportStatus::canMoveTo() and Report::canBeMovedBy(). Rendered by build.sh.
+digraph status {
+  graph [rankdir=LR, nodesep=0.5, ranksep=1.1, fontname="DejaVu Sans", bgcolor="transparent"];
+  node  [shape=box, style="rounded,filled", fillcolor="#f3f4f6", color="#6b7280", fontname="DejaVu Sans", fontsize=10];
+  edge  [color="#374151", fontname="DejaVu Sans", fontsize=8.5, arrowsize=0.7];
+
+  start [shape=point, width=0.12, color="#1f2937", fillcolor="#1f2937"];
+  new         [label=<<b>Nové</b><br/><font face="DejaVu Sans Mono" point-size="8">new</font>>];
+  in_progress [label=<<b>V řešení</b><br/><font face="DejaVu Sans Mono" point-size="8">in_progress</font>>];
+  resolved    [label=<<b>Vyřešeno</b><br/><font face="DejaVu Sans Mono" point-size="8">resolved</font>>, fillcolor="#1f2937", fontcolor="white"];
+  rejected    [label=<<b>Zamítnuto</b><br/><font face="DejaVu Sans Mono" point-size="8">rejected</font>>, fillcolor="white", style="rounded,dashed"];
+
+  start -> new [label=" oznamovatel odešle"];
+  new -> in_progress [label="dispečer,\npřidělený technik"];
+  new -> resolved [label="dispečer, autor"];
+  new -> rejected [label="dispečer"];
+  in_progress -> resolved [label="dispečer, autor"];
+  in_progress -> rejected [label="dispečer"];
+}
