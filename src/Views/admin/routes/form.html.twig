@@ -2,6 +2,8 @@
 
 {# @var line \App\Models\TransportRoute|null #}
 {# @var vehicles \App\Enums\Vehicle[] #}
+{# @var stops \App\Models\Stop[] #}
+{# @var lineStopIds int[] #}
 
 {% block title %}{{ line ? 'Linka ' ~ line.short_name : 'Nová linka' }}{% endblock %}
 
@@ -44,9 +46,51 @@
             <p class="text-sm font-semibold text-red-700">{{ error('color') }}</p>
         {% endif %}
 
+        {% set oldStops = old('stops') %}
+        {% set chosenStops = oldStops is iterable ? oldStops : lineStopIds %}
+
+        <fieldset class="mt-4">
+            <legend class="lbl mt-0">Zastávky v pořadí</legend>
+
+            <ol id="route-stops" class="mt-2 flex flex-col gap-2">
+                {% for slot in 0..chosenStops|length %}
+                    {% set chosen = chosenStops[slot] ?? '' %}
+                    <li class="flex items-center gap-2">
+                        <span class="w-6 text-right text-sm text-neutral-600">{{ slot + 1 }}.</span>
+                        <select class="field" name="stops[]" aria-label="Zastávka {{ slot + 1 }}">
+                            <option value="">–</option>
+                            {% for stop in stops %}
+                                <option value="{{ stop.id }}" {% if chosen != '' and chosen == stop.id %} selected {% endif %}>{{ stop.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="button" class="btn min-h-10 px-3" data-remove aria-label="Odebrat zastávku">×</button>
+                    </li>
+                {% endfor %}
+            </ol>
+
+            <template id="route-stop-template">
+                <li class="flex items-center gap-2">
+                    <span class="w-6 text-right text-sm text-neutral-600"></span>
+                    <select class="field" name="stops[]">
+                        <option value="">–</option>
+                        {% for stop in stops %}
+                            <option value="{{ stop.id }}">{{ stop.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="button" class="btn min-h-10 px-3" data-remove aria-label="Odebrat zastávku">×</button>
+                </li>
+            </template>
+
+            <button type="button" id="add-route-stop" class="btn mt-2">+ Přidat zastávku</button>
+        </fieldset>
+
         <div class="mt-4 flex gap-2">
             <button type="submit" class="btn btn-main">Uložit</button>
             <a href="/admin/routes" class="btn inline-flex items-center no-underline">Zrušit</a>
         </div>
     </form>
+{% endblock %}
+
+{% block scripts %}
+    <script src="/js/route-stops.js"></script>
 {% endblock %}

@@ -3,6 +3,7 @@ const search = document.getElementById('search');
 const results = document.getElementById('results');
 // twig puts the stops into `data-stops` with |json_encode, so there's no extra request for them.
 const stops = JSON.parse(element.dataset.stops);
+const routes = JSON.parse(element.dataset.routes);
 
 // starts where the URL says, or on central Prague when there's nothing there.
 const map = L.map(element, { zoomControl: false }).setView(
@@ -63,6 +64,16 @@ function openPanel(stop) {
 
     document.getElementById('stop-name').textContent = stop.name;
     document.getElementById('stop-info').textContent = stop.info ?? '';
+    const badges = document.getElementById('stop-routes');
+    badges.replaceChildren();
+    for (const route of stop.routes) {
+        const badge = document.createElement('span');
+        badge.className = 'inline-block min-w-8 rounded px-1.5 py-0.5 text-center text-sm font-bold text-white';
+        badge.style.backgroundColor = '#' + route.color;
+        badge.textContent = route.short_name;
+        badges.append(badge);
+    }
+
     document.getElementById('stop-open').textContent = stop.reports.length === 0
         ? 'Žádné otevřené závady.'
         : 'Otevřené závady: ' + stop.reports.length;
@@ -105,6 +116,34 @@ panel.addEventListener('toggle', (event) => {
 });
 
 // one pin per stop, filled in when it has open issues.
+// stop ids from the server turn into coordinates here, so a line is just its stops joined in order.
+const stopsById = new Map();
+for (const stop of stops) {
+    stopsById.set(stop.id, stop);
+}
+
+// lines get their own pane under the pins (pins are in `overlayPane`, z-index 400), so toggling them back on doesn't cover the pins.
+map.createPane('lines');
+map.getPane('lines').style.zIndex = 350;
+const lines = L.layerGroup().addTo(map);
+for (const route of routes) {
+    const points = [];
+    for (const stopId of route.stops) {
+        const stop = stopsById.get(stopId);
+        points.push([stop.lat, stop.lon]);
+    }
+
+    L.polyline(points, { pane: 'lines', color: '#' + route.color, weight: 5, opacity: 0.8 }).addTo(lines);
+}
+
+document.getElementById('show-lines').addEventListener('change', (event) => {
+    if (event.target.checked) {
+        lines.addTo(map);
+    } else {
+        lines.remove();
+    }
+});
+
 for (const stop of stops) {
     L.circleMarker([stop.lat, stop.lon], {
         radius: stop.reports.length > 0 ? 9 : 7,

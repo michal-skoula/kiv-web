@@ -3,10 +3,15 @@
 namespace App\Http\Controllers\Issues;
 
 use App\Enums\ReportStatus;
+use App\Enums\Role;
 use App\Models\Report;
+use App\Models\RouteStop;
 use App\Models\Stop;
+use App\Models\TransportRoute;
+use App\Objects\Auth;
 use Core\Exceptions\ORMException;
 use Core\Routing\Controllers\Controller;
+use Core\Routing\Objects\Response;
 use Core\Views\TwigView;
 
 /**
@@ -38,8 +43,13 @@ class MapController extends Controller
     /**
      * @throws ORMException
      */
-    public function handle(): TwigView
+    public function handle(): TwigView|Response
     {
+        $user = Auth::user();
+        if(! $user->is(Role::Reporter)) {
+            return Response::redirect($user->role->homeUrl());
+        }
+
         $openReports = Report::select(
             where: 'status in (?, ?)',
             orderBy: 'created_at DESC',
@@ -58,17 +68,44 @@ class MapController extends Controller
             ];
         }
 
+        $routeStops = RouteStop::select(orderBy: 'route_id, position', with: ['route']);
+
+        $stopIdsByRoute = [];
+        $routesByStop = [];
+        foreach($routeStops as $routeStop) {
+            $stopIdsByRoute[$routeStop->route_id][] = $routeStop->stop_id;
+            $routesByStop[$routeStop->stop_id][] = [
+                'short_name' => $routeStop->route()->short_name,
+                'color' => $routeStop->route()->color,
+            ];
+        }
+
+        $routes = [];
+        foreach(TransportRoute::all() as $route) {
+            if(! isset($stopIdsByRoute[$route->id])) {
+                continue;
+            }
+
+            $routes[] = [
+                'short_name' => $route->short_name,
+                'color' => $route->color,
+                'stops' => $stopIdsByRoute[$route->id],
+            ];
+        }
+
         $stops = [];
         foreach(Stop::all() as $stop) {
             $stops[] = [
                 ...$stop->toArray(),
                 'image' => $stop->image ? $stop->imageUrl() : null,
                 'reports' => $reportsByStop[$stop->id] ?? [],
+                'routes' => $routesByStop[$stop->id] ?? [],
             ];
         }
 
         return new TwigView('issues.map', [
             'stops' => $stops,
+            'routes' => $routes,
             'map' => self::mapState($this->request->params),
         ]);
     }

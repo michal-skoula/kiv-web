@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Routes;
 
 use App\Enums\Vehicle;
+use App\Models\RouteStop;
 use App\Models\TransportRoute;
 use Core\Exceptions\ORMException;
 use Core\Routing\Controllers\Controller;
@@ -11,7 +12,7 @@ use Core\Routing\Objects\Response;
 /**
  * POST /admin/routes and POST /admin/routes/{transportRoute}
  *
- * Creates a line, or updates it when the route has one. The colour picker sends `#rrggbb`, it's stored as `RRGGBB` like in GTFS.
+ * Creates a line, or updates it when the route has one. Its stops are replaced as a whole, in the order the form sends them, empty slots skipped. The colour picker sends `#rrggbb`, it's stored as `RRGGBB` like in GTFS.
  */
 class RouteSaveController extends Controller
 {
@@ -62,6 +63,24 @@ class RouteSaveController extends Controller
         $line->type = $type;
         $line->color = $color;
         $line->save();
+
+        foreach($line->routeStops() as $routeStop) {
+            $routeStop->delete();
+        }
+
+        $position = 1;
+        foreach($form['stops'] ?? [] as $stopId) {
+            if($stopId === '') {
+                continue;
+            }
+
+            RouteStop::new([
+                'route_id' => $line->id,
+                'stop_id' => (int)$stopId,
+                'position' => $position,
+            ])->save();
+            $position++;
+        }
 
         return Response::redirect('/admin/routes')->flash('status', "Linka {$line->short_name} je uložená.");
     }

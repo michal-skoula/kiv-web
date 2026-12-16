@@ -1,6 +1,7 @@
 {% extends 'layouts/app.html.twig' %}
 
 {# @var stops array #}
+{# @var routes array #}
 {# @var map array #}
 
 {% block title %}Mapa · PID Závady{% endblock %}
@@ -12,6 +13,7 @@
         id="map"
         class="absolute inset-0"
         data-stops="{{ stops|json_encode }}"
+        data-routes="{{ routes|json_encode }}"
         data-lat="{{ map.lat ?? '' }}"
         data-lon="{{ map.lon ?? '' }}"
         data-zoom="{{ map.z ?? '' }}"
@@ -29,6 +31,11 @@
             value="{{ map.q ?? '' }}"
         >
         <ul id="results" class="mt-1 hidden max-h-[50dvh] overflow-y-auto rounded border border-neutral-500 bg-white shadow"></ul>
+
+        <label class="mt-2 inline-flex items-center gap-2 rounded border border-neutral-500 bg-white px-3 py-1.5 text-sm shadow">
+            <input id="show-lines" type="checkbox" checked>
+            Zobrazit linky
+        </label>
     </form>
 
     <div
@@ -51,6 +58,7 @@
 
         <h2 id="stop-name" class="pr-12 text-xl font-bold"></h2>
         <p id="stop-info" class="text-sm text-neutral-600"></p>
+        <div id="stop-routes" class="mt-2 flex flex-wrap gap-1"></div>
         <p id="stop-open" class="mt-1 text-sm"></p>
 
         <ul id="stop-reports" class="mt-2 flex flex-col"></ul>

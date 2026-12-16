@@ -39,4 +39,26 @@ class Stop extends Model
     {
         return "/storage/images/stops/{$this->id}";
     }
+
+    /**
+     * Lines that stop here, the other direction of the same pivot.
+     *
+     * @return TransportRoute[]
+     */
+    public function routes(): array
+    {
+        $routeStops = RouteStop::select(
+            where: 'stop_id = ?',
+            orderBy: 'route_id',
+            bindings: [$this->id],
+            with: ['route'],
+        );
+
+        $routes = [];
+        foreach($routeStops as $routeStop) {
+            $routes[] = $routeStop->route();
+        }
+
+        return $routes;
+    }
 }

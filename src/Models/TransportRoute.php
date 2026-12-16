@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Vehicle;
+use Core\ORM\Attributes\HasChildren;
 use Core\ORM\Attributes\ORM;
 use Core\ORM\Model;
 use DateTimeImmutable;
@@ -34,4 +35,34 @@ class TransportRoute extends Model
     #[ORM] public string $color;
 
     #[ORM] public DateTimeImmutable $created_at;
+
+    /** @return RouteStop[] */
+    #[HasChildren(RouteStop::class, 'route_id')]
+    public function routeStops(): array
+    {
+        return $this->getRelated('routeStops');
+    }
+
+    /**
+     * Stops this line serves, in order. Goes through the route_stops pivot:
+     * one query for the pivot rows, one IN query for their stops.
+     *
+     * @return Stop[]
+     */
+    public function stops(): array
+    {
+        $routeStops = RouteStop::select(
+            where: 'route_id = ?',
+            orderBy: 'position',
+            bindings: [$this->id],
+            with: ['stop'],
+        );
+
+        $stops = [];
+        foreach($routeStops as $routeStop) {
+            $stops[] = $routeStop->stop();
+        }
+
+        return $stops;
+    }
 }

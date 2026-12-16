@@ -6,7 +6,9 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Middleware\RedirectIfAuthenticated;
+use App\Objects\Auth;
 use App\Objects\AuthedRoute;
+use Core\Routing\Objects\Response;
 use Core\Routing\Objects\Route;
 use Core\Views\TwigView;
 
@@ -31,3 +33,6 @@ Route::post('/admin/login', AdminLoginController::class)
     ->middleware(RedirectIfAuthenticated::class);
 
 AuthedRoute::post('/admin/logout', AdminLogoutController::class);
+
+Route::get('/whoami', fn() => Response::ok(json_encode(Auth::user()?->toArray(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE))
+    ->addHeader('Content-Type', 'application/json'));

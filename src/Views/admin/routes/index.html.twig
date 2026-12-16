@@ -39,7 +39,8 @@
             <thead>
                 <tr>
                     <th scope="col" class="w-[10%]">Linka</th>
-                    <th scope="col" class="w-[46%]">Trasa</th>
+                    <th scope="col" class="w-[38%]">Trasa</th>
+                    <th scope="col" class="w-[8%]">Zastávek</th>
                     <th scope="col" class="w-[14%]">Druh</th>
                     <th scope="col" class="w-[18%]">GTFS id</th>
                     <th scope="col" class="w-[12%]"><span class="sr-only">Akce</span></th>
@@ -52,13 +53,14 @@
                             <span class="inline-block min-w-10 rounded px-2 py-0.5 text-center font-bold text-white" style="background-color: {{'#'}}{{ line.color }}">{{ line.short_name }}</span>
                         </td>
                         <td>{{ line.long_name }}</td>
+                        <td>{{ line.routeStops|length }}</td>
                         <td>{{ line.type.label }}</td>
                         <td>{{ line.gtfs_id }}</td>
                         <td><a href="/admin/routes/{{ line.id }}" class="link">Upravit</a></td>
                     </tr>
                 {% else %}
                     <tr>
-                        <td colspan="5">Filtrům neodpovídá žádná linka.</td>
+                        <td colspan="6">Filtrům neodpovídá žádná linka.</td>
                     </tr>
                 {% endfor %}
             </tbody>

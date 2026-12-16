@@ -42,6 +42,7 @@ class RouteIndexController extends Controller
             where: implode(' AND ', $where),
             orderBy: 'type, length(short_name), short_name',
             bindings: $bindings,
+            with: ['routeStops'],
         );
 
         return new TwigView('admin.routes.index', [

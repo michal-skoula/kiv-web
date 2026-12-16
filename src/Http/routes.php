@@ -1,12 +1,12 @@
 <?php
 
 use App\Enums\Role;
+use App\Http\Controllers\Admin\AdminHomeController;
 use App\Http\Controllers\Admin\AssignTechnicianController;
 use App\Http\Controllers\Admin\CommentStoreController;
 use App\Http\Controllers\Admin\ReportDeleteController;
 use App\Http\Controllers\Admin\ReportDetailController;
 use App\Http\Controllers\Admin\ReportIndexController;
-use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\ImageController;
 use App\Http\Controllers\Issues\IssueCommentController;
 use App\Http\Controllers\Issues\IssueCreateController;
@@ -36,7 +36,6 @@ use App\Objects\ReporterRoute;
 use Core\Facades\App;
 use Core\Routing\Controllers\Debug\PrettyDebugController;
 use Core\Routing\Controllers\NotFoundController;
-use Core\Routing\Objects\Response;
 use Core\Routing\Objects\Route;
 use Core\Views\TwigView;
 
@@ -48,7 +47,7 @@ require_once 'auth.php';
 
 
 // Admin
-DispatcherRoute::get('/', fn() => Response::redirect(AdminLoginController::HOME_URL));
+Route::get('/admin', AdminHomeController::class);
 DispatcherRoute::get('/reports', ReportIndexController::class);
 DispatcherRoute::get('/details/{report%m}', ReportDetailController::class);
 DispatcherRoute::post('/details/{report%m}/delete', ReportDeleteController::class);
@@ -73,7 +72,7 @@ AdministratorRoute::get('/routes/{transportRoute%m}', RouteFormController::class
 AdministratorRoute::post('/routes/{transportRoute%m}', RouteSaveController::class);
 
 // App
-ReporterRoute::get('/', MapController::class);
+AuthedRoute::get('/', MapController::class);
 
 AuthedRoute::get('/storage/images/{image%m}', ImageController::class);
 AuthedRoute::get('/storage/images/stops/{stop%m}', StopImageController::class);
