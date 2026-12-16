@@ -9,9 +9,13 @@
 </head>
 <body class="flex min-h-dvh flex-col font-sans leading-normal text-neutral-900">
     {% set user = auth_user() %}
+    {# @var user \App\Models\User|null #}
+    {% set isTechnician = user and user.is(enum('App\\Enums\\Role').Technician) %}
     <header class="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-neutral-300 px-4 py-2">
-        <a href="/" class="font-bold">PID Závady</a>
-        {% if user %}
+        <a href="{{ isTechnician ? '/tasks' : '/' }}" class="font-bold">PID Závady</a>
+        {% if isTechnician %}
+            <a href="/tasks" class="link">Úkoly</a>
+        {% elseif user %}
             <a href="/" class="link">Mapa</a>
             <a href="/issues" class="link">Moje hlášení</a>
         {% endif %}

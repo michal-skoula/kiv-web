@@ -36,6 +36,13 @@ class User extends Model
         return $this->getRelated('reports');
     }
 
+    /** @return Report[] */
+    #[HasChildren(Report::class, 'assigned_to')]
+    public function assignedReports(): array
+    {
+        return $this->getRelated('assignedReports');
+    }
+
     /** @return Comment[] */
     #[HasChildren(Comment::class, 'user_id')]
     public function comments(): array
@@ -86,14 +93,9 @@ class User extends Model
         $this->password = password_hash($password, PASSWORD_BCRYPT);
     }
 
-    /**
-     * Whether the user's access level is `$minimum` or higher.
-     *
-     * Example: `$user->isAtLeast(UserRole::DISPATCHER)` is true for dispatchers and admins.
-     */
-    public function isAtLeast(Role $minimum): bool
+    public function is(Role ...$roles): bool
     {
-        return $this->role->isAtLeast($minimum);
+        return in_array($this->role, $roles, true);
     }
 
     private static function normalizeEmail(string $email): string

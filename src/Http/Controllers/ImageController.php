@@ -23,7 +23,12 @@ class ImageController extends Controller
         $image = $this->parameters['image'];
         $user = Auth::user();
 
-        if($image->report()->user_id !== $user->id && ! $user->isAtLeast(Role::Dispatcher)) {
+        $report = $image->report();
+        $canSee = $report->user_id === $user->id
+            || $report->assigned_to === $user->id
+            || $user->is(Role::Dispatcher, Role::Admin);
+
+        if(! $canSee) {
             return Response::forbidden();
         }
 

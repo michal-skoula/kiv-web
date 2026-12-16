@@ -23,17 +23,21 @@ class IssueDetailController extends Controller
         /** @var Report $report */
         $report = $this->parameters['report'];
 
-        // only the user that created it can view it.
-        if($report->user_id !== Auth::id()) {
+        // only the user that created it, or the technician it's assigned to, can view it.
+        if($report->user_id !== Auth::id() && $report->assigned_to !== Auth::id()) {
             return Response::forbidden();
         }
 
         // template calls report.comments so its eager-loaded.
         Comment::loadEagerly($report->comments(), relationships: ['user']);
 
+        $filter = $this->request->params['filter'] ?? 'open';
+        $isOwner = $report->user_id === Auth::id();
+
         return new TwigView('issues.detail', [
             'report' => $report,
-            'filter' => $this->request->params['filter'] ?? 'open',
+            'isOwner' => $isOwner,
+            'backUrl' => ($isOwner ? '/issues' : '/tasks') . '?filter=' . urlencode($filter),
         ]);
     }
 }

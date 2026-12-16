@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Demo accounts: one per role, plus two more reporters.
+ * Demo accounts: one per role, plus two more reporters and a second technician.
  * Each password is the part of the email before the @, ex. `admin@example.com` logs in with `admin`.
  *
- * Runs first, the reports seeder points at these ids (1 to 5).
+ * Runs first, the reports seeder points at these ids (1 to 7).
  * Run by `php db/seed.php`, which has to bootstrap the app before requiring this file.
  */
 
@@ -52,6 +52,20 @@ $users = [
         'password' => bcrypt('petr.dvorak'),
         'role' => Role::Reporter,
         'created_at' => '2026-12-14T18:05:00+01:00',
+    ],
+    [
+        'name' => 'Technik',
+        'email' => 'technician@example.com',
+        'password' => bcrypt('technician'),
+        'role' => Role::Technician,
+        'created_at' => '2026-12-14T16:00:00+01:00',
+    ],
+    [
+        'name' => 'Tomáš Král',
+        'email' => 'tomas.kral@example.com',
+        'password' => bcrypt('tomas.kral'),
+        'role' => Role::Technician,
+        'created_at' => '2026-12-14T16:10:00+01:00',
     ],
 ];
 

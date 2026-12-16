@@ -20,6 +20,7 @@ use App\Http\Controllers\Issues\IssueResolveController;
 use App\Http\Controllers\Issues\IssueStoreController;
 use App\Http\Controllers\Issues\MapController;
 use App\Http\Controllers\StopImageController;
+use App\Http\Controllers\Tasks\TaskIndexController;
 use App\Http\Middleware\MustHaveRole;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Objects\AdminRoute;
@@ -68,20 +69,21 @@ AdminRoute::post('/details/{report%m}/delete', ReportDeleteController::class)
 AdminRoute::post('/details/{report%m}/comments', CommentStoreController::class);
 
 // App
+$canReport = MustHaveRole::of(Role::Reporter, Role::Dispatcher, Role::Admin);
+
 AuthRoute::get('/', MapController::class);
 
 AuthRoute::get('/storage/images/{image%m}', ImageController::class);
 AuthRoute::get('/storage/stops/{stop%m}', StopImageController::class);
 
-AuthRoute::get('/issues/create', IssueCreateController::class);
-AuthRoute::post('/issues', IssueStoreController::class);
-AuthRoute::get('/issues', IssueIndexController::class);
+AuthRoute::get('/issues/create', IssueCreateController::class)->middleware($canReport);
+AuthRoute::post('/issues', IssueStoreController::class)->middleware($canReport);
+AuthRoute::get('/issues', IssueIndexController::class)->middleware($canReport);
 
 AuthRoute::get('/issues/{report%m}', IssueDetailController::class);
 AuthRoute::post('/issues/{report%m}/comments', IssueCommentController::class);
 AuthRoute::post('/issues/{report%m}/resolve', IssueResolveController::class);
 AuthRoute::post('/issues/{report%m}/delete', IssueDeleteController::class);
 
-
-
-
+Route::get('/tasks', TaskIndexController::class)
+    ->middleware(MustHaveRole::of(Role::Technician));

@@ -23,8 +23,8 @@ class LoginController extends Controller
     /** The page with the form, where errors are sent back to. */
     public const string LOGIN_URL = '/login';
 
-    /** The lowest role allowed to log in here. */
-    public const Role MINIMUM_ROLE = Role::Reporter;
+    /** The roles allowed to log in here. */
+    public const array ROLES = [Role::Reporter, Role::Technician, Role::Dispatcher, Role::Admin];
 
     /**
      * @throws ORMException
@@ -45,7 +45,7 @@ class LoginController extends Controller
         }
 
         // Checked only after the password matched, so the form can't be used to find out who is staff.
-        if(! $errors && ! Auth::user()->role->isAtLeast(static::MINIMUM_ROLE)) {
+        if(! $errors && ! Auth::user()->is(...static::ROLES)) {
             Auth::logout();
             $errors['email'] = 'Tento účet sem nemá přístup.';
         }
@@ -57,7 +57,8 @@ class LoginController extends Controller
         }
 
         $session = $this->request->session;
-        $intended = $session->get(MustBeAuthenticated::INTENDED_URL_KEY, static::HOME_URL);
+        $home = Auth::user()->is(Role::Technician) ? '/tasks' : static::HOME_URL;
+        $intended = $session->get(MustBeAuthenticated::INTENDED_URL_KEY, $home);
         $session->forget(MustBeAuthenticated::INTENDED_URL_KEY);
 
         return Response::redirect($intended)->flash('status', 'You are logged in.');

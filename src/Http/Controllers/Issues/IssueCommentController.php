@@ -23,8 +23,8 @@ class IssueCommentController extends Controller
         /** @var Report $report */
         $report = $this->parameters['report'];
 
-        // only the user that created it can edit it.
-        if($report->user_id !== Auth::id()) {
+        // only the user that created it, or the technician it's assigned to, can comment on it.
+        if($report->user_id !== Auth::id() && $report->assigned_to !== Auth::id()) {
             return Response::forbidden();
         }
 

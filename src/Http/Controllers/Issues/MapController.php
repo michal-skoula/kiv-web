@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Issues;
 
 use App\Enums\ReportStatus;
+use App\Enums\Role;
 use App\Models\Report;
 use App\Models\Stop;
+use App\Objects\Auth;
 use Core\Exceptions\ORMException;
 use Core\Routing\Controllers\Controller;
+use Core\Routing\Objects\Response;
 use Core\Views\TwigView;
 
 /**
@@ -38,8 +41,12 @@ class MapController extends Controller
     /**
      * @throws ORMException
      */
-    public function handle(): TwigView
+    public function handle(): TwigView|Response
     {
+        if(Auth::user()->is(Role::Technician)) {
+            return Response::redirect('/tasks');
+        }
+
         $openReports = Report::select(
             where: 'status in (?, ?)',
             orderBy: 'created_at DESC',

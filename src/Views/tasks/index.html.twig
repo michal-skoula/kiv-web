@@ -1,0 +1,55 @@
+{% extends 'layouts/app.html.twig' %}
+
+{# @var reports \App\Models\Report[] #}
+{# @var filter string #}
+{# @var filters array #}
+
+{% block title %}Moje úkoly · PID Závady{% endblock %}
+
+{% block content %}
+    <h1 class="text-2xl font-bold">Moje úkoly</h1>
+    <p class="mb-3 text-neutral-600">Hlášení, která vám přidělil dispečink. Nejstarší nahoře.</p>
+
+    <nav class="mb-4 flex flex-wrap gap-2" aria-label="Filtr">
+        {% for key, label in filters %}
+            <a
+                href="/tasks?filter={{ key }}"
+                class="btn inline-flex items-center no-underline {{ key == filter ? 'btn-main' }}"
+                {% if key == filter %} aria-current="page" {% endif %}
+            >{{ label }}</a>
+        {% endfor %}
+    </nav>
+
+    <ul class="flex flex-col gap-3">
+        {% for report in reports %}
+            <li>
+                <a
+                    href="/issues/{{ report.id }}?filter={{ filter }}"
+                    class="block rounded border border-neutral-500 p-3 hover:bg-neutral-50"
+                >
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-neutral-600">
+                        <span class="chip chip-{{ report.status.value }}">{{ report.status.label }}</span>
+                        <span>{{ report.created_at|date('j. n. Y') }}</span>
+                    </div>
+
+                    <h2 class="mt-2 font-bold">{{ report.stop.name }}</h2>
+                    <p class="text-sm text-neutral-600">{{ report.category.name }}</p>
+
+                    <p class="mt-1">
+                        {{ report.description|length > 120
+                            ? report.description|slice(0, 120)|trim ~ '…'
+                            : report.description }}
+                    </p>
+
+                    <p class="mt-2 text-sm text-neutral-600">
+                        Fotky: {{ report.images|length }} · Komentáře: {{ report.comments|length }}
+                    </p>
+                </a>
+            </li>
+        {% else %}
+            <li class="rounded border border-dashed border-neutral-500 p-4 text-neutral-600">
+                Nemáte žádné úkoly.
+            </li>
+        {% endfor %}
+    </ul>
+{% endblock %}

@@ -10,9 +10,9 @@ use Core\Routing\Objects\Request;
 use Core\Routing\Objects\Response;
 
 /**
- * Lets through only users whose role has the same or higher access level.
+ * Lets through only users with one of the given roles.
  *
- * Example: `->middleware(MustHaveRole::of(UserRole::DISPATCHER))`
+ * Example: `->middleware(MustHaveRole::of(Role::Dispatcher, Role::Admin))`
  */
 final readonly class MustHaveRole implements Middleware
 {
@@ -20,15 +20,12 @@ final readonly class MustHaveRole implements Middleware
      * @internal Use the `MustHaveRole::of()` named constructor instead.
      */
     private function __construct(
-        private Role $minimum,
+        private array $roles,
     ) {}
 
-    /**
-     * @param Role $minimum The lowest role that gets through.
-     */
-    public static function of(Role $minimum): self
+    public static function of(Role ...$roles): self
     {
-        return new self($minimum);
+        return new self($roles);
     }
 
     /**
@@ -45,7 +42,7 @@ final readonly class MustHaveRole implements Middleware
             return new MustBeAuthenticated()->handle($request);
         }
 
-        if(! $user->role->isAtLeast($this->minimum)) {
+        if(! $user->is(...$this->roles)) {
             return Response::forbidden('Na tuto stránku nemáte přístup.');
         }
 

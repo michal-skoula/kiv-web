@@ -18,6 +18,7 @@ class Report extends Model
     #[ORM] public int $category_id;
 
     #[ORM] public int $stop_id;
+    #[ORM] public ?int $assigned_to = null;
 
     #[ORM] public ReportStatus $status;
 
@@ -37,6 +38,12 @@ class Report extends Model
         return $this->getRelated('user');
     }
 
+
+    #[BelongsTo(User::class, 'assigned_to')]
+    public function technician(): ?User
+    {
+        return $this->getRelated('technician');
+    }
 
     #[BelongsTo(Stop::class, 'stop_id')]
     public function stop(): Stop

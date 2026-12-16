@@ -1,5 +1,7 @@
 {% extends 'layouts/admin.html.twig' %}
 
+{# @var report \App\Models\Report #}
+
 {% block title %}Hlášení #{{ report.id }}{% endblock %}
 
 {% block content %}
@@ -116,7 +118,7 @@
                 <button type="submit" class="btn btn-main mt-3">Přidat komentář</button>
             </form>
 
-            {% if auth_user().isAtLeast(enum('App\\Enums\\Role').Admin) %}
+            {% if auth_user().is(enum('App\\Enums\\Role').Admin) %}
                 <form
                     method="post"
                     action="/admin/details/{{ report.id }}/delete"

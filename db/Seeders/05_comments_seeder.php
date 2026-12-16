@@ -25,6 +25,10 @@ $comments = [
     ['report_id' => 24, 'user_id' => 2, 'body' => 'Výlukové jízdní řády vyvěsíme dnes odpoledne.', 'created_at' => '2026-12-10T08:30:00+01:00'],
     ['report_id' => 26, 'user_id' => 2, 'body' => 'Tabule ztratila spojení se serverem, řeší to dodavatel.', 'created_at' => '2026-12-12T07:50:00+01:00'],
     ['report_id' => 28, 'user_id' => 2, 'body' => 'Dvojí platbu řeší zákaznické centrum, obraťte se prosím na ně.', 'created_at' => '2026-12-13T14:00:00+01:00'],
+    ['report_id' => 6, 'user_id' => 6, 'body' => 'Nový jízdní řád je vytištěný, vyvěsím ho zítra ráno.', 'created_at' => '2026-11-26T15:20:00+01:00'],
+    ['report_id' => 8, 'user_id' => 7, 'body' => 'Zářivka objednaná, výměna v pondělí.', 'created_at' => '2026-11-28T10:00:00+01:00'],
+    ['report_id' => 17, 'user_id' => 6, 'body' => 'Panel jsem zajistil páskou, nový dorazí do týdne.', 'created_at' => '2026-12-04T16:30:00+01:00'],
+    ['report_id' => 21, 'user_id' => 7, 'body' => 'Náhradní díl je na skladě, montáž zítra.', 'created_at' => '2026-12-09T09:15:00+01:00'],
 ];
 
 foreach($comments as $comment) {

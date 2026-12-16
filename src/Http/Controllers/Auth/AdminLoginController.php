@@ -13,5 +13,5 @@ class AdminLoginController extends LoginController
 {
     public const string HOME_URL = '/admin/reports';
     public const string LOGIN_URL = '/admin/login';
-    public const Role MINIMUM_ROLE = Role::Dispatcher;
+    public const array ROLES = [Role::Dispatcher, Role::Admin];
 }

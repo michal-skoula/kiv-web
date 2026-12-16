@@ -11,6 +11,7 @@
 
     {% block nav %}
         {% set user = auth_user() %}
+        {# @var user \App\Models\User|null #}
         <nav class="flex max-w-full flex-[1_1_200px] flex-col items-start gap-1 border-r border-neutral-300 p-4">
             <strong class="text-lg">PID Závady</strong>
             {% if user %}
@@ -19,7 +20,7 @@
 
             <a href="/admin/reports" class="link">Hlášení</a>
 
-            {% if user and user.isAtLeast(enum('App\\Enums\\Role').Admin) %}
+            {% if user and user.is(enum('App\\Enums\\Role').Admin) %}
                 <a href="/admin/users" class="link">Uživatelé</a>
             {% endif %}
 
