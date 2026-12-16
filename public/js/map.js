@@ -68,7 +68,10 @@ function openPanel(stop) {
     badges.replaceChildren();
     for (const route of stop.routes) {
         const badge = document.createElement('span');
-        badge.className = 'inline-block min-w-8 rounded px-1.5 py-0.5 text-center text-sm font-bold text-white';
+        // light line colours (metro B) get dark text so the number stays readable.
+        const [r, g, b] = [0, 2, 4].map((at) => parseInt(route.color.slice(at, at + 2), 16));
+        const light = r * 0.299 + g * 0.587 + b * 0.114 > 160;
+        badge.className = 'inline-grid size-7 place-items-center rounded-full text-xs font-bold ' + (light ? 'text-ink' : 'text-white');
         badge.style.backgroundColor = '#' + route.color;
         badge.textContent = route.short_name;
         badges.append(badge);
@@ -82,10 +85,10 @@ function openPanel(stop) {
     list.replaceChildren();
     for (const report of stop.reports) {
         const item = document.createElement('li');
-        item.className = 'border-t border-neutral-300 py-2';
+        item.className = 'flex flex-col gap-1 border-t border-line py-3';
 
         const meta = document.createElement('div');
-        meta.className = 'flex flex-wrap items-center gap-2 text-sm text-neutral-600';
+        meta.className = 'flex flex-wrap items-center gap-2 text-sm text-muted';
 
         const chip = document.createElement('span');
         chip.className = 'chip chip-' + report.status;
@@ -146,10 +149,10 @@ document.getElementById('show-lines').addEventListener('change', (event) => {
 
 for (const stop of stops) {
     L.circleMarker([stop.lat, stop.lon], {
-        radius: stop.reports.length > 0 ? 9 : 7,
-        color: '#222',
-        weight: 2,
-        fillColor: stop.reports.length > 0 ? '#222' : '#fff',
+        radius: stop.reports.length > 0 ? 9 : 6,
+        color: '#ffffff',
+        weight: 3,
+        fillColor: stop.reports.length > 0 ? '#1d2bd8' : '#14110f',
         fillOpacity: 1,
     }).addTo(map).on('click', () => openPanel(stop));
 }
@@ -179,7 +182,7 @@ function showResults() {
     const matches = stops.filter((stop) => normalize(stop.name).includes(query));
     if (matches.length === 0) {
         const empty = document.createElement('li');
-        empty.className = 'px-3 py-2 text-neutral-600';
+        empty.className = 'px-4 py-2.5 text-muted';
         empty.textContent = 'Žádná zastávka neodpovídá.';
         results.append(empty);
     }
@@ -188,7 +191,7 @@ function showResults() {
         const item = document.createElement('li');
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'block min-h-11 w-full px-3 py-2 text-left hover:bg-neutral-100';
+        button.className = 'block min-h-11 w-full cursor-pointer px-4 py-2.5 text-left hover:bg-zone';
         button.textContent = stop.name;
         button.addEventListener('click', () => {
             results.classList.add('hidden');

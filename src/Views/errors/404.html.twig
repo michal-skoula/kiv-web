@@ -1,0 +1,16 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Stránka nenalezena · PID Závady{% endblock %}
+
+{% block content %}
+    <section class="flex flex-col items-start gap-5 py-10" aria-labelledby="error-title">
+        <p class="font-display text-8xl leading-none font-bold text-brand">404</p>
+        <h1 id="error-title" class="font-display font-semibold tracking-tight leading-display text-4xl">Tahle stránka tu není</h1>
+        <p class="text-lg text-muted">Odkaz je možná starý, nebo hlášení už někdo smazal.</p>
+        <nav class="flex flex-wrap gap-2" aria-label="Kam dál">
+            {# TODO(twig): link to the home of the signed-in role (/ for reporters, /tasks for technicians, /admin/reports for staff). #}
+            <a href="/" class="btn border-brand bg-brand text-white hover:bg-brand-dark">Na mapu</a>
+            <a href="/issues" class="btn hover:bg-zone">Moje hlášení</a>
+        </nav>
+    </section>
+{% endblock %}

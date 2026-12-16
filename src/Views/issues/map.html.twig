@@ -19,10 +19,10 @@
         data-zoom="{{ map.z ?? '' }}"
     ></div>
 
-    <form method="get" action="/" class="absolute inset-x-3 top-3 z-1000 mx-auto max-w-120" role="search">
+    <form method="get" action="/" class="absolute inset-x-3 top-3 z-1000 flex flex-col items-start gap-2 md:right-auto md:left-6 md:w-md" role="search">
         <label class="sr-only" for="search">Hledat zastávku</label>
         <input
-            class="field shadow"
+            class="field rounded-full bg-paper px-5 shadow-float"
             id="search"
             name="q"
             type="search"
@@ -30,41 +30,43 @@
             autocomplete="off"
             value="{{ map.q ?? '' }}"
         >
-        <ul id="results" class="mt-1 hidden max-h-[50dvh] overflow-y-auto rounded border border-neutral-500 bg-white shadow"></ul>
+        <ul id="results" class="hidden max-h-sheet w-full overflow-y-auto rounded-2xl bg-paper py-1 shadow-float"></ul>
 
-        <label class="mt-2 inline-flex items-center gap-2 rounded border border-neutral-500 bg-white px-3 py-1.5 text-sm shadow">
-            <input id="show-lines" type="checkbox" checked>
+        <label class="flex min-h-10 cursor-pointer items-center gap-2 rounded-full bg-paper px-4 text-sm font-semibold shadow-float">
+            <input id="show-lines" type="checkbox" class="size-4 accent-brand" checked>
             Zobrazit linky
         </label>
     </form>
 
-    <div
+    <article
         id="stop-panel"
         popover="manual"
-        class="inset-auto right-0 bottom-0 left-0 m-0 max-h-[65dvh] w-full max-w-none overflow-y-auto rounded-t-2xl border-t-2 border-neutral-500 bg-white p-4 pt-2 shadow-lg
-               md:right-4 md:bottom-4 md:left-auto md:max-h-[calc(100dvh-9rem)] md:w-96 md:rounded-xl md:border-2 md:pt-4"
+        class="inset-x-2 top-auto bottom-2 m-0 max-h-sheet w-auto max-w-none flex-col gap-3 overflow-y-auto rounded-3xl bg-paper p-5 pt-3 text-ink shadow-float open:flex md:right-6 md:bottom-6 md:left-auto md:w-md md:pt-5"
     >
-        <div class="mx-auto mb-2 h-1 w-10 rounded bg-neutral-400 md:hidden" aria-hidden="true"></div>
+        <div class="mx-auto h-1 w-10 rounded-full bg-ink/20 md:hidden" aria-hidden="true"></div>
 
         <button
             type="button"
             popovertarget="stop-panel"
             popovertargetaction="hide"
-            class="btn absolute top-2 right-2 min-h-10 px-3"
+            class="btn hover:bg-zone absolute top-3 right-3 z-10 min-h-10 bg-paper/90 px-3.5"
             aria-label="Zavřít"
         >×</button>
 
-        <img id="stop-image" src="" alt="" class="mb-3 aspect-video w-full rounded object-cover" hidden>
+        <img id="stop-image" src="" alt="" class="aspect-video w-full rounded-2xl object-cover" hidden>
 
-        <h2 id="stop-name" class="pr-12 text-xl font-bold"></h2>
-        <p id="stop-info" class="text-sm text-neutral-600"></p>
-        <div id="stop-routes" class="mt-2 flex flex-wrap gap-1"></div>
-        <p id="stop-open" class="mt-1 text-sm"></p>
+        <header class="flex flex-col gap-2 pr-14">
+            <h2 id="stop-name" class="font-display font-semibold tracking-tight leading-display text-3xl"></h2>
+            <p id="stop-info" class="text-sm text-muted"></p>
+            <div id="stop-routes" class="flex flex-wrap gap-1"></div>
+        </header>
 
-        <ul id="stop-reports" class="mt-2 flex flex-col"></ul>
+        <p id="stop-open" class="font-semibold"></p>
 
-        <a id="stop-report" href="/issues/create" class="btn btn-main mt-3 flex w-full items-center justify-center no-underline">Nahlásit závadu</a>
-    </div>
+        <ul id="stop-reports" class="flex flex-col"></ul>
+
+        <a id="stop-report" href="/issues/create" class="btn border-brand bg-brand text-white hover:bg-brand-dark w-full">Nahlásit závadu</a>
+    </article>
 {% endblock %}
 
 {% block scripts %}

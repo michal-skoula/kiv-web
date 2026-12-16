@@ -4,36 +4,187 @@
 
 @source "../src/Views/";
 @source "./js/";
+/* Status classes are built from data (chip-{{ status }}), so the scanner cannot see them. */
+@source inline("chip-{new,in_progress,resolved,rejected}");
 
-@theme {
-
+/* Self-hosted Spectral (headings) and Libre Franklin (body), latin + latin-ext so Czech diacritics are in the font. */
+@font-face {
+    font-family: 'Libre Franklin';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/fonts/libre-franklin-variable-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
+@font-face {
+    font-family: 'Libre Franklin';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/fonts/libre-franklin-variable-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Spectral';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/spectral-400-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Spectral';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/spectral-400-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Spectral';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/fonts/spectral-600-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Spectral';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/fonts/spectral-600-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Spectral';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('/fonts/spectral-700-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Spectral';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('/fonts/spectral-700-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+
+/*
+ * "Zpravodaj" theme: white paper, ink and one ultramarine action colour.
+ * The font pair is two tokens, --font-display and --font-body.
+ */
+@theme {
+    --font-display: "Spectral", Georgia, "Times New Roman", serif;
+    --font-body: "Libre Franklin", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-sans: var(--font-body);
+
+    --color-paper: #fbfbf9;
+    --color-ink: #14110f;
+    --color-muted: #5b5f66;
+    --color-zone: #eef0f3;
+    --color-line: rgb(20 17 15 / 0.12);
+    --color-brand: #1d2bd8;
+    --color-brand-dark: #1520a8;
+    --color-ok: #2f7a4b;
+    --color-wip: #b4541a;
+    --color-danger: #a3221a;
+
+    --leading-display: 1.1;
+
+    --shadow-card: 0 1px 3px rgb(20 17 15 / 0.08), 0 8px 24px rgb(20 17 15 / 0.06);
+    --shadow-float: 0 12px 36px rgb(20 17 15 / 0.22);
+    --inset-shadow-underline: inset 0 -2px 0 rgb(20 17 15 / 0.2);
+    --inset-shadow-tab: inset 0 -2px 0 var(--color-brand);
+
+    --spacing-sheet: 65dvh;
+}
+
+/* Styles the link of the page you're on, e.g. aria-current:text-ink. */
+@custom-variant aria-current (&[aria-current]);
 
 @layer base {
-
+    body { background-color: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); }
+    h1, h2, h3 { text-wrap: balance; }
+    :focus-visible { outline: 3px solid --alpha(var(--color-brand) / 40%); outline-offset: 2px; }
 }
 
-@layer utilities {
-
+/*
+ * The few custom utilities. Everything else is plain Tailwind in the templates.
+ * Being @utility (not classes) they work with variants, e.g. sm:btn or hover:chip-new.
+ */
+@utility btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: --spacing(2);
+    min-height: --spacing(12);
+    padding-inline: --spacing(5);
+    border: 1px solid --alpha(var(--color-ink) / 25%);
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition: border-color 200ms, background-color 200ms;
 }
 
-@layer components {
-    .lbl { @apply mt-3 block text-sm font-semibold; }
-    .field { @apply block min-h-11 w-full rounded border border-neutral-500 bg-white px-2.5 py-1.5 text-base; }
-    .btn { @apply min-h-11 cursor-pointer rounded border border-neutral-800 bg-white px-4 py-2; }
-    .btn-main { @apply bg-neutral-800 text-white; }
-    .btn-danger { @apply border-red-700 bg-red-700 text-white; }
-    .link { @apply cursor-pointer underline; }
+@utility field {
+    display: block;
+    width: 100%;
+    min-height: --spacing(12);
+    padding: --spacing(3) --spacing(3.5);
+    border-radius: var(--radius-xl);
+    background-color: var(--color-zone);
+    color: var(--color-ink);
+    font-size: var(--text-base);
+    box-shadow: var(--inset-shadow-underline);
 
-    .table { @apply w-full min-w-190 border-separate border-spacing-0 overflow-clip rounded border border-neutral-500 text-sm; }
-    .table th, .table td { @apply border-b border-neutral-300 p-2.5 text-left align-top; }
-    .table thead th { @apply bg-neutral-200 font-semibold; }
-    .table tbody tr:last-child td { @apply border-b-0; }
+    &::placeholder { color: var(--color-muted); }
+    &:focus { outline: none; box-shadow: inset 0 -2px 0 var(--color-brand), 0 0 0 3px --alpha(var(--color-brand) / 15%); }
+    &::file-selector-button {
+        margin-right: --spacing(3);
+        padding: --spacing(2) --spacing(4);
+        border: 0;
+        border-radius: calc(infinity * 1px);
+        background-color: var(--color-brand);
+        color: white;
+        font-weight: var(--font-weight-semibold);
+        cursor: pointer;
+    }
+}
 
-    /* Status chips, one class per ReportStatus value: chip-new, chip-in_progress, ... */
-    .chip { @apply inline-block rounded-sm border border-neutral-800 px-2 py-px text-[13px] whitespace-nowrap; }
-    .chip-new { @apply border-dashed; }
-    .chip-in_progress { @apply border-neutral-400 bg-neutral-200; }
-    .chip-resolved { @apply border-neutral-800 bg-neutral-800 text-white; }
-    .chip-rejected { @apply border-neutral-400 text-neutral-600 line-through; }
+/* Data table: header and cells. Rows hover in the template. */
+@utility table {
+    width: 100%;
+    min-width: --spacing(190);
+    border-collapse: collapse;
+
+    & th { padding: --spacing(2.5) --spacing(3.5); border-bottom: 1px solid var(--color-line); text-align: left; vertical-align: bottom; font-size: var(--text-sm); font-weight: var(--font-weight-semibold); color: var(--color-muted); }
+    & td { padding: --spacing(4) --spacing(3.5); border-bottom: 1px solid var(--color-line); text-align: left; vertical-align: top; }
+}
+
+/* Report status: a coloured dot and a word. One per ReportStatus value, map.js builds "chip chip-" + status. */
+@utility chip {
+    display: inline-flex;
+    align-items: center;
+    gap: --spacing(2);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
+
+    &::before { content: ''; flex-shrink: 0; width: --spacing(2.5); height: --spacing(2.5); border-radius: calc(infinity * 1px); background-color: currentColor; }
+}
+@utility chip-new { color: var(--color-brand); }
+@utility chip-in_progress { color: var(--color-wip); }
+@utility chip-resolved { color: var(--color-ok); }
+@utility chip-rejected {
+    color: var(--color-muted);
+    text-decoration: line-through;
+
+    &::before { background-color: transparent; box-shadow: inset 0 0 0 2px currentColor; }
 }

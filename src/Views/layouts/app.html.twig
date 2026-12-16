@@ -4,41 +4,46 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}PID Závady{% endblock %}</title>
+    <link rel="preload" href="/fonts/spectral-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/libre-franklin-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/output.css">
     {% block head %}{% endblock %}
 </head>
-<body class="flex min-h-dvh flex-col font-sans leading-normal text-neutral-900">
+<body class="flex min-h-dvh flex-col">
     {% set user = auth_user() %}
     {# @var user \App\Models\User|null #}
     {% set isTechnician = user and user.is(enum('App\\Enums\\Role').Technician) %}
-    <header class="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-neutral-300 px-4 py-2">
-        <a href="{{ isTechnician ? '/tasks' : '/' }}" class="font-bold">PID Závady</a>
-        {% if isTechnician %}
-            <a href="/tasks" class="link">Úkoly</a>
-        {% elseif user %}
-            <a href="/" class="link">Mapa</a>
-            <a href="/issues" class="link">Moje hlášení</a>
-        {% endif %}
+    <header class="relative z-1100 flex flex-col border-b border-line bg-paper px-5 pt-3 md:flex-row md:items-center md:gap-8 md:px-8 md:pt-0">
+        <a href="{{ isTechnician ? '/tasks' : '/' }}" class="font-display tracking-tight leading-display text-2xl font-bold">PID Závady</a>
 
-        <span class="flex-1"></span>
+        {# TODO(twig): put aria-current="page" on the link of the page you're on (needs the current path, or a block each page sets). #}
+        <nav class="flex gap-5 overflow-x-auto md:flex-1" aria-label="Hlavní">
+            {% if isTechnician %}
+                <a href="/tasks" class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted hover:text-ink aria-current:text-ink aria-current:inset-shadow-tab">Úkoly</a>
+                <a href="/" class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted hover:text-ink aria-current:text-ink aria-current:inset-shadow-tab">Mapa</a>
+            {% elseif user %}
+                <a href="/" class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted hover:text-ink aria-current:text-ink aria-current:inset-shadow-tab">Mapa</a>
+                <a href="/issues" class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted hover:text-ink aria-current:text-ink aria-current:inset-shadow-tab">Moje hlášení</a>
+            {% endif %}
 
-        {% if user %}
-            <span class="text-sm text-neutral-600">{{ user.name }}</span>
-            <form method="post" action="/logout">
-                {# CSRF #}
-                <button type="submit" class="link">Odhlásit</button>
-            </form>
-        {% else %}
-            <a href="/login" class="link">Přihlásit</a>
-            <a href="/register" class="link">Registrace</a>
-        {% endif %}
+            {% if user %}
+                <span class="ml-auto flex min-h-11 shrink-0 items-center whitespace-nowrap text-muted max-sm:hidden">{{ user.name }}</span>
+                <form method="post" action="/logout" class="flex">
+                    {# CSRF #}
+                    <button type="submit" class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted hover:text-ink aria-current:text-ink aria-current:inset-shadow-tab">Odhlásit</button>
+                </form>
+            {% else %}
+                <a href="/login" class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted hover:text-ink aria-current:text-ink aria-current:inset-shadow-tab ml-auto">Přihlásit</a>
+                <a href="/register" class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted hover:text-ink aria-current:text-ink aria-current:inset-shadow-tab">Registrace</a>
+            {% endif %}
+        </nav>
     </header>
 
     {% if flash('status') %}
-        <p class="border-b border-neutral-400 bg-neutral-100 px-4 py-2.5" role="status">{{ flash('status') }}</p>
+        <p class="border-b border-brand/20 bg-brand/10 px-5 py-3" role="status">{{ flash('status') }}</p>
     {% endif %}
 
-    <main class="{% block main_class %}mx-auto w-full max-w-160 p-4{% endblock %}">
+    <main class="{% block main_class %}mx-auto flex w-full max-w-2xl flex-col gap-6 px-5 pt-4 pb-12{% endblock %}">
         {% block content %}{% endblock %}
     </main>
 

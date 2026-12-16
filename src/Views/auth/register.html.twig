@@ -1,77 +1,84 @@
 {% extends 'layouts/app.html.twig' %}
 
-{% block title %}Register{% endblock %}
+{% block title %}Registrace · PID Závady{% endblock %}
 
 {% block content %}
-    <h1 class="my-4 text-3xl font-bold">Register</h1>
+    <header class="flex flex-col gap-2 pt-4">
+        <h1 class="font-display font-semibold tracking-tight leading-display text-4xl">Registrace</h1>
+        <p class="text-muted">Účet oznamovatele. Pak můžete hlásit závady a sledovat, jak se opravují.</p>
+    </header>
 
-    <form method="post" action="/register" novalidate>
+    <form method="post" action="/register" class="flex flex-col gap-5" novalidate>
         {# CSRF #}
 
-        <!-- Name -->
-        <label class="mt-4 block" for="name">Name</label>
-        <input
-            class="block w-full border border-gray-400 p-1.5"
-            id="name"
-            name="name"
-            type="text"
-            autocomplete="name"
-            maxlength="100"
-            value="{{ old('name') }}"
-            required
-            autofocus
-        >
-        {% if error('name') %}
-            <p class="text-sm text-red-700">{{ error('name') }}</p>
-        {% endif %}
+        <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-semibold text-muted" for="name">Jméno</label>
+            <input
+                class="field"
+                id="name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                maxlength="100"
+                value="{{ old('name') }}"
+                required
+                autofocus
+            >
+            {% if error('name') %}
+                <p class="text-sm font-semibold text-danger">{{ error('name') }}</p>
+            {% endif %}
+        </div>
 
-        <!-- Email -->
-        <label class="mt-4 block" for="email">Email</label>
-        <input
-            class="block w-full border border-gray-400 p-1.5"
-            id="email"
-            name="email"
-            type="email"
-            autocomplete="email"
-            value="{{ old('email') }}"
-            required
-        >
-        {% if error('email') %}
-            <p class="text-sm text-red-700">{{ error('email') }}</p>
-        {% endif %}
+        <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-semibold text-muted" for="email">E-mail</label>
+            <input
+                class="field"
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                value="{{ old('email') }}"
+                required
+            >
+            {% if error('email') %}
+                <p class="text-sm font-semibold text-danger">{{ error('email') }}</p>
+            {% endif %}
+        </div>
 
-        <!-- Password -->
-        <label class="mt-4 block" for="password">Password</label>
-        <input
-            class="block w-full border border-gray-400 p-1.5"
-            id="password"
-            name="password"
-            type="password"
-            autocomplete="new-password"
-            minlength="8"
-            required
-        >
-        {% if error('password') %}
-            <p class="text-sm text-red-700">{{ error('password') }}</p>
-        {% endif %}
+        <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-semibold text-muted" for="password">Heslo</label>
+            <input
+                class="field"
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                minlength="8"
+                required
+            >
+            <p class="text-sm text-muted">Aspoň 8 znaků.</p>
+            {% if error('password') %}
+                <p class="text-sm font-semibold text-danger">{{ error('password') }}</p>
+            {% endif %}
+        </div>
 
-        <!-- Repeat password -->
-        <label class="mt-4 block" for="password_confirmation">Password again</label>
-        <input
-            class="block w-full border border-gray-400 p-1.5"
-            id="password_confirmation"
-            name="password_confirmation"
-            type="password"
-            autocomplete="new-password"
-            required
-        >
-        {% if error('password_confirmation') %}
-            <p class="text-sm text-red-700">{{ error('password_confirmation') }}</p>
-        {% endif %}
+        <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-semibold text-muted" for="password_confirmation">Heslo znovu</label>
+            <input
+                class="field"
+                id="password_confirmation"
+                name="password_confirmation"
+                type="password"
+                autocomplete="new-password"
+                required
+            >
+            {% if error('password_confirmation') %}
+                <p class="text-sm font-semibold text-danger">{{ error('password_confirmation') }}</p>
+            {% endif %}
+        </div>
 
-        <!-- Submit -->
-        <button type="submit" class="mt-4 cursor-pointer border px-3 py-1">Create account</button>
+        <button type="submit" class="btn border-brand bg-brand text-white hover:bg-brand-dark sm:self-start">Vytvořit účet</button>
     </form>
 
-    <p class="mt-4">Already registered? <a href="/login" class="underline">Log in</a></p>
+    <p>Už máte účet? <a href="/login" class="font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand">Přihlásit se</a></p>
 {% endblock %}
