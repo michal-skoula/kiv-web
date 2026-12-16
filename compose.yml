@@ -1,0 +1,29 @@
+# Production-like deployment for the demo. Use bin/deploy (or the composer deploy:* scripts).
+#
+# Settings, all optional, read from the shell or from .env next to this file:
+#   APP_IMAGE              Image to build or pull (default pid-analyzer:latest).
+#                          Set it to a published image to run that instead of building.
+#   APP_PORT               Port on 127.0.0.1 (default 8080).
+#   SESSION_COOKIE_SECURE  1 to send the session cookie over HTTPS only (default 0).
+#   GOLEMIO_API_KEY        Passed through to the app.
+name: pid-analyzer
+
+services:
+  app:
+    build: .
+    image: ${APP_IMAGE:-pid-analyzer:latest}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    environment:
+      APP_NAME: PID Analyzer
+      LOG_LEVEL: warning
+      GOLEMIO_API_KEY: ${GOLEMIO_API_KEY:-}
+      PHP_SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-0}
+    volumes:
+      - database:/var/www/app/database
+      - storage:/var/www/app/storage
+
+volumes:
+  database:
+  storage:

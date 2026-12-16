@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Run the app in Docker. Needs Docker with the compose plugin.
+#
+#   bin/deploy up       Build the image and start the app (first start creates the demo data).
+#   bin/deploy pull     Pull the published image named by APP_IMAGE and start it, no build.
+#   bin/deploy down     Stop the app. The database and uploads are kept.
+#   bin/deploy logs     Follow the app's logs.
+#   bin/deploy reset    Reset the database and uploads to the demo data.
+#   bin/deploy status   Show whether the app is running.
+#   bin/deploy wipe     Stop the app and delete all its data (asks first).
+#
+# Port: APP_PORT=9000 bin/deploy up   (default 8080, bound to 127.0.0.1 only)
+# Image: APP_IMAGE=ghcr.io/example-org/example-app:latest bin/deploy pull
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+compose() {
+    docker compose "$@"
+}
+
+case "${1:-}" in
+    up|pull)
+        if [[ "$1" == pull ]]; then
+            compose pull app
+            compose up --detach --no-build --wait
+        else
+            compose up --detach --build --wait
+        fi
+        echo
+        echo "Running at http://$(compose port app 8080)"
+        echo "Demo logins: admin@example.com / admin, reporter@example.com / reporter"
+        ;;
+    down)
+        compose down
+        ;;
+    logs)
+        compose logs --follow app
+        ;;
+    reset)
+        compose exec app app-db reset
+        ;;
+    status)
+        compose ps
+        ;;
+    wipe)
+        read -r -p "Delete the database and all uploads? [y/N] " answer
+        if [[ "$answer" == [yY] ]]; then
+            compose down --volumes
+        else
+            echo "Nothing deleted."
+        fi
+        ;;
+    *)
+        sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+        exit 2
+        ;;
+esac

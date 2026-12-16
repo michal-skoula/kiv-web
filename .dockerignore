@@ -1,0 +1,27 @@
+# Keep the build context small and free of local state.
+.git
+.github
+.idea
+.vscode
+.claude
+
+# Installed or built inside the image.
+vendor/
+node_modules/
+public/output.css
+public/vendor/
+
+# Local configuration and data.
+.env
+.env.*
+*.sqlite
+*.sqlite-*
+storage/*
+temp/
+
+# Not needed at runtime.
+tests/
+docs/
+phpunit.xml
+scratchpad.php
+todo.md
