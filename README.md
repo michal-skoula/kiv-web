@@ -39,17 +39,13 @@ PHP 8.5, SQLite přes PDO, Twig 3, Tailwind CSS 4, Leaflet s MapLibre a dlaždic
 
 ## Rychlý start
 
-Potřeba je PHP 8.5 s rozšířeními `pdo_sqlite`, `fileinfo` a `pcntl`, Composer a Node.js s npm.
+Stačí Docker, na Macu a Windows Docker Desktop. Repozitář není potřeba stahovat:
 
 ```sh
-composer install
-cp .env.example .env
-composer build
-composer fresh
-composer dev
+docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/michal-skoula/kiv-web:latest
 ```
 
-Aplikace běží na <http://localhost:8000>. Přihlaste se jako `reporter@example.com` s heslem `reporter`, další účty jsou [níže](#výchozí-uživatelé).
+Aplikace běží na <http://localhost:8080>. První start sám vytvoří databázi a naplní ji demo daty. Přihlaste se jako `reporter@example.com` s heslem `reporter`, další účty jsou [níže](#výchozí-uživatelé).
 
 ## Obsah adresářů
 
@@ -62,11 +58,39 @@ Aplikace běží na <http://localhost:8000>. Přihlaste se jako `reporter@exampl
 | `storage/` | Nahrané fotky v `uploads/`. Soubory vydává kontroler po kontrole oprávnění. |
 | `tests/` | Testy frameworku v Pestu. |
 | `docs/` | Dokumentace v Markdownu, diagramy a skript, který z nich sestaví PDF. |
-| `composer.json` | PHP závislosti a skripty `build`, `fresh`, `dev`, `tests`, `docs`. |
+| `composer.json` | PHP závislosti a skripty `build`, `fresh`, `dev`, `tests`, `docs` a `deploy`. |
 | `package.json` | Tailwind CSS, Leaflet a MapLibre. |
 | `.env.example` | Vzor konfigurace. |
+| `Dockerfile`, `.dockerignore` | Obraz aplikace na `php:8.5-apache`. |
+| `compose.yml` | Kontejner aplikace a pojmenované svazky pro databázi a nahrané fotky. |
+| `bin/deploy` | Skript pro spuštění, zastavení a reset aplikace v Dockeru. |
+| `docker/` | Konfigurace Apache a PHP a vstupní skript kontejneru. |
+| `.github/workflows/docker.yml` | GitHub Actions sestaví obraz pro amd64 a arm64 a publikuje ho do `ghcr.io/michal-skoula/kiv-web`. |
 
-## Instalace
+## Instalace v Dockeru
+
+Z kořene repozitáře:
+
+```sh
+bin/deploy up             # sestaví obraz a spustí aplikaci na http://localhost:8080
+```
+
+| Příkaz | Co dělá |
+|---|---|
+| `bin/deploy up` | sestaví a spustí aplikaci, jiný port nastaví `APP_PORT=9000 bin/deploy up` |
+| `bin/deploy down` | zastaví aplikaci, data ve svazcích zůstanou |
+| `bin/deploy reset` | vrátí databázi a fotky do stavu demo dat |
+| `bin/deploy logs`, `bin/deploy status` | logy a stav kontejneru |
+| `bin/deploy wipe` | zastaví aplikaci a smaže všechna data, předtím se zeptá |
+| `APP_IMAGE=ghcr.io/michal-skoula/kiv-web:latest bin/deploy pull` | spustí publikovaný obraz bez sestavení |
+
+Stejné akce spouští i `composer deploy`, `composer deploy:down`, `composer deploy:logs` a `composer deploy:reset`.
+
+Obraz vychází z `php:8.5-apache`. Sestavuje se ve více fázích, CSS sestaví Tailwind a PHP závislosti Composer bez vývojových balíčků. Apache běží jako `www-data` na portu 8080 a vydává jen složku `public/`. Kontejner má pevně `APP_ENV=production` a `APP_DEBUG=false`. Databáze SQLite leží v kontejneru v `database/database.sqlite` na pojmenovaném svazku, nahrané fotky na svazku `storage`.
+
+## Instalace bez Dockeru
+
+Potřeba je PHP 8.5 nebo novější s rozšířeními `pdo_sqlite`, `fileinfo` a `pcntl`, Composer a Node.js s npm. Starší PHP nestačí, kód používá operátor `|>` z PHP 8.5. Běžné instalace XAMPP mají starší verzi.
 
 1. `composer install` nainstaluje PHP závislosti.
 2. `cp .env.example .env` vytvoří konfiguraci. Výchozí hodnoty stačí, databáze bude v `db/database.sqlite`.
@@ -84,10 +108,6 @@ Aplikace běží na <http://localhost:8000>. Přihlaste se jako `reporter@exampl
 Migrátor umí i `migrate`, `rollback --steps=N`, `status` a `make --name=nazev`, přehled vypíše `php db/migrator help`. Testy spustí `composer tests`.
 
 Na jiném serveru nastavte kořen webu na `public/` a všechny požadavky, které nemíří na existující soubor, přesměrujte na `public/index.php`. V `.env` nastavte `APP_ENV=production` a `APP_DEBUG=false`. Složky `db/` a `storage/` musí být zapisovatelné pro uživatele webového serveru.
-
-### Docker Compose
-
-> **DOPLNIT:** Nasazení přes Docker Compose se připravuje. Sem patří popis `compose.yml` a příkazy pro první spuštění, migrace a seedování v kontejneru.
 
 ## Výchozí uživatelé
 

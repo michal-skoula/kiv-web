@@ -48,7 +48,6 @@ Obraz se smaže příkazem `docker image rm kiv-web-docs:1`.
 Hledejte text `DOPLNIT`. V PDF je zvýrazněný žlutě.
 
 - `metadata.yaml`: `author`, `email`, `date` a `url`.
-- `kapitoly/07-instalace.md`: oddíl o nasazení přes Docker Compose, až bude hotové.
 - Snímky obrazovky.
 
 ## Snímky obrazovky

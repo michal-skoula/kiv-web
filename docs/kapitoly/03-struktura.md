@@ -36,7 +36,12 @@ public/               kořen webového serveru
 storage/              nahrané fotky v uploads/ a výstup testů pokrytí, mimo public/
 tests/                testy Pest: routing, session, ORM, PathsManager
 docs/                 tato dokumentace, diagramy a skript pro sestavení PDF
-composer.json         PHP závislosti a skripty fresh, dev, build, tests
+bin/deploy            spuštění, zastavení a reset aplikace v Dockeru
+docker/               konfigurace Apache a PHP, vstupní skript kontejneru
+Dockerfile            obraz aplikace na php:8.5-apache, .dockerignore k němu
+compose.yml           kontejner aplikace a svazky pro databázi a fotky
+.github/workflows/    docker.yml sestaví a publikuje obraz do ghcr.io
+composer.json         PHP závislosti a skripty fresh, dev, build, tests, deploy
 package.json          Tailwind, Leaflet a MapLibre
 .env.example          vzor konfigurace
 ```

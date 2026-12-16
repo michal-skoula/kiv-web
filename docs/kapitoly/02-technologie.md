@@ -10,6 +10,7 @@
 | Leaflet | 1.9 | Interaktivní mapa zastávek v `public/js/map.js` a výběr polohy zastávky v `public/js/stop-picker.js`. |
 | MapLibre GL a maplibre-gl-leaflet | 5.24 a 0.1 | Vykreslení vektorových dlaždic OpenFreeMap pod mapou Leafletu. |
 | JavaScript bez frameworku | | Mapa, vyhledávání zastávek, editor seřazených zastávek linky v `public/js/route-stops.js`. |
+| Docker a Apache | | Obraz na `php:8.5-apache`, `compose.yml` a skript `bin/deploy` pro spuštění. GitHub Actions obraz publikují do `ghcr.io`. |
 | Composer a npm | | Závislosti a skripty. PHP balíčky v `composer.json`, front-endové nástroje v `package.json`. |
 | Pest | 5.4 | Jednotkové testy frameworku v `tests/`. Jen pro vývoj. |
 | PsySH, Symfony VarDumper | | Interaktivní konzole `composer repl` a ladicí stránka pro neexistující URL v režimu vývoje. Jen pro vývoj. |
