@@ -33,7 +33,7 @@ class ReportIndexController extends Controller
         $whereQ = [];
         $bindings = [];
         if(! empty($filters['q'])) {
-            $whereQ[] = 'description LIKE ? OR ()'; // no spaces, important!
+            $whereQ[] = 'description LIKE ? OR ()';
             $bindings[] = '%' . $filters['q'] . '%';
         }
 
@@ -47,13 +47,18 @@ class ReportIndexController extends Controller
             $bindings[] = $filters['status'];
         }
 
-        $sort = $filters['sort'] === 'newest' ? 'created_at DESC' : 'created_at ASC';
+        $sort = match($filters['sort']) {
+            'oldest' => 'created_at ASC',
+            'photos' => '(select count(*) from images where images.report_id = reports.id) DESC, created_at DESC',
+            'comments' => '(select count(*) from comments where comments.report_id = reports.id) DESC, created_at DESC',
+            default => 'created_at DESC',
+        };
 
         $reports = Report::select(
             where: implode(' AND ', $whereQ),
             orderBy: $sort,
             bindings: $bindings,
-            with: ['stop', 'category']
+            with: ['stop', 'category', 'images', 'comments']
         );
 
         $total = App::db()->query('select count(*) from reports')->fetchColumn();

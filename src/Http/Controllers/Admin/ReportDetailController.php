@@ -1,0 +1,27 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Models\Comment;
+use App\Models\Report;
+use Core\Routing\Controllers\Controller;
+use Core\Views\TwigView;
+
+/**
+ * GET /admin/details/{report}
+ *
+ * One report with everything a dispatcher needs to handle it.
+ */
+class ReportDetailController extends Controller
+{
+    public function handle(): TwigView
+    {
+        /** @var Report $report Bound from the `{report%m}` route segment. */
+        $report = $this->parameters['report'];
+        Comment::loadEagerly($report->comments(), ['user']);
+
+        return new TwigView('admin.reports.detail', [
+            'report' => $report,
+        ]);
+    }
+}

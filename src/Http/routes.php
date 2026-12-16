@@ -1,12 +1,18 @@
 <?php
 
+use App\Enums\Role;
+use App\Http\Controllers\Admin\CommentStoreController;
+use App\Http\Controllers\Admin\ReportDeleteController;
+use App\Http\Controllers\Admin\ReportDetailController;
 use App\Http\Controllers\Admin\ReportIndexController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\AdminLogoutController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\ImageController;
 use App\Http\Middleware\MustBeAuthenticated;
+use App\Http\Middleware\MustHaveRole;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Objects\AdminRoute;
 use Core\Facades\App;
@@ -49,8 +55,14 @@ Route::post('/admin/logout', AdminLogoutController::class)
 // Admin
 AdminRoute::get('/', fn() => Response::redirect(AdminLoginController::HOME_URL));
 AdminRoute::get('/reports', ReportIndexController::class);
+AdminRoute::get('/details/{report%m}', ReportDetailController::class);
+AdminRoute::post('/details/{report%m}/delete', ReportDeleteController::class)
+    ->middleware(MustHaveRole::of(Role::Admin));
+AdminRoute::post('/details/{report%m}/comments', CommentStoreController::class);
 
 // App
+Route::get('/storage/images/{image%m}', ImageController::class)
+    ->middleware(MustBeAuthenticated::class);
 Route::get('/', fn() => new TwigView('home'));
 
 

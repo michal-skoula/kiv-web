@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ReportStatus;
 use Core\ORM\Attributes\BelongsTo;
+use Core\ORM\Attributes\HasChildren;
 use Core\ORM\Attributes\ORM;
 use Core\ORM\Model;
 use DateTimeImmutable;
@@ -41,5 +42,19 @@ class Report extends Model
     public function stop(): Stop
     {
         return $this->getRelated('stop');
+    }
+
+    /** @return Image[] */
+    #[HasChildren(Image::class, 'report_id')]
+    public function images(): array
+    {
+        return $this->getRelated('images');
+    }
+
+    /** @return Comment[] */
+    #[HasChildren(Comment::class, 'report_id')]
+    public function comments(): array
+    {
+        return $this->getRelated('comments');
     }
 }

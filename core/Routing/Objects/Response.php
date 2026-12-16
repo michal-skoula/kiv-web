@@ -50,6 +50,12 @@ class Response
         return new static(200, $body);
     }
 
+    public static function file(File $file): static
+    {
+        return static::ok(file_get_contents($file->path))
+            ->addHeader('Content-Type', $file->mime);
+    }
+
     public static function created(?string $body = 'Created'): static
     {
         return new static(201, $body);

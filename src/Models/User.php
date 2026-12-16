@@ -36,6 +36,13 @@ class User extends Model
         return $this->getRelated('reports');
     }
 
+    /** @return Comment[] */
+    #[HasChildren(Comment::class, 'user_id')]
+    public function comments(): array
+    {
+        return $this->getRelated('comments');
+    }
+
     /**
      * Builds a new, unsaved user with a hashed password.
      */

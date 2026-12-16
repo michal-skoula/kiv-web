@@ -23,7 +23,7 @@
             <label class="lbl mt-0" for="sort">Řadit</label>
 
             <select class="field" id="sort" name="sort">
-                {% for key, value in {'newest': 'Nejnovější', 'oldest': 'Nejstarší'} %}
+                {% for key, value in {'newest': 'Nejnovější', 'oldest': 'Nejstarší', 'photos': 'S fotkami nahoře', 'comments': 'S komentáři nahoře'} %}
                     <option value="{{ key }}" {% if filters.sort == key %} selected {% endif %}>{{ value }}</option>
                 {% endfor %}
             </select>
@@ -68,7 +68,9 @@
                     <th scope="col" class="w-[5%]">#</th>
                     <th scope="col" class="w-[16%]">Zastávka</th>
                     <th scope="col" class="w-[17%]">Kategorie</th>
-                    <th scope="col" class="w-[34%]">Popis</th>
+                    <th scope="col" class="w-[26%]">Popis</th>
+                    <th scope="col" class="w-[7%]">Fotky</th>
+                    <th scope="col" class="w-[7%]">Koment.</th>
                     <th scope="col" class="w-[10%]">Stav</th>
                     <th scope="col" class="w-[9%]">Datum</th>
                     <th scope="col" class="w-[9%]"><span class="sr-only">Akce</span></th>
@@ -88,6 +90,8 @@
                                 : report.description }}
                         </td>
 
+                        <td>{{ report.images|length }}</td>
+                        <td>{{ report.comments|length }}</td>
                         <td><span class="chip chip-{{ report.status.value }}">{{ report.status.label }}</span></td>
 
                         <td class="whitespace-nowrap">{{ report.created_at|date('j. n. Y') }}</td>
@@ -95,13 +99,13 @@
                         <td>
                             <div class="flex flex-col items-start gap-1">
                                 {# Resolve goes here once status changes exist #}
-                                <a href="/admin/reports/{{ report.id }}" class="link">Detail</a>
+                                <a href="/admin/details/{{ report.id }}" class="link">Detail</a>
                             </div>
                         </td>
                     </tr>
                 {% else %}
                     <tr>
-                        <td colspan="7">Filtrům neodpovídá žádné hlášení.</td>
+                        <td colspan="9">Filtrům neodpovídá žádné hlášení.</td>
                     </tr>
                 {% endfor %}
             </tbody>

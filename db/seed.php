@@ -8,7 +8,7 @@ use Core\Logging\Logger;
 use Core\Logging\LogLevel;
 
 Application::bootstrap(
-    paths: new PathsManager(__DIR__ . '/../')
+    paths: new PathsManager(__DIR__ . '/../')->setUploadsPath('storage/uploads')
 );
 
 const SEEDERS_PATH = __DIR__ . '/Seeders/';

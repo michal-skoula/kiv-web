@@ -1,0 +1,133 @@
+{% extends 'layouts/admin.html.twig' %}
+
+{% block title %}Hlášení #{{ report.id }}{% endblock %}
+
+{% block content %}
+    <a href="/admin/reports" class="link">← Zpět na hlášení</a>
+
+    <h1 class="mt-1 mb-3 text-2xl font-bold">#{{ report.id }} {{ report.category.name }}, {{ report.stop.name }}</h1>
+
+    <div class="flex flex-wrap gap-6">
+        <div class="flex min-w-0 flex-[1_1_380px] flex-col gap-3">
+            <dl class="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm">
+                <dt class="text-neutral-600">Stav</dt>
+                <dd><span class="chip chip-{{ report.status.value }}">{{ report.status.label }}</span></dd>
+
+                <dt class="text-neutral-600">Zastávka</dt>
+                <dd>
+                    {{ report.stop.name }}
+                    {% if report.stop.info %}
+                        <span class="text-neutral-600">({{ report.stop.info }})</span>
+                    {% endif %}
+                    <a
+                        class="link block"
+                        href="https://www.openstreetmap.org/?mlat={{ report.stop.lat }}&amp;mlon={{ report.stop.lon }}#map=18/{{ report.stop.lat }}/{{ report.stop.lon }}"
+                        target="_blank"
+                        rel="noopener"
+                    >Zobrazit na mapě</a>
+                </dd>
+
+                <dt class="text-neutral-600">Nahlásil(a)</dt>
+                <dd>
+                    {{ report.user.name }}
+                    <a class="link block" href="mailto:{{ report.user.email }}">{{ report.user.email }}</a>
+                </dd>
+
+                <dt class="text-neutral-600">Nahlášeno</dt>
+                <dd>{{ report.created_at|date('j. n. Y H:i') }}</dd>
+            </dl>
+
+            <p class="rounded bg-neutral-100 p-2.5 whitespace-pre-line">{{ report.description }}</p>
+
+            <h2 class="mt-2 text-lg font-bold">Fotky</h2>
+            {% if report.images %}
+                <div class="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-2">
+                    {% for image in report.images %}
+                        <button type="button" popovertarget="image-{{ image.id }}" class="cursor-zoom-in">
+                            <img
+                                src="{{ image.url }}"
+                                alt="Fotka {{ loop.index }} k hlášení #{{ report.id }}"
+                                class="aspect-4/3 w-full rounded border border-neutral-400 object-cover"
+                                loading="lazy"
+                            >
+                        </button>
+
+                        <div
+                            id="image-{{ image.id }}"
+                            popover
+                            class="m-auto overflow-visible bg-transparent p-0 backdrop:bg-black/75"
+                        >
+                            <img
+                                src="{{ image.url }}"
+                                alt="Fotka {{ loop.index }} k hlášení #{{ report.id }}"
+                                class="max-h-[90vh] max-w-[90vw] rounded"
+                                loading="lazy"
+                            >
+                            <button
+                                type="button"
+                                popovertarget="image-{{ image.id }}"
+                                popovertargetaction="hide"
+                                class="btn absolute top-2 right-2"
+                            >Zavřít</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-sm text-neutral-600">Bez fotek.</p>
+            {% endif %}
+
+            <h2 class="mt-2 text-lg font-bold">Komentáře</h2>
+            {% if report.comments %}
+                <ol class="flex flex-col gap-3">
+                    {% for comment in report.comments %}
+                        <li class="border-l-2 border-neutral-400 pl-3">
+                            <p class="text-sm text-neutral-600">
+                                <strong class="text-neutral-900">{{ comment.user.name }}</strong>
+                                · {{ comment.user.role.label }}
+                                · {{ comment.created_at|date('j. n. Y H:i') }}
+                            </p>
+                            <p class="whitespace-pre-line">{{ comment.body }}</p>
+                        </li>
+                    {% endfor %}
+                </ol>
+            {% else %}
+                <p class="text-sm text-neutral-600">Zatím bez komentářů.</p>
+            {% endif %}
+        </div>
+
+        <div class="min-w-0 flex-[1_1_300px] self-start rounded border border-neutral-500 p-3.5">
+            <h2 class="text-lg font-bold">Vyřízení</h2>
+
+            <form method="post" action="/admin/details/{{ report.id }}/comments" novalidate>
+                {# CSRF #}
+                <label class="lbl" for="body">Komentář</label>
+                <textarea
+                    class="field"
+                    id="body"
+                    name="body"
+                    rows="4"
+                    placeholder="Vidí ho oznamovatel i technik."
+                    required
+                >{{ old('body') }}</textarea>
+                {% if error('body') %}
+                    <p class="text-sm font-semibold text-red-700">{{ error('body') }}</p>
+                {% endif %}
+
+                <button type="submit" class="btn btn-main mt-3">Přidat komentář</button>
+            </form>
+
+            {% if auth_user().isAtLeast(enum('App\\Enums\\Role').Admin) %}
+                <form
+                    method="post"
+                    action="/admin/details/{{ report.id }}/delete"
+                    class="mt-4 border-t border-dashed border-neutral-500 pt-3"
+                    onsubmit="return confirm('Opravdu chcete smazat hlášení: {{ report.description|e('js') }}?')"
+                >
+                    {# CSRF #}
+                    <span class="text-sm text-neutral-600">Jen administrátor:</span>
+                    <button type="submit" class="btn mt-1.5 block">Smazat hlášení</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

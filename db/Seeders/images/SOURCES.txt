@@ -1,0 +1,8 @@
+foto-1.jpg: "Točná, zastávkový přístřešek.jpg" by cs:ŠJů, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:To%C4%8Dn%C3%A1,_zast%C3%A1vkov%C3%BD_p%C5%99%C3%ADst%C5%99e%C5%A1ek.jpg
+foto-2.jpg: "Jesenice A, odjezdová tabule.jpg" by ŠJů, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Jesenice_A,_odjezdov%C3%A1_tabule.jpg
+foto-3.jpg: "Radlická, automat na prodej označených jízdenek.jpg" by ŠJů, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Radlick%C3%A1,_automat_na_prodej_ozna%C4%8Den%C3%BDch_j%C3%ADzdenek.jpg
+foto-4.jpg: "Roztyly, autobusové stanoviště, staré přístřešky (01).jpg" by ŠJů (cs:ŠJů), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Roztyly,_autobusov%C3%A9_stanovi%C5%A1t%C4%9B,_star%C3%A9_p%C5%99%C3%ADst%C5%99e%C5%A1ky_(01).jpg
+foto-5.jpg: "Opatov, autobusový terminál, jízdní řády na modrém sloupku.jpg" by cs:ŠJů, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Opatov,_autobusov%C3%BD_termin%C3%A1l,_j%C3%ADzdn%C3%AD_%C5%99%C3%A1dy_na_modr%C3%A9m_sloupku.jpg
+foto-6.jpg: "Chodov, stanice metra, výtah.jpg" by ŠJů, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Chodov,_stanice_metra,_v%C3%BDtah.jpg
+foto-7.jpg: "Palackého náměstí, inovovaný přístřešek JCDecaux.jpg" by ŠJů, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Palack%C3%A9ho_n%C3%A1m%C4%9Bst%C3%AD,_inovovan%C3%BD_p%C5%99%C3%ADst%C5%99e%C5%A1ek_JCDecaux.jpg
+foto-8.jpg: "Prague night tram Lazarska.jpg" by che (Please credit as "Petr Novák, Wikipedia" in case you use this outside Wikimedia projects.), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Prague_night_tram_Lazarska.jpg

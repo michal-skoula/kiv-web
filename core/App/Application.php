@@ -89,6 +89,8 @@ final readonly class Application
         array        $defaultMiddleware = [],
     ): void
     {
+        date_default_timezone_set('Europe/Prague');
+
         $application = new self($paths,$customEnv, $defaultMiddleware);
         session_start();
 
