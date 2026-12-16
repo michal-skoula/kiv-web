@@ -69,7 +69,7 @@
         <p class="text-sm text-muted">{{ reports|length }} z {{ total }} hlášení</p>
 
         {# Wide table: scrolls sideways inside this box on a phone. #}
-        <div class="overflow-x-auto">
+        <div class="relative overflow-x-auto">
             <table class="table">
                 <thead>
                     <tr>
@@ -96,7 +96,7 @@
                                 </p>
                             </td>
                             <td><span class="chip chip-{{ report.status.value }}">{{ report.status.label }}</span></td>
-                            <td class="text-sm text-muted">{{ report.images|length }} fotek · {{ report.comments|length }} koment.</td>
+                            <td class="text-sm whitespace-nowrap text-muted">{# TODO(twig): Czech plural for the counts (1 fotka, 2–4 fotky, 5+ fotek). #}{{ report.images|length }} fotek · {{ report.comments|length }} koment.</td>
                             <td class="text-sm text-muted whitespace-nowrap"><time datetime="{{ report.created_at|date('c') }}">{{ report.created_at|date('j. n. Y') }}</time></td>
                             <td><a href="/admin/details/{{ report.id }}" class="font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand">Detail</a></td>
                         </tr>

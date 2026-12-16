@@ -29,7 +29,7 @@
                 {% endif %}
 
                 {% if user %}
-                    <span class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted aria-current:text-ink aria-current:inset-shadow-tab ml-auto hover:text-muted">{{ user.name }} · {{ user.role.label }}</span>
+                    <span class="ml-auto flex min-h-11 shrink-0 items-center whitespace-nowrap text-muted max-sm:hidden">{{ user.name }} · {{ user.role.label }}</span>
                 {% endif %}
                 <form method="post" action="/admin/logout" class="flex">
                     {# CSRF #}

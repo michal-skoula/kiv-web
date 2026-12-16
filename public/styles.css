@@ -125,7 +125,7 @@
     min-height: --spacing(12);
     padding-inline: --spacing(5);
     border: 1px solid --alpha(var(--color-ink) / 25%);
-    border-radius: var(--radius-full);
+    border-radius: calc(infinity * 1px);
     background-color: var(--color-paper);
     color: var(--color-ink);
     font-weight: var(--font-weight-semibold);
@@ -150,7 +150,7 @@
         margin-right: --spacing(3);
         padding: --spacing(2) --spacing(4);
         border: 0;
-        border-radius: var(--radius-full);
+        border-radius: calc(infinity * 1px);
         background-color: var(--color-brand);
         color: white;
         font-weight: var(--font-weight-semibold);
@@ -177,7 +177,7 @@
     font-weight: var(--font-weight-semibold);
     white-space: nowrap;
 
-    &::before { content: ''; flex-shrink: 0; width: --spacing(2.5); height: --spacing(2.5); border-radius: var(--radius-full); background-color: currentColor; }
+    &::before { content: ''; flex-shrink: 0; width: --spacing(2.5); height: --spacing(2.5); border-radius: calc(infinity * 1px); background-color: currentColor; }
 }
 @utility chip-new { color: var(--color-brand); }
 @utility chip-in_progress { color: var(--color-wip); }
