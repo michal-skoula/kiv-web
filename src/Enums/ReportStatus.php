@@ -19,6 +19,26 @@ enum ReportStatus: string
     /** Not something to fix, ex. a duplicate or not at a PID stop. */
     case REJECTED = 'rejected';
 
+    /**
+     * Whether a report in this status may move to `$to` at all. Who may make the move is up to Report::canBeMovedBy().
+     */
+    public function canMoveTo(self $to): bool
+    {
+        return match($this) {
+            self::NEW => in_array($to, [self::IN_PROGRESS, self::RESOLVED, self::REJECTED], true),
+            self::IN_PROGRESS => in_array($to, [self::RESOLVED, self::REJECTED], true),
+            self::RESOLVED, self::REJECTED => false,
+        };
+    }
+
+    /**
+     * Resolved or rejected, nothing happens with it anymore.
+     */
+    public function isClosed(): bool
+    {
+        return $this === self::RESOLVED || $this === self::REJECTED;
+    }
+
     public function label(): string
     {
         return match($this) {

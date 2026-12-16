@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\CommentStoreController;
 use App\Http\Controllers\Admin\ReportDeleteController;
 use App\Http\Controllers\Admin\ReportDetailController;
 use App\Http\Controllers\Admin\ReportIndexController;
+use App\Http\Controllers\Admin\ReportStatusController;
 use App\Http\Controllers\ImageController;
 use App\Http\Controllers\Issues\IssueCommentController;
 use App\Http\Controllers\Issues\IssueCreateController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\Issues\IssueDeleteController;
 use App\Http\Controllers\Issues\IssueDetailController;
 use App\Http\Controllers\Issues\IssueIndexController;
 use App\Http\Controllers\Issues\IssueResolveController;
+use App\Http\Controllers\Issues\IssueStartController;
 use App\Http\Controllers\Issues\IssueStoreController;
 use App\Http\Controllers\Issues\MapController;
 use App\Http\Controllers\StopImageController;
@@ -53,6 +55,7 @@ DispatcherRoute::get('/details/{report%m}', ReportDetailController::class);
 DispatcherRoute::post('/details/{report%m}/delete', ReportDeleteController::class);
 DispatcherRoute::post('/details/{report%m}/comments', CommentStoreController::class);
 DispatcherRoute::post('/details/{report%m}/assign', AssignTechnicianController::class);
+DispatcherRoute::post('/details/{report%m}/status', ReportStatusController::class);
 
 AdministratorRoute::get('/users', UserIndexController::class);
 AdministratorRoute::post('/users/{user%m}', UserUpdateController::class);
@@ -84,6 +87,7 @@ ReporterRoute::get('/issues', IssueIndexController::class);
 AuthedRoute::get('/issues/{report%m}', IssueDetailController::class);
 AuthedRoute::post('/issues/{report%m}/comments', IssueCommentController::class);
 ReporterRoute::post('/issues/{report%m}/resolve', IssueResolveController::class);
+AuthedRoute::post('/issues/{report%m}/start', IssueStartController::class);
 ReporterRoute::post('/issues/{report%m}/delete', IssueDeleteController::class);
 
 Route::get('/tasks', TaskIndexController::class)

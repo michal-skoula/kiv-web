@@ -33,7 +33,8 @@ class ReportIndexController extends Controller
         $whereQ = [];
         $bindings = [];
         if(! empty($filters['q'])) {
-            $whereQ[] = 'description LIKE ? OR ()';
+            $whereQ[] = '(description LIKE ? OR stop_id in (select id from stops where name LIKE ?))';
+            $bindings[] = '%' . $filters['q'] . '%';
             $bindings[] = '%' . $filters['q'] . '%';
         }
 

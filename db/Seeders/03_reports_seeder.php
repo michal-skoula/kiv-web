@@ -23,6 +23,9 @@ $reports = [
         'status' => ReportStatus::RESOLVED,
         'description' => 'Nástupiště B: boční sklo přístřešku je rozbité, střepy jsou po celém chodníku.',
         'created_at' => '2026-11-21T02:40:00+01:00',
+        'resolved_by' => 2,
+        'resolved_at' => '2026-11-21T22:40:00+01:00',
+        'resolution' => 'Sklo vyměněné, střepy uklizené.',
     ],
     [
         'user_id' => 4,
@@ -31,6 +34,9 @@ $reports = [
         'status' => ReportStatus::RESOLVED,
         'description' => 'Autobusové nádraží: odjezdová tabule nad stáním 3 je od rána prázdná.',
         'created_at' => '2026-11-21T22:17:00+01:00',
+        'resolved_by' => 2,
+        'resolved_at' => '2026-11-22T18:17:00+01:00',
+        'resolution' => 'Tabule měla vypadlé napájení, technik ji restartoval.',
     ],
     [
         'user_id' => 5,
@@ -39,6 +45,9 @@ $reports = [
         'status' => ReportStatus::REJECTED,
         'description' => 'Jízdenkový automat nebere karty.',
         'created_at' => '2026-11-22T18:31:00+01:00',
+        'resolved_by' => 2,
+        'resolved_at' => '2026-11-23T14:31:00+01:00',
+        'resolution' => 'Automat karty bere, chyba byla na straně banky.',
     ],
     [
         'user_id' => 3,
@@ -48,6 +57,9 @@ $reports = [
         'status' => ReportStatus::RESOLVED,
         'description' => 'Výtah do metra se zasekl dole.',
         'created_at' => '2026-11-23T15:22:00+01:00',
+        'resolved_by' => 2,
+        'resolved_at' => '2026-11-24T11:22:00+01:00',
+        'resolution' => 'Servis výtah opravil, jezdí.',
     ],
     [
         'user_id' => 4,
@@ -56,6 +68,9 @@ $reports = [
         'status' => ReportStatus::RESOLVED,
         'description' => 'Vitrína s jízdním řádem je posprejovaná, odjezdy nejdou přečíst.',
         'created_at' => '2026-11-24T10:50:00+01:00',
+        'resolved_by' => 2,
+        'resolved_at' => '2026-11-25T06:50:00+01:00',
+        'resolution' => 'Vitrína je vyčištěná a jízdní řád vyměněný.',
     ],
     [
         'user_id' => 5,
@@ -73,6 +88,9 @@ $reports = [
         'status' => ReportStatus::RESOLVED,
         'description' => 'Lavičce na tramvajové zastávce chybí dvě prkna.',
         'created_at' => '2026-11-26T03:37:00+01:00',
+        'resolved_by' => 2,
+        'resolved_at' => '2026-11-26T23:37:00+01:00',
+        'resolution' => 'Chybějící prkna jsou doplněná.',
     ],
     [
         'user_id' => 4,
@@ -98,6 +116,9 @@ $reports = [
         'status' => ReportStatus::RESOLVED,
         'description' => 'Odjezdová tabule ukazuje včerejší tramvaje.',
         'created_at' => '2026-11-28T15:25:00+01:00',
+        'resolved_by' => 2,
+        'resolved_at' => '2026-11-29T11:25:00+01:00',
+        'resolution' => 'Tabule znovu načítá aktuální odjezdy.',
     ],
     [
         'user_id' => 4,
@@ -115,6 +136,9 @@ $reports = [
         'status' => ReportStatus::REJECTED,
         'description' => 'Někdo polepil celý přístřešek plakáty na koncert.',
         'created_at' => '2026-11-30T06:22:00+01:00',
+        'resolved_by' => 2,
+        'resolved_at' => '2026-12-01T02:22:00+01:00',
+        'resolution' => 'Plakáty nejsou závada zastávky, předali jsme to úklidové firmě.',
     ],
     [
         'user_id' => 5,
@@ -141,6 +165,9 @@ $reports = [
         'status' => ReportStatus::RESOLVED,
         'description' => 'Dvě ze tří lamp na nástupišti nesvítí.',
         'created_at' => '2026-12-02T17:25:00+01:00',
+        'resolved_by' => 2,
+        'resolved_at' => '2026-12-03T13:25:00+01:00',
+        'resolution' => 'Obě lampy jsou opravené.',
     ],
     [
         'user_id' => 5,
@@ -174,6 +201,9 @@ $reports = [
         'status' => ReportStatus::RESOLVED,
         'description' => 'Jízdenkový automat tiskne prázdné jízdenky.',
         'created_at' => '2026-12-06T02:07:00+01:00',
+        'resolved_by' => 2,
+        'resolved_at' => '2026-12-06T22:07:00+01:00',
+        'resolution' => 'Došel papír, doplněno.',
     ],
     [
         'user_id' => 4,
@@ -199,6 +229,9 @@ $reports = [
         'status' => ReportStatus::REJECTED,
         'description' => 'Na této zastávce by mělo být víc laviček.',
         'created_at' => '2026-12-08T14:07:00+01:00',
+        'resolved_by' => 2,
+        'resolved_at' => '2026-12-09T10:07:00+01:00',
+        'resolution' => 'Nejde o závadu, návrh jsme předali oddělení vybavení zastávek.',
     ],
     [
         'user_id' => 2,
@@ -249,6 +282,9 @@ $reports = [
         'status' => ReportStatus::REJECTED,
         'description' => 'Automat mi strhl platbu z karty dvakrát.',
         'created_at' => '2026-12-13T12:46:00+01:00',
+        'resolved_by' => 2,
+        'resolved_at' => '2026-12-14T08:46:00+01:00',
+        'resolution' => 'Dvojí platbu řeší zákaznické centrum, ne dispečink.',
     ],
     [
         'user_id' => 5,

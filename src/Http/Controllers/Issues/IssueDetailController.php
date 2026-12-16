@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Issues;
 
+use App\Enums\ReportStatus;
 use App\Models\Comment;
 use App\Models\Report;
 use App\Objects\Auth;
@@ -37,6 +38,8 @@ class IssueDetailController extends Controller
         return new TwigView('issues.detail', [
             'report' => $report,
             'isOwner' => $isOwner,
+            'canStart' => $report->canBeMovedBy(Auth::user(), ReportStatus::IN_PROGRESS),
+            'canResolve' => $report->canBeMovedBy(Auth::user(), ReportStatus::RESOLVED),
             'backUrl' => ($isOwner ? '/issues' : '/tasks') . '?filter=' . urlencode($filter),
         ]);
     }

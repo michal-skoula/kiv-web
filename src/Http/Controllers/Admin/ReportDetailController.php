@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ReportStatus;
 use App\Enums\Role;
 use App\Models\Comment;
 use App\Models\Report;
 use App\Models\User;
+use App\Objects\Auth;
 use Core\Routing\Controllers\Controller;
 use Core\Views\TwigView;
 
@@ -22,8 +24,16 @@ class ReportDetailController extends Controller
         $report = $this->parameters['report'];
         Comment::loadEagerly($report->comments(), ['user']);
 
+        $nextStatuses = [];
+        foreach(ReportStatus::cases() as $status) {
+            if($report->canBeMovedBy(Auth::user(), $status)) {
+                $nextStatuses[] = $status;
+            }
+        }
+
         return new TwigView('admin.reports.detail', [
             'report' => $report,
+            'nextStatuses' => $nextStatuses,
             'technicians' => User::select(where: 'role = ?', orderBy: 'name', bindings: [Role::Technician->value]),
         ]);
     }

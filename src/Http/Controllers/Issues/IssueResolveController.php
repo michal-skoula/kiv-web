@@ -11,6 +11,8 @@ use Core\Routing\Objects\Response;
 
 /**
  * POST /issues/{report}/resolve
+ *
+ * The author marks their own report as resolved, with a short note on how.
  */
 class IssueResolveController extends Controller
 {
@@ -21,14 +23,20 @@ class IssueResolveController extends Controller
     {
         /** @var Report $report */
         $report = $this->parameters['report'];
+        $user = Auth::user();
+        $detailUrl = "/issues/{$report->id}";
 
-        if($report->user_id !== Auth::id()) {
-            return Response::forbidden();
+        if(! $report->canBeMovedBy($user, ReportStatus::RESOLVED)) {
+            return Response::redirect($detailUrl)->flash('status', 'Tohle hlášení teď nejde označit jako vyřešené.');
         }
 
-        $report->status = ReportStatus::RESOLVED;
-        $report->save();
+        $resolution = trim($this->request->form['resolution'] ?? '');
+        if($resolution === '') {
+            return Response::redirect($detailUrl)->withErrors(['resolution' => 'Napište, jak se to vyřešilo.']);
+        }
 
-        return Response::redirect("/issues/{$report->id}")->flash('status', 'Hlášení je označené jako vyřešené.');
+        $report->moveTo(ReportStatus::RESOLVED, $user, $resolution);
+
+        return Response::redirect($detailUrl)->flash('status', 'Hlášení je označené jako vyřešené.');
     }
 }

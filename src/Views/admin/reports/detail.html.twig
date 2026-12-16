@@ -2,6 +2,7 @@
 
 {# @var report \App\Models\Report #}
 {# @var technicians \App\Models\User[] #}
+{# @var nextStatuses \App\Enums\ReportStatus[] #}
 
 {% block title %}Hlášení #{{ report.id }}{% endblock %}
 
@@ -44,6 +45,17 @@
             </dl>
 
             <p class="rounded bg-neutral-100 p-2.5 whitespace-pre-line">{{ report.description }}</p>
+
+            {% if report.resolved_at %}
+                <div class="rounded border border-neutral-500 p-2.5">
+                    <p class="text-sm text-neutral-600">
+                        <strong class="text-neutral-900">{{ report.status.label }}</strong>
+                        · {{ report.resolver.name }} ({{ report.resolver.role.label }})
+                        · {{ report.resolved_at|date('j. n. Y H:i') }}
+                    </p>
+                    <p class="whitespace-pre-line">{{ report.resolution }}</p>
+                </div>
+            {% endif %}
 
             <h2 class="mt-2 text-lg font-bold">Fotky</h2>
             {% if report.images %}
@@ -103,6 +115,26 @@
 
         <div class="min-w-0 flex-[1_1_300px] self-start rounded border border-neutral-500 p-3.5">
             <h2 class="text-lg font-bold">Vyřízení</h2>
+
+            {% if nextStatuses %}
+                <form method="post" action="/admin/details/{{ report.id }}/status" class="mb-4 border-b border-neutral-300 pb-4" novalidate>
+                    {# CSRF #}
+                    <label class="lbl" for="status">Změnit stav</label>
+                    <select class="field" id="status" name="status">
+                        {% for status in nextStatuses %}
+                            <option value="{{ status.value }}" {% if old('status') == status.value %} selected {% endif %}>{{ status.label }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <label class="lbl" for="resolution">Jak se to vyřešilo, nebo proč je zamítnuté</label>
+                    <textarea class="field" id="resolution" name="resolution" rows="3" placeholder="Povinné při vyřešení a zamítnutí.">{{ old('resolution') }}</textarea>
+                    {% if error('resolution') %}
+                        <p class="text-sm font-semibold text-red-700">{{ error('resolution') }}</p>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-main mt-3">Změnit stav</button>
+                </form>
+            {% endif %}
 
             <form method="post" action="/admin/details/{{ report.id }}/assign">
                 {# CSRF #}
