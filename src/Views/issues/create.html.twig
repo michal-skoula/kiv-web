@@ -1,0 +1,70 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Nahlásit závadu · PID Závady{% endblock %}
+
+{% block content %}
+    <a href="/?{{ map|url_encode }}" class="link">← Zpět na mapu</a>
+
+    <h1 class="mt-1 mb-2 text-2xl font-bold">Nahlásit závadu</h1>
+
+    <form method="post" action="/issues" enctype="multipart/form-data" novalidate>
+        {# CSRF #}
+        {% for key, value in map %}
+            <input type="hidden" name="{{ key }}" value="{{ value }}">
+        {% endfor %}
+
+        <input type="hidden" name="stop_id" value="{{ stop.id }}">
+
+        <p class="lbl">Zastávka</p>
+        <p>
+            {{ stop.name }}
+            {% if stop.info %}
+                <span class="text-neutral-600">({{ stop.info }})</span>
+            {% endif %}
+            <a href="/?{{ map|url_encode }}" class="link block text-sm">Vybrat jinou na mapě</a>
+        </p>
+
+        <label class="lbl" for="category_id">Co je špatně <span class="text-red-700" aria-hidden="true">*</span></label>
+        <select class="field" id="category_id" name="category_id" required>
+            <option value="">Vyberte kategorii</option>
+            {% for category in categories %}
+                <option
+                    value="{{ category.id }}"
+                    {% if old('category_id') == category.id %} selected {% endif %}
+                >{{ category.name }}</option>
+            {% endfor %}
+        </select>
+        {% if error('category_id') %}
+            <p class="text-sm font-semibold text-red-700">{{ error('category_id') }}</p>
+        {% endif %}
+
+        <label class="lbl" for="description">Popis <span class="text-red-700" aria-hidden="true">*</span></label>
+        <textarea
+            class="field"
+            id="description"
+            name="description"
+            rows="4"
+            placeholder="Kde přesně to je a co se děje?"
+            required
+        >{{ old('description') }}</textarea>
+        {% if error('description') %}
+            <p class="text-sm font-semibold text-red-700">{{ error('description') }}</p>
+        {% endif %}
+
+        <label class="lbl" for="images">Fotky</label>
+        <input
+            class="field"
+            id="images"
+            name="images[]"
+            type="file"
+            accept="image/jpeg,image/png,image/gif"
+            multiple
+        >
+        <p class="text-sm text-neutral-600">JPEG, PNG nebo GIF, nejvýš 10 MB na fotku.</p>
+        {% if error('images') %}
+            <p class="text-sm font-semibold text-red-700">{{ error('images') }}</p>
+        {% endif %}
+
+        <button type="submit" class="btn btn-main mt-4 w-full sm:w-auto">Odeslat hlášení</button>
+    </form>
+{% endblock %}

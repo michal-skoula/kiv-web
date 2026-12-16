@@ -1,34 +1,42 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="cs">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}PID Reports{% endblock %}</title>
+    <title>{% block title %}PID Závady{% endblock %}</title>
     <link rel="stylesheet" href="/output.css">
+    {% block head %}{% endblock %}
 </head>
-<body class="mx-auto max-w-160 p-4 font-sans leading-normal">
-    <nav class="flex flex-wrap items-center gap-4 border-b border-gray-300 pb-2">
-        <a href="/" class="underline">Home</a>
-        <span class="flex-1"></span>
-        {% set user = auth_user() %}
+<body class="flex min-h-dvh flex-col font-sans leading-normal text-neutral-900">
+    {% set user = auth_user() %}
+    <header class="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-neutral-300 px-4 py-2">
+        <a href="/" class="font-bold">PID Závady</a>
         {% if user %}
-            <span>{{ user.name }} ({{ user.role.label }})</span>
+            <a href="/" class="link">Mapa</a>
+        {% endif %}
+
+        <span class="flex-1"></span>
+
+        {% if user %}
+            <span class="text-sm text-neutral-600">{{ user.name }}</span>
             <form method="post" action="/logout">
                 {# CSRF #}
-                <button type="submit" class="cursor-pointer border px-3 py-1">Log out</button>
+                <button type="submit" class="link">Odhlásit</button>
             </form>
         {% else %}
-            <a href="/login" class="underline">Log in</a>
-            <a href="/register" class="underline">Register</a>
+            <a href="/login" class="link">Přihlásit</a>
+            <a href="/register" class="link">Registrace</a>
         {% endif %}
-    </nav>
+    </header>
 
     {% if flash('status') %}
-        <p class="my-4 bg-green-50 p-2" role="status">{{ flash('status') }}</p>
+        <p class="border-b border-neutral-400 bg-neutral-100 px-4 py-2.5" role="status">{{ flash('status') }}</p>
     {% endif %}
 
-    <main>
+    <main class="{% block main_class %}mx-auto w-full max-w-160 p-4{% endblock %}">
         {% block content %}{% endblock %}
     </main>
+
+    {% block scripts %}{% endblock %}
 </body>
 </html>

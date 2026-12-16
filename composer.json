@@ -24,7 +24,8 @@
 
         "dev": [
             "Composer\\Config::disableProcessTimeout",
-            "./node_modules/.bin/tailwindcss -i public/styles.css -o public/output.css --watch=always & TW=$!; trap 'kill $TW 2>/dev/null' EXIT INT TERM; \"$PHP_BINARY\" -d upload_max_filesize=10M -d post_max_size=12M -S localhost:8000 -t public"
+            "mkdir -p public/vendor && cp node_modules/leaflet/dist/leaflet.js node_modules/maplibre-gl/dist/maplibre-gl.js node_modules/@maplibre/maplibre-gl-leaflet/leaflet-maplibre-gl.js public/vendor/",
+            "./node_modules/.bin/tailwindcss -i public/styles.css -o public/output.css --watch=always & TW=$!; trap 'kill $TW 2>/dev/null' EXIT INT TERM; \"$PHP_BINARY\" -d upload_max_filesize=10M -d post_max_size=64M -S localhost:8000 -t public"
         ],
         "repl": [
             "Composer\\Config::disableProcessTimeout",
@@ -47,6 +48,7 @@
         ],
         "build": [
             "npm install --no-audit --no-fund --loglevel=error",
+            "mkdir -p public/vendor && cp node_modules/leaflet/dist/leaflet.js node_modules/maplibre-gl/dist/maplibre-gl.js node_modules/@maplibre/maplibre-gl-leaflet/leaflet-maplibre-gl.js public/vendor/",
             "./node_modules/.bin/tailwindcss -i public/styles.css -o public/output.css --minify"
         ]
     },

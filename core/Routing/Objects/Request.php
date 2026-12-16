@@ -23,7 +23,7 @@ final class Request implements Arrayable
      * @param array<string, string> $params The request's parameters (GET).
      * @param array $cookies The request's cookies.
      * @param array $form The request's form parameters (POST).
-     * @param FileUpload[] $files Array of files which were uploaded.
+     * @param array<string, FileUpload|FileUpload[]> $files Uploaded files by field name, a list for `name[]` fields.
      */
     public function __construct(
         public readonly string  $host = 'localhost',
@@ -120,7 +120,7 @@ final class Request implements Arrayable
     /**
      * Turns the $_FILES superglobal into an array of typed FileUpload objects.
      *
-     * @return FileUpload[]
+     * @return array<string, FileUpload|FileUpload[]>
      *
      * @throws FileException When at least one of the files uploaded is missing on disk.
      */
@@ -129,9 +129,15 @@ final class Request implements Arrayable
         $fileUploadObjects = [];
         foreach($_FILES as $name => $fileData)
         {
-            $path = $fileData['tmp_name'];
-            $code = UploadStatusCode::from($fileData['error']);
-            $fileUploadObjects[$name] = FileUpload::make($path, $code);
+            if(! is_array($fileData['tmp_name'])) {
+                $fileUploadObjects[$name] = FileUpload::make($fileData['tmp_name'], UploadStatusCode::from($fileData['error']));
+                continue;
+            }
+
+            $fileUploadObjects[$name] = [];
+            foreach($fileData['tmp_name'] as $i => $path) {
+                $fileUploadObjects[$name][] = FileUpload::make($path, UploadStatusCode::from($fileData['error'][$i]));
+            }
         }
         return $fileUploadObjects;
     }

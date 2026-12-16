@@ -2,6 +2,7 @@
 
 namespace Core\ORM;
 
+use Core\Contracts\Arrayable;
 use Core\Exceptions\ORMException;
 use Core\Exceptions\ORMMappingException;
 use Core\Facades\App;
@@ -12,8 +13,9 @@ use Core\ORM\Traits\MapsRowToModel;
 use Core\ORM\Traits\PersistsModelsToDatabase;
 use Core\ORM\Traits\ResolvesRelationships;
 use PDOException;
+use ReflectionProperty;
 
-abstract class Model
+abstract class Model implements Arrayable
 {
     // todo: implement row map caching, no reason to have it recompute per-row.
     use FindsModels;
@@ -233,5 +235,27 @@ abstract class Model
         } catch(PDOException $e) {
             throw ORMException::from($e, "Failed to delete model: {$e->getMessage()}\nQuery: $query");
         }
+    }
+
+    /**
+     * Public columns in database format, the same shape `Model::new()` takes.
+     *
+     * @return array<string,mixed>
+     *
+     * @throws ORMMappingException
+     */
+    public function toArray(): array
+    {
+        $array = [];
+
+        foreach($this->createSnapshot() as $column => $value) {
+            $property = new ReflectionProperty($this, $column);
+
+            if($property->isPublic()) {
+                $array[$column] = $value;
+            }
+        }
+
+        return $array;
     }
 }

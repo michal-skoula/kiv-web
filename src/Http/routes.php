@@ -11,6 +11,10 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\ImageController;
+use App\Http\Controllers\StopImageController;
+use App\Http\Controllers\Issues\IssueCreateController;
+use App\Http\Controllers\Issues\IssueStoreController;
+use App\Http\Controllers\Issues\MapController;
 use App\Http\Middleware\MustBeAuthenticated;
 use App\Http\Middleware\MustHaveRole;
 use App\Http\Middleware\RedirectIfAuthenticated;
@@ -63,7 +67,17 @@ AdminRoute::post('/details/{report%m}/comments', CommentStoreController::class);
 // App
 Route::get('/storage/images/{image%m}', ImageController::class)
     ->middleware(MustBeAuthenticated::class);
-Route::get('/', fn() => new TwigView('home'));
+
+Route::get('/storage/stops/{stop%m}', StopImageController::class)
+    ->middleware(MustBeAuthenticated::class);
+Route::get('/', MapController::class)
+    ->middleware(MustBeAuthenticated::class);
+
+Route::get('/issues/create', IssueCreateController::class)
+    ->middleware(MustBeAuthenticated::class);
+
+Route::post('/issues', IssueStoreController::class)
+    ->middleware(MustBeAuthenticated::class);
 
 
 

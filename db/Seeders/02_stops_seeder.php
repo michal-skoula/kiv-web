@@ -10,6 +10,8 @@
  */
 
 use App\Models\Stop;
+use Core\Facades\App;
+use Core\Routing\Objects\File;
 
 // Keys are column names and values are in database format, the same as a row coming out of SELECT.
 $stops = [
@@ -195,6 +197,16 @@ $stops = [
     ],
 ];
 
-foreach($stops as $stop) {
-    Stop::new($stop)->save();
+$photos = ['foto-1.jpg', 'foto-7.jpg', 'foto-8.jpg', 'foto-6.jpg'];
+
+$directory = App::paths()->getUploadsDir();
+if(! is_dir($directory)) {
+    mkdir($directory, 0755, recursive: true);
+}
+
+foreach($stops as $i => $stop) {
+    $destination = App::paths()->getUploadFile(bin2hex(random_bytes(8)) . '.jpg');
+    copy(__DIR__ . '/images/' . $photos[$i % count($photos)], $destination);
+
+    Stop::new([...$stop, 'image' => File::retrieve($destination)])->save();
 }

@@ -5,6 +5,7 @@ namespace App\Models;
 use Core\ORM\Attributes\HasChildren;
 use Core\ORM\Attributes\ORM;
 use Core\ORM\Model;
+use Core\Routing\Objects\File;
 use DateTimeImmutable;
 
 class Stop extends Model
@@ -23,6 +24,8 @@ class Stop extends Model
 
     #[ORM] public string $lon;
 
+    #[ORM] public ?File $image = null;
+
     #[ORM] public DateTimeImmutable $created_at;
 
     /** @return Report[] */
@@ -30,5 +33,10 @@ class Stop extends Model
     public function reports(): array
     {
         return $this->getRelated('reports');
+    }
+
+    public function imageUrl(): string
+    {
+        return "/storage/stops/{$this->id}";
     }
 }
