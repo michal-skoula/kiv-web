@@ -7,11 +7,12 @@
 {% block title %}Nahlásit závadu · PID Závady{% endblock %}
 
 {% block content %}
-    <a href="/?{{ map|url_encode }}" class="link">← Zpět na mapu</a>
+    <header class="flex flex-col items-start gap-1">
+        <a href="/?{{ map|url_encode }}" class="link">← Zpět na mapu</a>
+        <h1 class="display text-4xl">Nahlásit závadu</h1>
+    </header>
 
-    <h1 class="mt-1 mb-2 text-2xl font-bold">Nahlásit závadu</h1>
-
-    <form method="post" action="/issues" enctype="multipart/form-data" novalidate>
+    <form method="post" action="/issues" enctype="multipart/form-data" class="flex flex-col gap-8" novalidate>
         {# CSRF #}
         {% for key, value in map %}
             <input type="hidden" name="{{ key }}" value="{{ value }}">
@@ -19,56 +20,66 @@
 
         <input type="hidden" name="stop_id" value="{{ stop.id }}">
 
-        <p class="lbl">Zastávka</p>
-        <p>
-            {{ stop.name }}
-            {% if stop.info %}
-                <span class="text-neutral-600">({{ stop.info }})</span>
+        <section class="flex items-center gap-4 rounded-2xl bg-zone px-4 py-3" aria-labelledby="stop-heading">
+            {# TODO(twig): route badges for the stop, e.g. <span class="route" style="background-color: #…">A</span>; needs stop.routes and a loop. #}
+            <dl class="flex flex-col">
+                <dt id="stop-heading" class="meta">Zastávka</dt>
+                <dd class="display text-2xl">{{ stop.name }}</dd>
+                {% if stop.info %}
+                    <dd class="meta">{{ stop.info }}</dd>
+                {% endif %}
+            </dl>
+            <a href="/?{{ map|url_encode }}" class="link ml-auto text-sm">Změnit</a>
+        </section>
+
+        <div class="flex flex-col gap-2">
+            <label class="qlbl" for="category_id">Co je špatně? <span class="text-danger" aria-hidden="true">*</span></label>
+            <select class="field" id="category_id" name="category_id" required>
+                <option value="">Vyberte kategorii</option>
+                {% for category in categories %}
+                    <option
+                        value="{{ category.id }}"
+                        {% if old('category_id') == category.id %} selected {% endif %}
+                    >{{ category.name }}</option>
+                {% endfor %}
+            </select>
+            {% if error('category_id') %}
+                <p class="error">{{ error('category_id') }}</p>
             {% endif %}
-            <a href="/?{{ map|url_encode }}" class="link block text-sm">Vybrat jinou na mapě</a>
-        </p>
+        </div>
 
-        <label class="lbl" for="category_id">Co je špatně <span class="text-red-700" aria-hidden="true">*</span></label>
-        <select class="field" id="category_id" name="category_id" required>
-            <option value="">Vyberte kategorii</option>
-            {% for category in categories %}
-                <option
-                    value="{{ category.id }}"
-                    {% if old('category_id') == category.id %} selected {% endif %}
-                >{{ category.name }}</option>
-            {% endfor %}
-        </select>
-        {% if error('category_id') %}
-            <p class="text-sm font-semibold text-red-700">{{ error('category_id') }}</p>
-        {% endif %}
+        <div class="flex flex-col gap-2">
+            <label class="qlbl" for="description">Popište, co se děje <span class="text-danger" aria-hidden="true">*</span></label>
+            <textarea
+                class="field"
+                id="description"
+                name="description"
+                rows="4"
+                placeholder="Kde přesně to je a co se děje?"
+                required
+            >{{ old('description') }}</textarea>
+            {% if error('description') %}
+                <p class="error">{{ error('description') }}</p>
+            {% endif %}
+        </div>
 
-        <label class="lbl" for="description">Popis <span class="text-red-700" aria-hidden="true">*</span></label>
-        <textarea
-            class="field"
-            id="description"
-            name="description"
-            rows="4"
-            placeholder="Kde přesně to je a co se děje?"
-            required
-        >{{ old('description') }}</textarea>
-        {% if error('description') %}
-            <p class="text-sm font-semibold text-red-700">{{ error('description') }}</p>
-        {% endif %}
+        <div class="flex flex-col gap-2">
+            <label class="qlbl" for="images">Přidejte fotky</label>
+            <input
+                class="field"
+                id="images"
+                name="images[]"
+                type="file"
+                accept="image/jpeg,image/png,image/gif"
+                multiple
+                aria-describedby="images-hint"
+            >
+            <p id="images-hint" class="meta">JPEG, PNG nebo GIF, nejvýš 10 MB na fotku. Můžete vybrat víc najednou.</p>
+            {% if error('images') %}
+                <p class="error">{{ error('images') }}</p>
+            {% endif %}
+        </div>
 
-        <label class="lbl" for="images">Fotky</label>
-        <input
-            class="field"
-            id="images"
-            name="images[]"
-            type="file"
-            accept="image/jpeg,image/png,image/gif"
-            multiple
-        >
-        <p class="text-sm text-neutral-600">JPEG, PNG nebo GIF, nejvýš 10 MB na fotku.</p>
-        {% if error('images') %}
-            <p class="text-sm font-semibold text-red-700">{{ error('images') }}</p>
-        {% endif %}
-
-        <button type="submit" class="btn btn-main mt-4 w-full sm:w-auto">Odeslat hlášení</button>
+        <button type="submit" class="btn btn-main sm:self-start">Odeslat hlášení</button>
     </form>
 {% endblock %}

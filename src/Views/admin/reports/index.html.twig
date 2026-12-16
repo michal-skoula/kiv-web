@@ -9,12 +9,14 @@
 {% block title %}Hlášení{% endblock %}
 
 {% block content %}
-    <h1 class="mb-3 text-2xl font-bold">Hlášení</h1>
+    <header class="flex flex-col gap-1">
+        <h1 class="display text-4xl md:text-5xl">Hlášení</h1>
+        {# TODO(twig): a short summary next to the title, e.g. "9 nových čeká na přidělení"; needs per-status counts from the controller. #}
+    </header>
 
-    <form method="get" action="/admin/reports" class="mb-3 flex flex-wrap items-end gap-2.5">
-
-        <div class="min-w-0 flex-[2_1_240px]">
-            <label class="lbl mt-0" for="q">Hledat</label>
+    <form method="get" action="/admin/reports" class="flex flex-wrap items-end gap-3" role="search">
+        <div class="fgroup flex-2 basis-60">
+            <label class="lbl" for="q">Hledat</label>
             <input
                 class="field"
                 id="q"
@@ -25,9 +27,8 @@
             >
         </div>
 
-        <div class="min-w-0 flex-[1_1_160px]">
-            <label class="lbl mt-0" for="sort">Řadit</label>
-
+        <div class="fgroup flex-1 basis-40">
+            <label class="lbl" for="sort">Řadit</label>
             <select class="field" id="sort" name="sort">
                 {% for key, value in {'newest': 'Nejnovější', 'oldest': 'Nejstarší', 'photos': 'S fotkami nahoře', 'comments': 'S komentáři nahoře'} %}
                     <option value="{{ key }}" {% if filters.sort == key %} selected {% endif %}>{{ value }}</option>
@@ -35,8 +36,8 @@
             </select>
         </div>
 
-        <div class="min-w-0 flex-[1_1_180px]">
-            <label class="lbl mt-0" for="category">Kategorie</label>
+        <div class="fgroup flex-1 basis-44">
+            <label class="lbl" for="category">Kategorie</label>
             <select class="field" id="category" name="category">
                 <option value="">Všechny</option>
                 {% for category in categories %}
@@ -48,8 +49,8 @@
             </select>
         </div>
 
-        <div class="min-w-0 flex-[1_1_140px]">
-            <label class="lbl mt-0" for="status">Stav</label>
+        <div class="fgroup flex-1 basis-36">
+            <label class="lbl" for="status">Stav</label>
             <select class="field" id="status" name="status">
                 <option value="">Všechny</option>
                 {% for status in statuses %}
@@ -61,60 +62,51 @@
             </select>
         </div>
 
-        <button type="submit" class="btn">Filtrovat</button>
+        <button type="submit" class="btn btn-main">Filtrovat</button>
     </form>
 
-    <p class="mb-2 text-sm text-neutral-600">{{ reports|length }} z {{ total }} hlášení</p>
+    <section class="flex flex-col gap-2" aria-label="Výsledky">
+        <p class="meta">{{ reports|length }} z {{ total }} hlášení</p>
 
-    <!-- Wide table: scrolls sideways inside this box on a phone -->
-    <div class="overflow-x-auto">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th scope="col" class="w-[5%]">#</th>
-                    <th scope="col" class="w-[16%]">Zastávka</th>
-                    <th scope="col" class="w-[17%]">Kategorie</th>
-                    <th scope="col" class="w-[26%]">Popis</th>
-                    <th scope="col" class="w-[7%]">Fotky</th>
-                    <th scope="col" class="w-[7%]">Koment.</th>
-                    <th scope="col" class="w-[10%]">Stav</th>
-                    <th scope="col" class="w-[9%]">Datum</th>
-                    <th scope="col" class="w-[9%]"><span class="sr-only">Akce</span></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for report in reports %}
+        {# Wide table: scrolls sideways inside this box on a phone. #}
+        <div class="overflow-x-auto">
+            <table class="table">
+                <thead>
                     <tr>
-                        <td>{{ report.id }}</td>
-                        <td><strong>{{ report.stop.name }}</strong></td>
-                        <td>{{ report.category.name }}</td>
-
-                        {# Long descriptions make tall rows, so they're cut to 80 characters. #}
-                        <td>
-                            {{ report.description|length > 120
-                                ? report.description|slice(0, 120)|trim ~ '…'
-                                : report.description }}
-                        </td>
-
-                        <td>{{ report.images|length }}</td>
-                        <td>{{ report.comments|length }}</td>
-                        <td><span class="chip chip-{{ report.status.value }}">{{ report.status.label }}</span></td>
-
-                        <td class="whitespace-nowrap">{{ report.created_at|date('j. n. Y') }}</td>
-
-                        <td>
-                            <div class="flex flex-col items-start gap-1">
-                                {# Resolve goes here once status changes exist #}
-                                <a href="/admin/details/{{ report.id }}" class="link">Detail</a>
-                            </div>
-                        </td>
+                        <th scope="col" class="w-16">#</th>
+                        <th scope="col">Hlášení</th>
+                        <th scope="col" class="w-32">Stav</th>
+                        <th scope="col" class="w-36">Fotky a koment.</th>
+                        <th scope="col" class="w-28">Datum</th>
+                        <th scope="col" class="w-20"><span class="sr-only">Akce</span></th>
                     </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="9">Filtrům neodpovídá žádné hlášení.</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+                </thead>
+                <tbody>
+                    {% for report in reports %}
+                        <tr class="transition-colors hover:bg-zone/60">
+                            <td class="meta">{{ report.id }}</td>
+                            <td>
+                                <p class="display text-xl">{{ report.stop.name }}</p>
+                                <p class="meta">{{ report.category.name }}</p>
+                                {# Long descriptions make tall rows, so they're cut to 120 characters. #}
+                                <p class="text-sm">
+                                    {{ report.description|length > 120
+                                        ? report.description|slice(0, 120)|trim ~ '…'
+                                        : report.description }}
+                                </p>
+                            </td>
+                            <td><span class="chip chip-{{ report.status.value }}">{{ report.status.label }}</span></td>
+                            <td class="meta">{{ report.images|length }} fotek · {{ report.comments|length }} koment.</td>
+                            <td class="meta whitespace-nowrap"><time datetime="{{ report.created_at|date('c') }}">{{ report.created_at|date('j. n. Y') }}</time></td>
+                            <td><a href="/admin/details/{{ report.id }}" class="link">Detail</a></td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6">Filtrům neodpovídá žádné hlášení.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
 {% endblock %}

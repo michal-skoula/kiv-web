@@ -9,20 +9,15 @@
     <link rel="stylesheet" href="/output.css">
     {% block head %}{% endblock %}
 </head>
-<body class="flex min-h-dvh flex-col leading-normal">
+<body class="flex min-h-dvh flex-col">
     {% set user = auth_user() %}
     {# @var user \App\Models\User|null #}
     {% set isTechnician = user and user.is(enum('App\\Enums\\Role').Technician) %}
-    <header class="relative z-1100 border-b border-line bg-paper px-5 pt-3 md:flex md:items-center md:gap-8 md:pt-0">
-        <div class="flex items-baseline gap-3">
-            <a href="{{ isTechnician ? '/tasks' : '/' }}" class="display text-2xl font-bold text-ink no-underline md:py-3">PID Závady</a>
-            {% if user %}
-                <span class="ml-auto text-sm text-muted md:hidden">{{ user.name }}</span>
-            {% endif %}
-        </div>
+    <header class="relative z-1100 flex flex-col border-b border-line bg-paper px-5 pt-3 md:flex-row md:items-center md:gap-8 md:px-8 md:pt-0">
+        <a href="{{ isTechnician ? '/tasks' : '/' }}" class="display text-2xl font-bold">PID Závady</a>
 
-        {# TODO(twig): mark the current page's link with aria-current="page" (needs the current path, or a block each page sets). #}
-        <nav class="-mx-1 flex gap-5 overflow-x-auto px-1 md:mx-0 md:flex-1 md:px-0" aria-label="Hlavní">
+        {# TODO(twig): put aria-current="page" on the link of the page you're on (needs the current path, or a block each page sets). #}
+        <nav class="flex gap-5 overflow-x-auto md:flex-1" aria-label="Hlavní">
             {% if isTechnician %}
                 <a href="/tasks" class="nav-link">Úkoly</a>
                 <a href="/" class="nav-link">Mapa</a>
@@ -31,26 +26,24 @@
                 <a href="/issues" class="nav-link">Moje hlášení</a>
             {% endif %}
 
-            <span class="hidden flex-1 md:block"></span>
-
             {% if user %}
-                <span class="hidden self-center text-sm text-muted md:inline">{{ user.name }}</span>
+                <span class="nav-link ml-auto hover:text-muted">{{ user.name }}</span>
                 <form method="post" action="/logout" class="flex">
                     {# CSRF #}
-                    <button type="submit" class="nav-link cursor-pointer">Odhlásit</button>
+                    <button type="submit" class="nav-link">Odhlásit</button>
                 </form>
             {% else %}
-                <a href="/login" class="nav-link">Přihlásit</a>
+                <a href="/login" class="nav-link ml-auto">Přihlásit</a>
                 <a href="/register" class="nav-link">Registrace</a>
             {% endif %}
         </nav>
     </header>
 
     {% if flash('status') %}
-        <p class="flash" role="status">{{ flash('status') }}</p>
+        <p class="border-b border-brand/20 bg-brand/10 px-5 py-3" role="status">{{ flash('status') }}</p>
     {% endif %}
 
-    <main class="{% block main_class %}mx-auto w-full max-w-160 px-5 pt-4 pb-12{% endblock %}">
+    <main class="{% block main_class %}mx-auto flex w-full max-w-2xl flex-col gap-6 px-5 pt-4 pb-12{% endblock %}">
         {% block content %}{% endblock %}
     </main>
 

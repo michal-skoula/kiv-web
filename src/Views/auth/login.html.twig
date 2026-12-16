@@ -1,46 +1,58 @@
 {% extends 'layouts/app.html.twig' %}
 
-{% block title %}Log in{% endblock %}
+{% block title %}Přihlášení · PID Závady{% endblock %}
 
 {% block content %}
-    <h1 class="my-4 text-6xl font-bold">Log in</h1>
+    <figure class="flex flex-col gap-2">
+        <img src="/images/login.jpg" alt="Jízdní řády na modrém sloupku zastávky" class="aspect-video w-full rounded-2xl object-cover">
+        <figcaption class="text-xs text-muted">Opatov, autobusový terminál. Foto ŠJů, CC BY-SA 3.0, Wikimedia Commons.</figcaption>
+    </figure>
 
-    <form method="post" action="/login" novalidate>
+    <header class="flex flex-col gap-2">
+        <h1 class="display text-4xl">Přihlaste se a nahlaste závadu</h1>
+        <p class="text-muted">Rozbité sklo, tmavá zastávka, chybějící jízdní řád. Dispečink se ozve.</p>
+    </header>
+
+    <form method="post" action="/login" class="flex flex-col gap-5" novalidate>
         {# CSRF #}
 
-        <!-- Email -->
-        <label class="mt-4 block" for="email">Email</label>
-        <input
-            class="block w-full border border-gray-400 p-1.5"
-            id="email"
-            name="email"
-            type="email"
-            autocomplete="email"
-            value="{{ old('email') }}"
-            required
-            autofocus
-        >
-        {% if error('email') %}
-            <p class="text-sm text-red-700">{{ error('email') }}</p>
-        {% endif %}
+        <div class="flex flex-col gap-1.5">
+            <label class="lbl" for="email">E-mail</label>
+            <input
+                class="field"
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                value="{{ old('email') }}"
+                required
+                autofocus
+            >
+            {% if error('email') %}
+                <p class="error">{{ error('email') }}</p>
+            {% endif %}
+        </div>
 
-        <!-- Password -->
-        <label class="mt-4 block" for="password">Password</label>
-        <input
-            class="block w-full border border-gray-400 p-1.5"
-            id="password"
-            name="password"
-            type="password"
-            autocomplete="current-password"
-            required
-        >
-        {% if error('password') %}
-            <p class="text-sm text-red-700">{{ error('password') }}</p>
-        {% endif %}
+        <div class="flex flex-col gap-1.5">
+            <label class="lbl" for="password">Heslo</label>
+            <input
+                class="field"
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+            >
+            {% if error('password') %}
+                <p class="error">{{ error('password') }}</p>
+            {% endif %}
+        </div>
 
-        <!-- Submit -->
-        <button type="submit" class="mt-4 cursor-pointer border px-3 py-1">Log in</button>
+        <button type="submit" class="btn btn-main sm:self-start">Přihlásit</button>
     </form>
 
-    <p class="mt-4">No account yet? <a href="/register" class="underline">Register</a></p>
+    <footer class="flex flex-col gap-1">
+        <p>Nemáte účet? <a href="/register" class="link">Registrace</a></p>
+        <p class="text-sm text-muted">Dispečink a správa se přihlašují v části <a href="/admin/login" class="link">/admin</a>.</p>
+    </footer>
 {% endblock %}

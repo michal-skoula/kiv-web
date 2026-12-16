@@ -13,10 +13,10 @@ L.maplibreGL({
 }).addTo(picker);
 
 const pin = L.circleMarker([startLat, startLon], {
-    radius: 9,
-    color: '#222',
-    weight: 2,
-    fillColor: '#222',
+    radius: 10,
+    color: '#ffffff',
+    weight: 3,
+    fillColor: '#1d2bd8',
     fillOpacity: 1,
 });
 

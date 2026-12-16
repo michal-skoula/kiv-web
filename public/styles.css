@@ -4,6 +4,8 @@
 
 @source "../src/Views/";
 @source "./js/";
+/* Status classes are built from data (chip-{{ status }}), so the scanner cannot see them. */
+@source inline("chip-{new,in_progress,resolved,rejected}");
 
 /* Self-hosted Spectral (headings) and Libre Franklin (body), latin + latin-ext so Czech diacritics are in the font. */
 @font-face {
@@ -74,7 +76,7 @@
 
 /*
  * "Zpravodaj" theme: white paper, ink and one ultramarine action colour.
- * Fonts are two tokens, so swapping a pair touches only --font-display and --font-body.
+ * The font pair is two tokens, --font-display and --font-body.
  */
 @theme {
     --font-display: "Spectral", Georgia, "Times New Roman", serif;
@@ -91,95 +93,98 @@
     --color-ok: #2f7a4b;
     --color-wip: #b4541a;
     --color-danger: #a3221a;
+
+    --leading-display: 1.1;
+
+    --shadow-card: 0 1px 3px rgb(20 17 15 / 0.08), 0 8px 24px rgb(20 17 15 / 0.06);
+    --shadow-float: 0 12px 36px rgb(20 17 15 / 0.22);
+    --inset-shadow-underline: inset 0 -2px 0 rgb(20 17 15 / 0.2);
+    --inset-shadow-tab: inset 0 -2px 0 var(--color-brand);
+
+    --spacing-sheet: 65dvh;
 }
+
+/* Styles the link of the page you're on, e.g. aria-current:text-ink. */
+@custom-variant aria-current (&[aria-current]);
 
 @layer base {
-    html { background-color: var(--color-paper); }
-    body { @apply bg-paper font-sans text-ink; }
+    body { background-color: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); }
     h1, h2, h3 { text-wrap: balance; }
-    :focus-visible { @apply outline-3 outline-offset-2 outline-brand/40; }
-    ::selection { @apply bg-brand/20; }
+    :focus-visible { outline: 3px solid --alpha(var(--color-brand) / 40%); outline-offset: 2px; }
 }
 
-@layer components {
-    /* Headings in the display face. */
-    .display { @apply font-display font-semibold tracking-[-0.02em] leading-[1.08]; }
-
-    /* Small grey label above a field. */
-    .lbl { @apply mt-4 mb-1.5 block text-sm font-semibold text-muted; }
-
-    /* A field label written as a question, e.g. "Co je špatně?". */
-    .q { @apply mt-7 mb-2 block font-display text-[22px] font-semibold tracking-[-0.01em] text-ink; }
-
-    .field {
-        @apply block min-h-12 w-full rounded-[10px] border-0 bg-zone px-3.5 py-3 text-base text-ink
-               shadow-[inset_0_-2px_0_rgb(20_17_15/0.2)] placeholder:text-muted/80;
-    }
-    .field:focus { @apply shadow-[inset_0_-2px_0_var(--color-brand),0_0_0_3px_rgb(29_43_216/0.15)] outline-none; }
-    select.field { @apply cursor-pointer appearance-none bg-[length:12px] bg-[right_14px_center] bg-no-repeat pr-10; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2314110f' stroke-width='1.6'/%3E%3C/svg%3E"); }
-    input[type=file].field { @apply cursor-pointer py-2.5; }
-    input[type=file].field::file-selector-button { @apply mr-3 cursor-pointer rounded-full border-0 bg-brand px-4 py-2 font-semibold text-white; }
-
-    .btn {
-        @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-[1.5px] border-ink/25
-               bg-paper px-5 py-2 text-base font-semibold text-ink no-underline transition-colors duration-200 hover:border-ink/50;
-    }
-    .btn-main { @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark; }
-    .btn-danger { @apply border-danger/40 text-danger hover:border-danger hover:bg-danger/5; }
-    .btn-danger-solid { @apply border-danger bg-danger text-white hover:bg-danger/90; }
-
-    .link { @apply cursor-pointer font-medium text-brand underline decoration-brand/30 underline-offset-[3px] hover:decoration-brand; }
-
-    /* Page title row on the reporter app. */
-    .back { @apply inline-flex min-h-11 items-center font-medium text-brand no-underline; }
-
-    .meta { @apply text-sm text-muted; }
-
-    .table { @apply w-full min-w-190 border-collapse text-[15px]; }
-    .table th { @apply border-b border-ink/15 px-3.5 py-2.5 text-left align-bottom text-sm font-semibold text-muted; }
-    .table td { @apply border-b border-line px-3.5 py-4 text-left align-top; }
-    .table tbody tr { @apply transition-colors duration-200 hover:bg-zone/50; }
-
-    /* Status: a coloured dot and a word. One class per ReportStatus value: chip-new, chip-in_progress, ... */
-    .chip { @apply inline-flex items-center gap-[7px] text-sm font-semibold whitespace-nowrap text-muted; }
-    .chip::before { content: ''; @apply size-2.5 shrink-0 rounded-full bg-current; }
-    .chip-new { @apply text-brand; }
-    .chip-in_progress { @apply text-wip; }
-    .chip-resolved { @apply text-ok; }
-    .chip-rejected { @apply text-muted line-through; }
-    .chip-rejected::before { @apply bg-transparent shadow-[inset_0_0_0_2px_currentColor]; }
-
-    /* Route badge, coloured inline with the route's own colour. */
-    .route { @apply inline-grid h-7 min-w-7 place-items-center rounded-full px-1.5 text-[13px] font-bold text-white; }
-
-    /* Comment thread as a timeline. Staff comments get a filled dot. */
-    .timeline { @apply relative m-0 list-none p-0 before:absolute before:top-2 before:bottom-2 before:left-[5px] before:w-px before:bg-ink/15; }
-    .timeline > li { @apply relative pb-5 pl-7 before:absolute before:top-[7px] before:left-0 before:size-[11px] before:rounded-full before:bg-paper before:shadow-[inset_0_0_0_2px_var(--color-muted)]; }
-    .timeline > li.staff { @apply before:bg-brand before:shadow-none; }
-
-    /* Report card in lists. */
-    .card { @apply block rounded-2xl bg-white p-4 text-ink no-underline shadow-[0_1px_3px_rgb(20_17_15/0.08),0_8px_24px_rgb(20_17_15/0.05)] transition-shadow duration-200 hover:shadow-[0_1px_3px_rgb(20_17_15/0.1),0_12px_32px_rgb(20_17_15/0.1)]; }
-
-    /* Grey panel, e.g. the dispatcher's action column. */
-    .panel { @apply rounded-[18px] bg-zone p-5; }
-    .panel .field { @apply bg-white; }
-
-    /* Tabs under a title: filters on the lists. */
-    .tabs { @apply flex gap-5 overflow-x-auto border-b border-line; }
-    .tabs a { @apply flex min-h-11 shrink-0 items-center text-[15px] font-semibold text-muted no-underline hover:text-ink; }
-    .tabs a[aria-current] { @apply text-ink shadow-[inset_0_-2px_0_var(--color-brand)]; }
-
-    /* Top navigation links in both layouts. */
-    .nav-link { @apply flex min-h-11 shrink-0 items-center text-[15px] font-medium whitespace-nowrap text-muted no-underline hover:text-ink; }
-    .nav-link[aria-current] { @apply text-ink shadow-[inset_0_-2px_0_var(--color-brand)]; }
-
-    /* Confirmation dialog opened with popovertarget, holding the real POST form. */
-    .confirm { @apply m-auto w-[min(92vw,30rem)] rounded-[20px] bg-paper p-7 text-ink shadow-[0_20px_50px_rgb(0_0_0/0.3)] backdrop:bg-ink/40; }
-
-    .flash { @apply border-b border-brand/20 bg-brand/8 px-5 py-3 text-ink; }
-    .error { @apply mt-1.5 text-sm font-semibold text-danger; }
+/*
+ * The few custom utilities. Everything else is plain Tailwind in the templates.
+ * Being @utility (not classes) they work with variants, e.g. sm:btn or hover:chip-new.
+ */
+@utility btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: --spacing(2);
+    min-height: --spacing(12);
+    padding-inline: --spacing(5);
+    border: 1px solid --alpha(var(--color-ink) / 25%);
+    border-radius: var(--radius-full);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition: border-color 200ms, background-color 200ms;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { transition: none !important; }
+@utility field {
+    display: block;
+    width: 100%;
+    min-height: --spacing(12);
+    padding: --spacing(3) --spacing(3.5);
+    border-radius: var(--radius-xl);
+    background-color: var(--color-zone);
+    color: var(--color-ink);
+    font-size: var(--text-base);
+    box-shadow: var(--inset-shadow-underline);
+
+    &::placeholder { color: var(--color-muted); }
+    &:focus { outline: none; box-shadow: inset 0 -2px 0 var(--color-brand), 0 0 0 3px --alpha(var(--color-brand) / 15%); }
+    &::file-selector-button {
+        margin-right: --spacing(3);
+        padding: --spacing(2) --spacing(4);
+        border: 0;
+        border-radius: var(--radius-full);
+        background-color: var(--color-brand);
+        color: white;
+        font-weight: var(--font-weight-semibold);
+        cursor: pointer;
+    }
+}
+
+/* Data table: header and cells. Rows hover in the template. */
+@utility table {
+    width: 100%;
+    min-width: --spacing(190);
+    border-collapse: collapse;
+
+    & th { padding: --spacing(2.5) --spacing(3.5); border-bottom: 1px solid var(--color-line); text-align: left; vertical-align: bottom; font-size: var(--text-sm); font-weight: var(--font-weight-semibold); color: var(--color-muted); }
+    & td { padding: --spacing(4) --spacing(3.5); border-bottom: 1px solid var(--color-line); text-align: left; vertical-align: top; }
+}
+
+/* Report status: a coloured dot and a word. One per ReportStatus value, map.js builds "chip chip-" + status. */
+@utility chip {
+    display: inline-flex;
+    align-items: center;
+    gap: --spacing(2);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
+
+    &::before { content: ''; flex-shrink: 0; width: --spacing(2.5); height: --spacing(2.5); border-radius: var(--radius-full); background-color: currentColor; }
+}
+@utility chip-new { color: var(--color-brand); }
+@utility chip-in_progress { color: var(--color-wip); }
+@utility chip-resolved { color: var(--color-ok); }
+@utility chip-rejected {
+    color: var(--color-muted);
+    text-decoration: line-through;
+
+    &::before { background-color: transparent; box-shadow: inset 0 0 0 2px currentColor; }
 }

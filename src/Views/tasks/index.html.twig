@@ -7,47 +7,50 @@
 {% block title %}Moje úkoly · PID Závady{% endblock %}
 
 {% block content %}
-    <h1 class="text-2xl font-bold">Moje úkoly</h1>
-    <p class="mb-3 text-neutral-600">Hlášení, která vám přidělil dispečink. Nejstarší nahoře.</p>
+    <header class="flex flex-col gap-2">
+        <h1 class="display text-4xl">Moje úkoly</h1>
+        <p class="text-muted">Hlášení, která vám přidělil dispečink. Nejstarší nahoře.</p>
+    </header>
 
-    <nav class="mb-4 flex flex-wrap gap-2" aria-label="Filtr">
+    <nav class="tabs" aria-label="Filtr">
         {% for key, label in filters %}
             <a
                 href="/tasks?filter={{ key }}"
-                class="btn inline-flex items-center no-underline {{ key == filter ? 'btn-main' }}"
+                class="nav-link"
                 {% if key == filter %} aria-current="page" {% endif %}
             >{{ label }}</a>
         {% endfor %}
     </nav>
 
-    <ul class="flex flex-col gap-3">
+    <ul class="flex flex-col gap-4">
         {% for report in reports %}
             <li>
-                <a
-                    href="/issues/{{ report.id }}?filter={{ filter }}"
-                    class="block rounded border border-neutral-500 p-3 hover:bg-neutral-50"
-                >
-                    <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-neutral-600">
-                        <span class="chip chip-{{ report.status.value }}">{{ report.status.label }}</span>
-                        <span>{{ report.created_at|date('j. n. Y') }}</span>
-                    </div>
+                <a href="/issues/{{ report.id }}?filter={{ filter }}" class="card">
+                    <article class="flex flex-col gap-2">
+                        <p class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="chip chip-{{ report.status.value }}">{{ report.status.label }}</span>
+                            <time class="meta" datetime="{{ report.created_at|date('c') }}">{{ report.created_at|date('j. n. Y') }}</time>
+                        </p>
 
-                    <h2 class="mt-2 font-bold">{{ report.stop.name }}</h2>
-                    <p class="text-sm text-neutral-600">{{ report.category.name }}</p>
+                        <header>
+                            <h2 class="display text-2xl">{{ report.stop.name }}</h2>
+                            <p class="meta">{{ report.category.name }}</p>
+                        </header>
 
-                    <p class="mt-1">
-                        {{ report.description|length > 120
-                            ? report.description|slice(0, 120)|trim ~ '…'
-                            : report.description }}
-                    </p>
+                        <p>
+                            {{ report.description|length > 120
+                                ? report.description|slice(0, 120)|trim ~ '…'
+                                : report.description }}
+                        </p>
 
-                    <p class="mt-2 text-sm text-neutral-600">
-                        Fotky: {{ report.images|length }} · Komentáře: {{ report.comments|length }}
-                    </p>
+                        <p class="meta">
+                            Fotky: {{ report.images|length }} · Komentáře: {{ report.comments|length }}
+                        </p>
+                    </article>
                 </a>
             </li>
         {% else %}
-            <li class="rounded border border-dashed border-neutral-500 p-4 text-neutral-600">
+            <li class="rounded-2xl bg-zone p-5 text-muted">
                 Nemáte žádné úkoly.
             </li>
         {% endfor %}

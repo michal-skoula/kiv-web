@@ -8,47 +8,40 @@
     <link rel="preload" href="/fonts/libre-franklin-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/output.css">
 </head>
-<body class="min-h-dvh leading-normal">
+<body class="flex min-h-dvh flex-col">
 
     {% block nav %}
         {% set user = auth_user() %}
         {# @var user \App\Models\User|null #}
-        <header class="border-b border-line bg-paper px-5 pt-3 md:flex md:items-center md:gap-8 md:px-12 md:pt-0">
-            <div class="flex items-baseline gap-3">
-                <span class="display text-2xl font-bold md:py-4">PID Závady</span>
-                {% if user %}
-                    <span class="ml-auto text-sm text-muted md:hidden">{{ user.role.label }}</span>
-                {% endif %}
-            </div>
+        <header class="flex flex-col border-b border-line bg-paper px-5 pt-3 md:flex-row md:items-center md:gap-8 md:px-8 md:pt-0">
+            <span class="display text-2xl font-bold">PID Závady</span>
 
-            {# TODO(twig): mark the current section's link with aria-current="page" (needs the current path, or a block each page sets). #}
-            <nav class="-mx-1 flex gap-6 overflow-x-auto px-1 md:mx-0 md:flex-1 md:px-0" aria-label="Správa">
+            {# TODO(twig): put aria-current="page" on the link of the section you're in (needs the current path, or a block each page sets). #}
+            <nav class="flex gap-6 overflow-x-auto md:flex-1 md:self-stretch" aria-label="Správa">
                 {% if user and user.is(enum('App\\Enums\\Role').Dispatcher) %}
-                    <a href="/admin/reports" class="nav-link md:min-h-18">Hlášení</a>
+                    <a href="/admin/reports" class="nav-link">Hlášení</a>
                 {% endif %}
 
                 {% if user and user.is(enum('App\\Enums\\Role').Admin) %}
-                    <a href="/admin/users" class="nav-link md:min-h-18">Uživatelé</a>
-                    <a href="/admin/stops" class="nav-link md:min-h-18">Zastávky</a>
-                    <a href="/admin/routes" class="nav-link md:min-h-18">Linky</a>
+                    <a href="/admin/users" class="nav-link">Uživatelé</a>
+                    <a href="/admin/stops" class="nav-link">Zastávky</a>
+                    <a href="/admin/routes" class="nav-link">Linky</a>
                 {% endif %}
 
-                <span class="hidden flex-1 md:block"></span>
-
                 {% if user %}
-                    <span class="hidden self-center text-sm text-muted md:inline">{{ user.name }} · {{ user.role.label }}</span>
+                    <span class="nav-link ml-auto hover:text-muted">{{ user.name }} · {{ user.role.label }}</span>
                 {% endif %}
                 <form method="post" action="/admin/logout" class="flex">
                     {# CSRF #}
-                    <button type="submit" class="nav-link cursor-pointer md:min-h-18">Odhlásit</button>
+                    <button type="submit" class="nav-link">Odhlásit</button>
                 </form>
             </nav>
         </header>
     {% endblock %}
 
-    <main class="mx-auto w-full max-w-7xl px-5 pt-6 pb-14 md:px-12 md:pt-9">
+    <main class="mx-auto flex w-full max-w-7xl flex-col gap-6 px-5 pt-6 pb-14 md:px-8 md:pt-8">
         {% if flash('status') %}
-            <p class="mb-5 rounded-xl bg-brand/8 px-4 py-3" role="status">{{ flash('status') }}</p>
+            <p class="rounded-xl bg-brand/10 px-4 py-3" role="status">{{ flash('status') }}</p>
         {% endif %}
 
         {% block content %}{% endblock %}
