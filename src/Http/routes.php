@@ -11,14 +11,19 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\ImageController;
-use App\Http\Controllers\StopImageController;
+use App\Http\Controllers\Issues\IssueCommentController;
 use App\Http\Controllers\Issues\IssueCreateController;
+use App\Http\Controllers\Issues\IssueDeleteController;
+use App\Http\Controllers\Issues\IssueDetailController;
+use App\Http\Controllers\Issues\IssueIndexController;
+use App\Http\Controllers\Issues\IssueResolveController;
 use App\Http\Controllers\Issues\IssueStoreController;
 use App\Http\Controllers\Issues\MapController;
-use App\Http\Middleware\MustBeAuthenticated;
+use App\Http\Controllers\StopImageController;
 use App\Http\Middleware\MustHaveRole;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Objects\AdminRoute;
+use App\Objects\AuthRoute;
 use Core\Facades\App;
 use Core\Routing\Controllers\Debug\PrettyDebugController;
 use Core\Routing\Controllers\NotFoundController;
@@ -43,8 +48,7 @@ Route::get('/register', fn() => new TwigView('auth.register'))
 Route::post('/register', RegisterController::class)
     ->middleware(RedirectIfAuthenticated::class);
 
-Route::post('/logout', LogoutController::class)
-    ->middleware(MustBeAuthenticated::class);
+AuthRoute::post('/logout', LogoutController::class);
 
 Route::get('/admin/login', fn() => new TwigView('admin.auth.login'))
     ->middleware(RedirectIfAuthenticated::to('/admin/reports'));
@@ -52,8 +56,7 @@ Route::get('/admin/login', fn() => new TwigView('admin.auth.login'))
 Route::post('/admin/login', AdminLoginController::class)
     ->middleware(RedirectIfAuthenticated::to('/admin/reports'));
 
-Route::post('/admin/logout', AdminLogoutController::class)
-    ->middleware(MustBeAuthenticated::class);
+AuthRoute::post('/admin/logout', AdminLogoutController::class);
 
 
 // Admin
@@ -65,19 +68,19 @@ AdminRoute::post('/details/{report%m}/delete', ReportDeleteController::class)
 AdminRoute::post('/details/{report%m}/comments', CommentStoreController::class);
 
 // App
-Route::get('/storage/images/{image%m}', ImageController::class)
-    ->middleware(MustBeAuthenticated::class);
+AuthRoute::get('/', MapController::class);
 
-Route::get('/storage/stops/{stop%m}', StopImageController::class)
-    ->middleware(MustBeAuthenticated::class);
-Route::get('/', MapController::class)
-    ->middleware(MustBeAuthenticated::class);
+AuthRoute::get('/storage/images/{image%m}', ImageController::class);
+AuthRoute::get('/storage/stops/{stop%m}', StopImageController::class);
 
-Route::get('/issues/create', IssueCreateController::class)
-    ->middleware(MustBeAuthenticated::class);
+AuthRoute::get('/issues/create', IssueCreateController::class);
+AuthRoute::post('/issues', IssueStoreController::class);
+AuthRoute::get('/issues', IssueIndexController::class);
 
-Route::post('/issues', IssueStoreController::class)
-    ->middleware(MustBeAuthenticated::class);
+AuthRoute::get('/issues/{report%m}', IssueDetailController::class);
+AuthRoute::post('/issues/{report%m}/comments', IssueCommentController::class);
+AuthRoute::post('/issues/{report%m}/resolve', IssueResolveController::class);
+AuthRoute::post('/issues/{report%m}/delete', IssueDeleteController::class);
 
 
 

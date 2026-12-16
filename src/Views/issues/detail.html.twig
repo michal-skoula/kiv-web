@@ -1,0 +1,114 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Hlášení #{{ report.id }} · PID Závady{% endblock %}
+
+{% block content %}
+    <a href="/issues?filter={{ filter }}" class="link">← Moje hlášení</a>
+
+    <h1 class="mt-1 text-2xl font-bold">{{ report.category.name }}</h1>
+    <p class="mb-3 flex flex-wrap items-center gap-2 text-sm text-neutral-600">
+        <span class="chip chip-{{ report.status.value }}">{{ report.status.label }}</span>
+        #{{ report.id }} · {{ report.created_at|date('j. n. Y H:i') }}
+    </p>
+
+    <dl class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm">
+        <dt class="text-neutral-600">Zastávka</dt>
+        <dd>
+            {{ report.stop.name }}
+            {% if report.stop.info %}
+                <span class="block text-neutral-600">{{ report.stop.info }}</span>
+            {% endif %}
+        </dd>
+    </dl>
+
+    <p class="mt-3 rounded bg-neutral-100 p-2.5 whitespace-pre-line">{{ report.description }}</p>
+
+    <h2 class="mt-5 mb-2 text-lg font-bold">Fotky</h2>
+    {% if report.images %}
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-2">
+            {% for image in report.images %}
+                <button type="button" popovertarget="image-{{ image.id }}" class="cursor-zoom-in">
+                    <img
+                        src="{{ image.url }}"
+                        alt="Fotka {{ loop.index }}"
+                        class="aspect-4/3 w-full rounded border border-neutral-400 object-cover"
+                        loading="lazy"
+                    >
+                </button>
+
+                <div
+                    id="image-{{ image.id }}"
+                    popover
+                    class="m-auto overflow-visible bg-transparent p-0 backdrop:bg-black/75"
+                >
+                    <img
+                        src="{{ image.url }}"
+                        alt="Fotka {{ loop.index }}"
+                        class="max-h-[90dvh] max-w-[95vw] rounded"
+                        loading="lazy"
+                    >
+                    <button
+                        type="button"
+                        popovertarget="image-{{ image.id }}"
+                        popovertargetaction="hide"
+                        class="btn absolute top-2 right-2"
+                    >Zavřít</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-sm text-neutral-600">Bez fotek.</p>
+    {% endif %}
+
+    <h2 class="mt-5 mb-2 text-lg font-bold">Komentáře</h2>
+    {% if report.comments %}
+        <ol class="flex flex-col gap-3">
+            {% for comment in report.comments %}
+                <li class="border-l-2 border-neutral-400 pl-3">
+                    <p class="text-sm text-neutral-600">
+                        <strong class="text-neutral-900">{{ comment.user.name }}</strong>
+                        · {{ comment.user.role.label }}
+                        · {{ comment.created_at|date('j. n. Y H:i') }}
+                    </p>
+                    <p class="whitespace-pre-line">{{ comment.body }}</p>
+                </li>
+            {% endfor %}
+        </ol>
+    {% else %}
+        <p class="text-sm text-neutral-600">Zatím bez komentářů.</p>
+    {% endif %}
+
+    {% if report.status.value == 'resolved' %}
+        <p class="mt-3 text-sm text-neutral-600">Hlášení je vyřešené, další komentáře už nejdou přidat.</p>
+    {% else %}
+        <form method="post" action="/issues/{{ report.id }}/comments" class="mt-3" novalidate>
+            {# CSRF #}
+            <label class="lbl" for="body">Přidat komentář</label>
+            <textarea class="field" id="body" name="body" rows="3" required>{{ old('body') }}</textarea>
+            {% if error('body') %}
+                <p class="text-sm font-semibold text-red-700">{{ error('body') }}</p>
+            {% endif %}
+            <button type="submit" class="btn btn-main mt-2 w-full sm:w-auto">Odeslat komentář</button>
+        </form>
+    {% endif %}
+
+    {% if report.status.value != 'resolved' %}
+    <div class="mt-6 flex flex-col gap-2 border-t border-neutral-300 pt-4 sm:flex-row">
+        {% if report.status.value in ['new', 'in_progress'] %}
+            <form method="post" action="/issues/{{ report.id }}/resolve">
+                {# CSRF #}
+                <button type="submit" class="btn w-full sm:w-auto">Označit jako vyřešené</button>
+            </form>
+        {% endif %}
+
+        <form
+            method="post"
+            action="/issues/{{ report.id }}/delete"
+            onsubmit="return confirm('Opravdu smazat toto hlášení?')"
+        >
+            {# CSRF #}
+            <button type="submit" class="btn w-full sm:w-auto">Smazat hlášení</button>
+        </form>
+    </div>
+    {% endif %}
+{% endblock %}

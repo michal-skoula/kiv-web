@@ -86,7 +86,7 @@ class IssueStoreController extends Controller
             ])->save();
         }
 
-        return Response::redirect('/?' . http_build_query($map))
+        return Response::redirect("/issues/{$report->id}")
             ->flash('status', 'Hlášení bylo odesláno.');
     }
 }
