@@ -46,6 +46,16 @@
         "loc": [
             "echo $(find core src tests -name '*.php' -exec cat {} + | wc -l | tr -d ' ') Lines written \uD83D\uDC68\uD83C\uDFFB\u200D\uD83D\uDCBB"
         ],
+        "deploy": [
+            "Composer\\Config::disableProcessTimeout",
+            "bin/deploy up"
+        ],
+        "deploy:down": "bin/deploy down",
+        "deploy:logs": [
+            "Composer\\Config::disableProcessTimeout",
+            "bin/deploy logs"
+        ],
+        "deploy:reset": "bin/deploy reset",
         "build": [
             "npm install --no-audit --no-fund --loglevel=error",
             "mkdir -p public/vendor && cp node_modules/leaflet/dist/leaflet.js node_modules/maplibre-gl/dist/maplibre-gl.js node_modules/@maplibre/maplibre-gl-leaflet/leaflet-maplibre-gl.js public/vendor/",
