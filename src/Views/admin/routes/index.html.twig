@@ -1,0 +1,67 @@
+{% extends 'layouts/admin.html.twig' %}
+
+{# @var routes \App\Models\TransportRoute[] #}
+{# @var total int #}
+{# @var filters array #}
+{# @var vehicles \App\Enums\Vehicle[] #}
+
+{% block title %}Linky{% endblock %}
+
+{% block content %}
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h1 class="text-2xl font-bold">Linky</h1>
+        <a href="/admin/routes/create" class="btn btn-main inline-flex items-center no-underline">Nová linka</a>
+    </div>
+
+    <form method="get" action="/admin/routes" class="mb-3 flex flex-wrap items-end gap-2.5">
+        <div class="min-w-0 flex-[2_1_240px]">
+            <label class="lbl mt-0" for="q">Hledat</label>
+            <input class="field" id="q" name="q" type="search" placeholder="Číslo nebo trasa" value="{{ filters.q }}">
+        </div>
+
+        <div class="min-w-0 flex-[1_1_160px]">
+            <label class="lbl mt-0" for="type">Druh</label>
+            <select class="field" id="type" name="type">
+                <option value="">Všechny</option>
+                {% for vehicle in vehicles %}
+                    <option value="{{ vehicle.value }}" {% if filters.type != '' and filters.type == vehicle.value %} selected {% endif %}>{{ vehicle.label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn">Filtrovat</button>
+    </form>
+
+    <p class="mb-2 text-sm text-neutral-600">{{ routes|length }} z {{ total }} linek</p>
+
+    <div class="overflow-x-auto">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col" class="w-[10%]">Linka</th>
+                    <th scope="col" class="w-[46%]">Trasa</th>
+                    <th scope="col" class="w-[14%]">Druh</th>
+                    <th scope="col" class="w-[18%]">GTFS id</th>
+                    <th scope="col" class="w-[12%]"><span class="sr-only">Akce</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for line in routes %}
+                    <tr>
+                        <td>
+                            <span class="inline-block min-w-10 rounded px-2 py-0.5 text-center font-bold text-white" style="background-color: {{'#'}}{{ line.color }}">{{ line.short_name }}</span>
+                        </td>
+                        <td>{{ line.long_name }}</td>
+                        <td>{{ line.type.label }}</td>
+                        <td>{{ line.gtfs_id }}</td>
+                        <td><a href="/admin/routes/{{ line.id }}" class="link">Upravit</a></td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5">Filtrům neodpovídá žádná linka.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

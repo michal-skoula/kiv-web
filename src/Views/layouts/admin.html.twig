@@ -24,6 +24,8 @@
 
             {% if user and user.is(enum('App\\Enums\\Role').Admin) %}
                 <a href="/admin/users" class="link">Uživatelé</a>
+                <a href="/admin/stops" class="link">Zastávky</a>
+                <a href="/admin/routes" class="link">Linky</a>
             {% endif %}
 
             <form method="post" action="/admin/logout">
@@ -42,5 +44,6 @@
     </main>
 
 </div>
+{% block scripts %}{% endblock %}
 </body>
 </html>

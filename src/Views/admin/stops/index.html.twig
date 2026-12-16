@@ -1,0 +1,59 @@
+{% extends 'layouts/admin.html.twig' %}
+
+{# @var stops \App\Models\Stop[] #}
+{# @var total int #}
+{# @var q string #}
+
+{% block title %}Zastávky{% endblock %}
+
+{% block content %}
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h1 class="text-2xl font-bold">Zastávky</h1>
+        <a href="/admin/stops/create" class="btn btn-main inline-flex items-center no-underline">Nová zastávka</a>
+    </div>
+
+    <form method="get" action="/admin/stops" class="mb-3 flex flex-wrap items-end gap-2.5">
+        <div class="min-w-0 flex-[2_1_240px]">
+            <label class="lbl mt-0" for="q">Hledat</label>
+            <input class="field" id="q" name="q" type="search" placeholder="Název nebo GTFS id" value="{{ q }}">
+        </div>
+        <button type="submit" class="btn">Hledat</button>
+    </form>
+
+    <p class="mb-2 text-sm text-neutral-600">{{ stops|length }} z {{ total }} zastávek</p>
+
+    <div class="overflow-x-auto">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col" class="w-[12%]">Fotka</th>
+                    <th scope="col" class="w-[22%]">Název</th>
+                    <th scope="col" class="w-[26%]">Info</th>
+                    <th scope="col" class="w-[14%]">GTFS id</th>
+                    <th scope="col" class="w-[16%]">Poloha</th>
+                    <th scope="col" class="w-[10%]"><span class="sr-only">Akce</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stop in stops %}
+                    <tr>
+                        <td>
+                            {% if stop.image %}
+                                <img src="{{ stop.imageUrl }}" alt="" class="aspect-4/3 w-20 rounded object-cover" loading="lazy">
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ stop.name }}</strong></td>
+                        <td>{{ stop.info }}</td>
+                        <td>{{ stop.gtfs_id }}</td>
+                        <td class="whitespace-nowrap">{{ stop.lat }}, {{ stop.lon }}</td>
+                        <td><a href="/admin/stops/{{ stop.id }}" class="link">Upravit</a></td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6">Žádná zastávka neodpovídá.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

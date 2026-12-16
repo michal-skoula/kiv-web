@@ -1,0 +1,87 @@
+{% extends 'layouts/admin.html.twig' %}
+
+{# @var stop \App\Models\Stop|null #}
+
+{% block title %}{{ stop ? stop.name : 'Nová zastávka' }}{% endblock %}
+
+{% block content %}
+    <a href="/admin/stops" class="link">← Zpět na zastávky</a>
+    <h1 class="mt-1 mb-3 text-2xl font-bold">{{ stop ? stop.name : 'Nová zastávka' }}</h1>
+
+    <form
+        method="post"
+        action="{{ stop ? '/admin/stops/' ~ stop.id : '/admin/stops' }}"
+        enctype="multipart/form-data"
+        class="flex max-w-5xl flex-wrap gap-6"
+        novalidate
+    >
+        {# CSRF #}
+        <div class="min-w-0 flex-[1_1_320px]">
+            <label class="lbl mt-0" for="name">Název <span class="text-red-700" aria-hidden="true">*</span></label>
+            <input class="field" id="name" name="name" required value="{{ old('name') ?? (stop ? stop.name : '') }}">
+            {% if error('name') %}
+                <p class="text-sm font-semibold text-red-700">{{ error('name') }}</p>
+            {% endif %}
+
+            <label class="lbl" for="gtfs_id">GTFS id <span class="text-red-700" aria-hidden="true">*</span></label>
+            <input class="field" id="gtfs_id" name="gtfs_id" required placeholder="U1040Z102P" value="{{ old('gtfs_id') ?? (stop ? stop.gtfs_id : '') }}">
+            {% if error('gtfs_id') %}
+                <p class="text-sm font-semibold text-red-700">{{ error('gtfs_id') }}</p>
+            {% endif %}
+
+            <label class="lbl" for="info">Info</label>
+            <input class="field" id="info" name="info" placeholder="Metro B, bezbariérový přístup" value="{{ old('info') ?? (stop ? stop.info : '') }}">
+
+            <label class="lbl" for="url">Odkaz</label>
+            <input class="field" id="url" name="url" type="url" placeholder="https://pid.cz/…" value="{{ old('url') ?? (stop ? stop.url : '') }}">
+            {% if error('url') %}
+                <p class="text-sm font-semibold text-red-700">{{ error('url') }}</p>
+            {% endif %}
+
+            <label class="lbl" for="image">Fotka</label>
+            {% if stop and stop.image %}
+                <img src="{{ stop.imageUrl }}" alt="Současná fotka" class="mb-2 aspect-video w-full max-w-80 rounded object-cover">
+            {% endif %}
+            <input class="field" id="image" name="image" type="file" accept="image/jpeg,image/png,image/gif">
+            <p class="text-sm text-neutral-600">JPEG, PNG nebo GIF, nejvýš 10 MB. Nová fotka nahradí tu současnou.</p>
+            {% if error('image') %}
+                <p class="text-sm font-semibold text-red-700">{{ error('image') }}</p>
+            {% endif %}
+        </div>
+
+        <div class="min-w-0 flex-[1_1_320px]">
+            <p class="lbl mt-0">Poloha <span class="text-red-700" aria-hidden="true">*</span></p>
+            <p class="mb-2 text-sm text-neutral-600">Klikněte do mapy, nebo vyplňte souřadnice ručně.</p>
+            <div id="picker" class="h-72 w-full rounded border border-neutral-500"></div>
+
+            <div class="mt-2 flex gap-2">
+                <div class="min-w-0 flex-1">
+                    <label class="lbl mt-0" for="lat">Šířka</label>
+                    <input class="field" id="lat" name="lat" inputmode="decimal" required value="{{ old('lat') ?? (stop ? stop.lat : '') }}">
+                </div>
+                <div class="min-w-0 flex-1">
+                    <label class="lbl mt-0" for="lon">Délka</label>
+                    <input class="field" id="lon" name="lon" inputmode="decimal" required value="{{ old('lon') ?? (stop ? stop.lon : '') }}">
+                </div>
+            </div>
+            {% if error('lat') %}
+                <p class="text-sm font-semibold text-red-700">{{ error('lat') }}</p>
+            {% endif %}
+            {% if error('lon') %}
+                <p class="text-sm font-semibold text-red-700">{{ error('lon') }}</p>
+            {% endif %}
+        </div>
+
+        <div class="flex w-full gap-2">
+            <button type="submit" class="btn btn-main">Uložit</button>
+            <a href="/admin/stops" class="btn inline-flex items-center no-underline">Zrušit</a>
+        </div>
+    </form>
+{% endblock %}
+
+{% block scripts %}
+    <script src="/vendor/leaflet.js"></script>
+    <script src="/vendor/maplibre-gl.js"></script>
+    <script src="/vendor/leaflet-maplibre-gl.js"></script>
+    <script src="/js/stop-picker.js"></script>
+{% endblock %}

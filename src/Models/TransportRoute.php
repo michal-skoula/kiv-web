@@ -7,7 +7,7 @@ use Core\ORM\Attributes\ORM;
 use Core\ORM\Model;
 use DateTimeImmutable;
 
-class Route extends Model
+class TransportRoute extends Model
 {
     public static string $table = 'routes';
 

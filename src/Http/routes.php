@@ -7,10 +7,6 @@ use App\Http\Controllers\Admin\ReportDeleteController;
 use App\Http\Controllers\Admin\ReportDetailController;
 use App\Http\Controllers\Admin\ReportIndexController;
 use App\Http\Controllers\Auth\AdminLoginController;
-use App\Http\Controllers\Auth\AdminLogoutController;
-use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\LogoutController;
-use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\ImageController;
 use App\Http\Controllers\Issues\IssueCommentController;
 use App\Http\Controllers\Issues\IssueCreateController;
@@ -23,7 +19,12 @@ use App\Http\Controllers\Issues\MapController;
 use App\Http\Controllers\StopImageController;
 use App\Http\Controllers\Tasks\TaskIndexController;
 use App\Http\Middleware\MustHaveRole;
-use App\Http\Middleware\RedirectIfAuthenticated;
+use App\Http\Controllers\Admin\Routes\RouteFormController;
+use App\Http\Controllers\Admin\Routes\RouteIndexController;
+use App\Http\Controllers\Admin\Routes\RouteSaveController;
+use App\Http\Controllers\Admin\Stops\StopFormController;
+use App\Http\Controllers\Admin\Stops\StopIndexController;
+use App\Http\Controllers\Admin\Stops\StopSaveController;
 use App\Http\Controllers\Admin\Users\UserDisableController;
 use App\Http\Controllers\Admin\Users\UserEnableController;
 use App\Http\Controllers\Admin\Users\UserIndexController;
@@ -43,28 +44,7 @@ App::inProduction()
     ? Route::fallback(NotFoundController::class)
     : Route::fallback(PrettyDebugController::class);
 
-// Logins
-Route::get('/login', fn() => new TwigView('auth.login'))
-    ->middleware(RedirectIfAuthenticated::class);
-
-Route::post('/login', LoginController::class)
-    ->middleware(RedirectIfAuthenticated::class);
-
-Route::get('/register', fn() => new TwigView('auth.register'))
-    ->middleware(RedirectIfAuthenticated::class);
-
-Route::post('/register', RegisterController::class)
-    ->middleware(RedirectIfAuthenticated::class);
-
-AuthedRoute::post('/logout', LogoutController::class);
-
-Route::get('/admin/login', fn() => new TwigView('admin.auth.login'))
-    ->middleware(RedirectIfAuthenticated::class);
-
-Route::post('/admin/login', AdminLoginController::class)
-    ->middleware(RedirectIfAuthenticated::class);
-
-AuthedRoute::post('/admin/logout', AdminLogoutController::class);
+require_once 'auth.php';
 
 
 // Admin
@@ -79,6 +59,18 @@ AdministratorRoute::get('/users', UserIndexController::class);
 AdministratorRoute::post('/users/{user%m}', UserUpdateController::class);
 AdministratorRoute::post('/users/{user%m}/disable', UserDisableController::class);
 AdministratorRoute::post('/users/{user%m}/enable', UserEnableController::class);
+
+AdministratorRoute::get('/stops', StopIndexController::class);
+AdministratorRoute::get('/stops/create', StopFormController::class);
+AdministratorRoute::post('/stops', StopSaveController::class);
+AdministratorRoute::get('/stops/{stop%m}', StopFormController::class);
+AdministratorRoute::post('/stops/{stop%m}', StopSaveController::class);
+
+AdministratorRoute::get('/routes', RouteIndexController::class);
+AdministratorRoute::get('/routes/create', RouteFormController::class);
+AdministratorRoute::post('/routes', RouteSaveController::class);
+AdministratorRoute::get('/routes/{transportRoute%m}', RouteFormController::class);
+AdministratorRoute::post('/routes/{transportRoute%m}', RouteSaveController::class);
 
 // App
 ReporterRoute::get('/', MapController::class);
