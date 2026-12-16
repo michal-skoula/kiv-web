@@ -60,6 +60,10 @@
             "npm install --no-audit --no-fund --loglevel=error",
             "mkdir -p public/vendor && cp node_modules/leaflet/dist/leaflet.js node_modules/maplibre-gl/dist/maplibre-gl.js node_modules/@maplibre/maplibre-gl-leaflet/leaflet-maplibre-gl.js public/vendor/",
             "./node_modules/.bin/tailwindcss -i public/styles.css -o public/output.css --minify"
+        ],
+        "docs": [
+            "Composer\\Config::disableProcessTimeout",
+            "sh docs/build.sh"
         ]
     },
     "authors": [

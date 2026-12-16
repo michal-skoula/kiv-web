@@ -1,0 +1,101 @@
+// Simplified UML class diagram: core framework classes and how the app plugs into them. Rendered by build.sh.
+digraph classes {
+  graph [rankdir=BT, nodesep=0.2, ranksep=0.45, fontname="DejaVu Sans", bgcolor="transparent", newrank=true];
+  node  [shape=plain, fontname="DejaVu Sans", fontsize=9];
+  edge  [color="#374151", arrowsize=0.7, fontname="DejaVu Sans", fontsize=8];
+
+
+    Router [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#6b7280" bgcolor="#f3f4f6">
+      <tr><td><b>Router</b></td></tr><hr/>
+      <tr><td align="left">routes: Route[]</td></tr><hr/>
+      <tr><td align="left">registerRoute(Route)</td></tr>
+      <tr><td align="left">handleRequest(): Response</td></tr></table>>];
+
+    Route [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#6b7280" bgcolor="#f3f4f6">
+      <tr><td><b>Route</b></td></tr><hr/>
+      <tr><td align="left">definition, method, controller</td></tr>
+      <tr><td align="left">middleware: Middleware[]</td></tr><hr/>
+      <tr><td align="left">get() / post() / … : static</td></tr>
+      <tr><td align="left">middleware(…): static</td></tr></table>>];
+
+    Middleware [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#6b7280" bgcolor="white">
+      <tr><td><i>«interface»</i><br/><b>Middleware</b></td></tr><hr/>
+      <tr><td align="left">handle(Request): ?Response</td></tr></table>>];
+
+    Controller [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#6b7280" bgcolor="#f3f4f6">
+      <tr><td><i>«abstract»</i><br/><b>Controller</b></td></tr><hr/>
+      <tr><td align="left">request, route, parameters</td></tr><hr/>
+      <tr><td align="left">handle(): View|Response</td></tr></table>>];
+
+    View [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#6b7280" bgcolor="white">
+      <tr><td><i>«interface»</i><br/><b>View</b></td></tr><hr/>
+      <tr><td align="left">render(): Response</td></tr></table>>];
+
+    TwigView [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#6b7280" bgcolor="#f3f4f6">
+      <tr><td><b>TwigView</b></td></tr><hr/>
+      <tr><td align="left">template, props</td></tr></table>>];
+
+    Request [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#6b7280" bgcolor="#f3f4f6">
+      <tr><td><b>Request</b></td></tr><hr/>
+      <tr><td align="left">uri, method, params, form</td></tr>
+      <tr><td align="left">files: FileUpload[], session</td></tr></table>>];
+
+    Response [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#6b7280" bgcolor="#f3f4f6">
+      <tr><td><b>Response</b></td></tr><hr/>
+      <tr><td align="left">status, headers, body</td></tr><hr/>
+      <tr><td align="left">ok() / redirect() / file() / …</td></tr>
+      <tr><td align="left">flash() / withErrors()</td></tr>
+      <tr><td align="left">send(): never</td></tr></table>>];
+
+    Model [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#6b7280" bgcolor="#f3f4f6">
+      <tr><td><i>«abstract»</i><br/><b>Model</b></td></tr><hr/>
+      <tr><td align="left">id: int, static table</td></tr><hr/>
+      <tr><td align="left">select() / find() / all()</td></tr>
+      <tr><td align="left">save() / delete()</td></tr>
+      <tr><td align="left">getRelated() / loadEagerly()</td></tr></table>>];
+
+    Resolver [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#6b7280" bgcolor="#f3f4f6">
+      <tr><td><b>ModelResolver</b></td></tr><hr/>
+      <tr><td align="left">resolve(name, id): Model</td></tr></table>>];
+
+    FileUpload [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#6b7280" bgcolor="#f3f4f6">
+      <tr><td><b>FileUpload</b></td></tr><hr/>
+      <tr><td align="left">status, mime, extension</td></tr><hr/>
+      <tr><td align="left">save(): File</td></tr></table>>];
+
+    File [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#6b7280" bgcolor="#f3f4f6">
+      <tr><td><b>File</b></td></tr><hr/>
+      <tr><td align="left">path, mime, sizeBytes</td></tr></table>>];
+
+  // App classes (src/), white boxes with a dashed border.
+
+    ReporterRoute [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#9ca3af" bgcolor="white" style="dashed">
+      <tr><td><b>ReporterRoute</b>, <b>DispatcherRoute</b>, …</td></tr></table>>];
+    MustHaveRole [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#9ca3af" bgcolor="white" style="dashed">
+      <tr><td><b>MustHaveRole</b>, <b>MustBeAuthenticated</b></td></tr></table>>];
+    IssueStore [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#9ca3af" bgcolor="white" style="dashed">
+      <tr><td><b>IssueStoreController</b>, …</td></tr></table>>];
+    Report [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#9ca3af" bgcolor="white" style="dashed">
+      <tr><td><b>Report</b>, <b>User</b>, <b>Stop</b>, …</td></tr></table>>];
+
+  { rank=same; ReporterRoute; MustHaveRole; IssueStore; Report; }
+
+  // inheritance / implementation
+  ReporterRoute -> Route [arrowhead=empty];
+  MustHaveRole -> Middleware [arrowhead=empty, style=dashed];
+  IssueStore -> Controller [arrowhead=empty];
+  Report -> Model [arrowhead=empty];
+  TwigView -> View [arrowhead=empty, style=dashed];
+
+  // associations
+  Router -> Route [arrowhead=diamond, dir=back, arrowtail=diamond, arrowhead=none];
+  Router -> Request [arrowhead=vee, style=dashed];
+  Route -> Middleware [arrowhead=vee];
+  Route -> Controller [arrowhead=vee];
+  Controller -> View [arrowhead=vee, style=dashed, label=" vrací"];
+  Controller -> Response [arrowhead=vee, style=dashed];
+  Request -> FileUpload [arrowhead=vee];
+  FileUpload -> File [arrowhead=vee, style=dashed, label=" save()"];
+  Resolver -> Model [arrowhead=vee, style=dashed, label=" find()"];
+  Router -> Resolver [arrowhead=vee, style=dashed];
+}

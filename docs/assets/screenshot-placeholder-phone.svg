@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="780" viewBox="0 0 390 780">
+  <rect x="2" y="2" width="386" height="776" rx="28" fill="#f5f5f5" stroke="#999999" stroke-width="3" stroke-dasharray="14 10"/>
+  <text x="195" y="370" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" fill="#555555">Snímek obrazovky</text>
+  <text x="195" y="402" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" fill="#555555">bude doplněn</text>
+  <text x="195" y="445" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#777777">docs/screenshots/</text>
+</svg>
