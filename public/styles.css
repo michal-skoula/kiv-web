@@ -22,6 +22,7 @@
     .field { @apply block min-h-11 w-full rounded border border-neutral-500 bg-white px-2.5 py-1.5 text-base; }
     .btn { @apply min-h-11 cursor-pointer rounded border border-neutral-800 bg-white px-4 py-2; }
     .btn-main { @apply bg-neutral-800 text-white; }
+    .btn-danger { @apply border-red-700 bg-red-700 text-white; }
     .link { @apply cursor-pointer underline; }
 
     .table { @apply w-full min-w-190 border-separate border-spacing-0 overflow-clip rounded border border-neutral-500 text-sm; }

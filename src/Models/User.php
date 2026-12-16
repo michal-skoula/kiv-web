@@ -27,6 +27,9 @@ class User extends Model
     public Role $role;
 
     #[ORM]
+    public bool $is_disabled = false;
+
+    #[ORM]
     public readonly DateTimeImmutable $created_at;
 
     /** @return Report[] */

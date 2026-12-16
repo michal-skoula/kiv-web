@@ -7,7 +7,7 @@ use Core\Routing\Controllers\Controller;
 use Core\Routing\Objects\Response;
 
 /**
- * GET /storage/stops/{stop}
+ * GET /storage/images/stops/{stop}
  */
 class StopImageController extends Controller
 {

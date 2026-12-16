@@ -36,7 +36,7 @@ final class Auth
     {
         $user = User::findByEmail($email);
 
-        if(! $user || ! password_verify($password, $user->getPasswordHash())) {
+        if(! $user || $user->is_disabled || ! password_verify($password, $user->getPasswordHash())) {
             return false;
         }
 
@@ -100,8 +100,9 @@ final class Auth
 
         $id = Session::instance()->get(self::SESSION_KEY);
 
-        // The account could have been deleted since this session logged in.
-        self::$user = is_int($id) ? User::find($id) : null;
+        // The account could have been deleted or disabled since this session logged in.
+        $user = is_int($id) ? User::find($id) : null;
+        self::$user = $user && ! $user->is_disabled ? $user : null;
         self::$resolved = true;
 
         return self::$user;

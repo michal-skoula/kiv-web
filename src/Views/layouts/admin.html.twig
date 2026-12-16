@@ -18,7 +18,9 @@
                 <span class="mb-2 text-sm text-neutral-600">{{ user.name }} · {{ user.role.label }}</span>
             {% endif %}
 
-            <a href="/admin/reports" class="link">Hlášení</a>
+            {% if user and user.is(enum('App\\Enums\\Role').Dispatcher) %}
+                <a href="/admin/reports" class="link">Hlášení</a>
+            {% endif %}
 
             {% if user and user.is(enum('App\\Enums\\Role').Admin) %}
                 <a href="/admin/users" class="link">Uživatelé</a>

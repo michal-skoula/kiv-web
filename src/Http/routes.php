@@ -24,6 +24,11 @@ use App\Http\Controllers\StopImageController;
 use App\Http\Controllers\Tasks\TaskIndexController;
 use App\Http\Middleware\MustHaveRole;
 use App\Http\Middleware\RedirectIfAuthenticated;
+use App\Http\Controllers\Admin\Users\UserDisableController;
+use App\Http\Controllers\Admin\Users\UserEnableController;
+use App\Http\Controllers\Admin\Users\UserIndexController;
+use App\Http\Controllers\Admin\Users\UserUpdateController;
+use App\Objects\AdministratorRoute;
 use App\Objects\AuthedRoute;
 use App\Objects\DispatcherRoute;
 use App\Objects\ReporterRoute;
@@ -70,11 +75,16 @@ DispatcherRoute::post('/details/{report%m}/delete', ReportDeleteController::clas
 DispatcherRoute::post('/details/{report%m}/comments', CommentStoreController::class);
 DispatcherRoute::post('/details/{report%m}/assign', AssignTechnicianController::class);
 
+AdministratorRoute::get('/users', UserIndexController::class);
+AdministratorRoute::post('/users/{user%m}', UserUpdateController::class);
+AdministratorRoute::post('/users/{user%m}/disable', UserDisableController::class);
+AdministratorRoute::post('/users/{user%m}/enable', UserEnableController::class);
+
 // App
 ReporterRoute::get('/', MapController::class);
 
 AuthedRoute::get('/storage/images/{image%m}', ImageController::class);
-AuthedRoute::get('/storage/stops/{stop%m}', StopImageController::class);
+AuthedRoute::get('/storage/images/stops/{stop%m}', StopImageController::class);
 
 ReporterRoute::get('/issues/create', IssueCreateController::class);
 ReporterRoute::post('/issues', IssueStoreController::class);

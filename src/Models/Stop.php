@@ -37,6 +37,6 @@ class Stop extends Model
 
     public function imageUrl(): string
     {
-        return "/storage/stops/{$this->id}";
+        return "/storage/images/stops/{$this->id}";
     }
 }
