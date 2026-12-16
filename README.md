@@ -8,8 +8,8 @@ Semestrální práce z předmětu KIV/WEB na ZČU v Plzni. Úplná dokumentace j
 
 <!-- screenshots:start -->
 <p align="center">
-  <img src="docs/assets/screenshot-placeholder.svg" alt="Mapa zastávek oznamovatele s otevřenými hlášeními" width="64%">
-  <img src="docs/assets/screenshot-placeholder-phone.svg" alt="Formulář nového hlášení na telefonu" width="25%">
+  <img src="docs/screenshots/02-mapa.jpg" alt="Mapa zastávek oznamovatele s otevřenými hlášeními" width="64%">
+  <img src="docs/screenshots/03-nove-hlaseni-mobil.jpg" alt="Formulář nového hlášení na telefonu" width="25%">
 </p>
 <!-- screenshots:end -->
 
