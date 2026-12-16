@@ -5,35 +5,181 @@
 @source "../src/Views/";
 @source "./js/";
 
-@theme {
+/* Self-hosted Spectral (headings) and Libre Franklin (body), latin + latin-ext so Czech diacritics are in the font. */
+@font-face {
+    font-family: 'Libre Franklin';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/fonts/libre-franklin-variable-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Libre Franklin';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/fonts/libre-franklin-variable-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Spectral';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/spectral-400-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Spectral';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/spectral-400-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Spectral';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/fonts/spectral-600-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Spectral';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/fonts/spectral-600-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Spectral';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('/fonts/spectral-700-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Spectral';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('/fonts/spectral-700-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
+
+/*
+ * "Zpravodaj" theme: white paper, ink and one ultramarine action colour.
+ * Fonts are two tokens, so swapping a pair touches only --font-display and --font-body.
+ */
+@theme {
+    --font-display: "Spectral", Georgia, "Times New Roman", serif;
+    --font-body: "Libre Franklin", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-sans: var(--font-body);
+
+    --color-paper: #fbfbf9;
+    --color-ink: #14110f;
+    --color-muted: #5b5f66;
+    --color-zone: #eef0f3;
+    --color-line: rgb(20 17 15 / 0.12);
+    --color-brand: #1d2bd8;
+    --color-brand-dark: #1520a8;
+    --color-ok: #2f7a4b;
+    --color-wip: #b4541a;
+    --color-danger: #a3221a;
 }
 
 @layer base {
-
-}
-
-@layer utilities {
-
+    html { background-color: var(--color-paper); }
+    body { @apply bg-paper font-sans text-ink; }
+    h1, h2, h3 { text-wrap: balance; }
+    :focus-visible { @apply outline-3 outline-offset-2 outline-brand/40; }
+    ::selection { @apply bg-brand/20; }
 }
 
 @layer components {
-    .lbl { @apply mt-3 block text-sm font-semibold; }
-    .field { @apply block min-h-11 w-full rounded border border-neutral-500 bg-white px-2.5 py-1.5 text-base; }
-    .btn { @apply min-h-11 cursor-pointer rounded border border-neutral-800 bg-white px-4 py-2; }
-    .btn-main { @apply bg-neutral-800 text-white; }
-    .btn-danger { @apply border-red-700 bg-red-700 text-white; }
-    .link { @apply cursor-pointer underline; }
+    /* Headings in the display face. */
+    .display { @apply font-display font-semibold tracking-[-0.02em] leading-[1.08]; }
 
-    .table { @apply w-full min-w-190 border-separate border-spacing-0 overflow-clip rounded border border-neutral-500 text-sm; }
-    .table th, .table td { @apply border-b border-neutral-300 p-2.5 text-left align-top; }
-    .table thead th { @apply bg-neutral-200 font-semibold; }
-    .table tbody tr:last-child td { @apply border-b-0; }
+    /* Small grey label above a field. */
+    .lbl { @apply mt-4 mb-1.5 block text-sm font-semibold text-muted; }
 
-    /* Status chips, one class per ReportStatus value: chip-new, chip-in_progress, ... */
-    .chip { @apply inline-block rounded-sm border border-neutral-800 px-2 py-px text-[13px] whitespace-nowrap; }
-    .chip-new { @apply border-dashed; }
-    .chip-in_progress { @apply border-neutral-400 bg-neutral-200; }
-    .chip-resolved { @apply border-neutral-800 bg-neutral-800 text-white; }
-    .chip-rejected { @apply border-neutral-400 text-neutral-600 line-through; }
+    /* A field label written as a question, e.g. "Co je špatně?". */
+    .q { @apply mt-7 mb-2 block font-display text-[22px] font-semibold tracking-[-0.01em] text-ink; }
+
+    .field {
+        @apply block min-h-12 w-full rounded-[10px] border-0 bg-zone px-3.5 py-3 text-base text-ink
+               shadow-[inset_0_-2px_0_rgb(20_17_15/0.2)] placeholder:text-muted/80;
+    }
+    .field:focus { @apply shadow-[inset_0_-2px_0_var(--color-brand),0_0_0_3px_rgb(29_43_216/0.15)] outline-none; }
+    select.field { @apply cursor-pointer appearance-none bg-[length:12px] bg-[right_14px_center] bg-no-repeat pr-10; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2314110f' stroke-width='1.6'/%3E%3C/svg%3E"); }
+    input[type=file].field { @apply cursor-pointer py-2.5; }
+    input[type=file].field::file-selector-button { @apply mr-3 cursor-pointer rounded-full border-0 bg-brand px-4 py-2 font-semibold text-white; }
+
+    .btn {
+        @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-[1.5px] border-ink/25
+               bg-paper px-5 py-2 text-base font-semibold text-ink no-underline transition-colors duration-200 hover:border-ink/50;
+    }
+    .btn-main { @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark; }
+    .btn-danger { @apply border-danger/40 text-danger hover:border-danger hover:bg-danger/5; }
+    .btn-danger-solid { @apply border-danger bg-danger text-white hover:bg-danger/90; }
+
+    .link { @apply cursor-pointer font-medium text-brand underline decoration-brand/30 underline-offset-[3px] hover:decoration-brand; }
+
+    /* Page title row on the reporter app. */
+    .back { @apply inline-flex min-h-11 items-center font-medium text-brand no-underline; }
+
+    .meta { @apply text-sm text-muted; }
+
+    .table { @apply w-full min-w-190 border-collapse text-[15px]; }
+    .table th { @apply border-b border-ink/15 px-3.5 py-2.5 text-left align-bottom text-sm font-semibold text-muted; }
+    .table td { @apply border-b border-line px-3.5 py-4 text-left align-top; }
+    .table tbody tr { @apply transition-colors duration-200 hover:bg-zone/50; }
+
+    /* Status: a coloured dot and a word. One class per ReportStatus value: chip-new, chip-in_progress, ... */
+    .chip { @apply inline-flex items-center gap-[7px] text-sm font-semibold whitespace-nowrap text-muted; }
+    .chip::before { content: ''; @apply size-2.5 shrink-0 rounded-full bg-current; }
+    .chip-new { @apply text-brand; }
+    .chip-in_progress { @apply text-wip; }
+    .chip-resolved { @apply text-ok; }
+    .chip-rejected { @apply text-muted line-through; }
+    .chip-rejected::before { @apply bg-transparent shadow-[inset_0_0_0_2px_currentColor]; }
+
+    /* Route badge, coloured inline with the route's own colour. */
+    .route { @apply inline-grid h-7 min-w-7 place-items-center rounded-full px-1.5 text-[13px] font-bold text-white; }
+
+    /* Comment thread as a timeline. Staff comments get a filled dot. */
+    .timeline { @apply relative m-0 list-none p-0 before:absolute before:top-2 before:bottom-2 before:left-[5px] before:w-px before:bg-ink/15; }
+    .timeline > li { @apply relative pb-5 pl-7 before:absolute before:top-[7px] before:left-0 before:size-[11px] before:rounded-full before:bg-paper before:shadow-[inset_0_0_0_2px_var(--color-muted)]; }
+    .timeline > li.staff { @apply before:bg-brand before:shadow-none; }
+
+    /* Report card in lists. */
+    .card { @apply block rounded-2xl bg-white p-4 text-ink no-underline shadow-[0_1px_3px_rgb(20_17_15/0.08),0_8px_24px_rgb(20_17_15/0.05)] transition-shadow duration-200 hover:shadow-[0_1px_3px_rgb(20_17_15/0.1),0_12px_32px_rgb(20_17_15/0.1)]; }
+
+    /* Grey panel, e.g. the dispatcher's action column. */
+    .panel { @apply rounded-[18px] bg-zone p-5; }
+    .panel .field { @apply bg-white; }
+
+    /* Tabs under a title: filters on the lists. */
+    .tabs { @apply flex gap-5 overflow-x-auto border-b border-line; }
+    .tabs a { @apply flex min-h-11 shrink-0 items-center text-[15px] font-semibold text-muted no-underline hover:text-ink; }
+    .tabs a[aria-current] { @apply text-ink shadow-[inset_0_-2px_0_var(--color-brand)]; }
+
+    /* Top navigation links in both layouts. */
+    .nav-link { @apply flex min-h-11 shrink-0 items-center text-[15px] font-medium whitespace-nowrap text-muted no-underline hover:text-ink; }
+    .nav-link[aria-current] { @apply text-ink shadow-[inset_0_-2px_0_var(--color-brand)]; }
+
+    /* Confirmation dialog opened with popovertarget, holding the real POST form. */
+    .confirm { @apply m-auto w-[min(92vw,30rem)] rounded-[20px] bg-paper p-7 text-ink shadow-[0_20px_50px_rgb(0_0_0/0.3)] backdrop:bg-ink/40; }
+
+    .flash { @apply border-b border-brand/20 bg-brand/8 px-5 py-3 text-ink; }
+    .error { @apply mt-1.5 text-sm font-semibold text-danger; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
 }
