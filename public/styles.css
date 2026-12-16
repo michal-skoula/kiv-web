@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-@source "../src/Views/"
+@source "../src/Views/";
 
 @theme {
 
@@ -15,5 +15,21 @@
 }
 
 @layer components {
+    .lbl { @apply mt-3 block text-sm font-semibold; }
+    .field { @apply block min-h-11 w-full rounded border border-neutral-500 bg-white px-2.5 py-1.5 text-base; }
+    .btn { @apply min-h-11 cursor-pointer rounded border border-neutral-800 bg-white px-4 py-2; }
+    .btn-main { @apply bg-neutral-800 text-white; }
+    .link { @apply cursor-pointer underline; }
 
+    .table { @apply w-full min-w-190 border-separate border-spacing-0 overflow-clip rounded border border-neutral-500 text-sm; }
+    .table th, .table td { @apply border-b border-neutral-300 p-2.5 text-left align-top; }
+    .table thead th { @apply bg-neutral-200 font-semibold; }
+    .table tbody tr:last-child td { @apply border-b-0; }
+
+    /* Status chips, one class per ReportStatus value: chip-new, chip-in_progress, ... */
+    .chip { @apply inline-block rounded-sm border border-neutral-800 px-2 py-px text-[13px] whitespace-nowrap; }
+    .chip-new { @apply border-dashed; }
+    .chip-in_progress { @apply border-neutral-400 bg-neutral-200; }
+    .chip-resolved { @apply border-neutral-800 bg-neutral-800 text-white; }
+    .chip-rejected { @apply border-neutral-400 text-neutral-600 line-through; }
 }

@@ -24,6 +24,13 @@ class MustBeAuthenticated implements Middleware
     public const string INTENDED_URL_KEY = '_intended_url';
 
     /**
+     * @param string $loginUrl Where guests are sent, ex. `/admin/login` for the admin part.
+     */
+    public function __construct(
+        private string $loginUrl = self::LOGIN_URL,
+    ) {}
+
+    /**
      * @inheritDoc
      *
      * @throws ORMException
@@ -40,6 +47,6 @@ class MustBeAuthenticated implements Middleware
             $request->session->put(self::INTENDED_URL_KEY, $request->uri);
         }
 
-        return Response::redirect(self::LOGIN_URL);
+        return Response::redirect($this->loginUrl);
     }
 }

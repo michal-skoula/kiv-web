@@ -47,7 +47,7 @@ class Route
     /**
      * Ordered list of middleware guarding this route.
      *
-     * @var Middleware[]
+     * @var array<class-string<Middleware>|Middleware>
      */
     public array $middleware;
 
@@ -191,12 +191,14 @@ class Route
     /**
      * Registers new middleware to the route.
      *
-     * @param <class-string<Middleware>|class-string<Middleware>[] $middleware
+     * Supports both instances and class-strings.
+     *
+     * @param class-string<Middleware>|Middleware|array<class-string<Middleware>|Middleware> $middleware
      * @return self
      */
-    public function middleware(string|array $middleware): static
+    public function middleware(string|Middleware|array $middleware): static
     {
-        if(is_string($middleware)) {
+        if(is_string($middleware) || $middleware instanceof Middleware) {
             $this->middleware[] = $middleware;
         }
 

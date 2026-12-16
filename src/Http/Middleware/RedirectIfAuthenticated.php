@@ -10,15 +10,24 @@ use Core\Routing\Objects\Response;
 /**
  * Keeps logged-in users away from guest-only pages, such as login and register.
  */
-class RedirectIfAuthenticated implements Middleware
+final class RedirectIfAuthenticated implements Middleware
 {
-    public const string HOME_URL = '/';
+    public function __construct(
+        private string $redirectUrl = '/'
+    ) {}
 
+    /**
+     * @param string $url Where to redirect the user after auth succeeds.
+     */
+    public static function to(string $url = '/'): self
+    {
+        return new self($url);
+    }
     /**
      * @inheritDoc
      */
     public function handle(Request $request): Response|null
     {
-        return Auth::check() ? Response::redirect(self::HOME_URL) : null;
+        return Auth::check() ? Response::redirect($this->redirectUrl) : null;
     }
 }

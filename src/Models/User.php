@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Enums\UserRole;
+use App\Enums\Role;
 use Core\Exceptions\ORMException;
 use Core\ORM\Attributes\HasChildren;
 use Core\ORM\Attributes\ORM;
@@ -24,7 +24,7 @@ class User extends Model
     private string $password;
 
     #[ORM]
-    public UserRole $role;
+    public Role $role;
 
     #[ORM]
     public readonly DateTimeImmutable $created_at;
@@ -43,7 +43,7 @@ class User extends Model
         string $name,
         string $email,
         string $password,
-        UserRole $role = UserRole::REPORTER
+        Role $role = Role::Reporter
     ): static
     {
         $user = new static();
@@ -84,7 +84,7 @@ class User extends Model
      *
      * Example: `$user->isAtLeast(UserRole::DISPATCHER)` is true for dispatchers and admins.
      */
-    public function isAtLeast(UserRole $minimum): bool
+    public function isAtLeast(Role $minimum): bool
     {
         return $this->role->isAtLeast($minimum);
     }

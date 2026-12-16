@@ -34,7 +34,7 @@ final readonly class Application
     /**
      * Middleware ran on every request.
      *
-     * @var class-string<Middleware>[]
+     * @var array<class-string<Middleware>|Middleware>
      */
     public array $defaultMiddleware;
 
@@ -78,7 +78,8 @@ final readonly class Application
      *
      * @param PathsManager $paths
      * @param array<string, string> $customEnv Add or override environment variables outside of .env.
-     * @param class-string<Middleware>[] $defaultMiddleware Middleware added to every route by default.
+     * @param array<class-string<Middleware>|Middleware> $defaultMiddleware Middleware added to every route by default.
+     * Pass a class name, or an instance when the middleware needs constructor arguments.
      *
      * @throws ApplicationException
      */

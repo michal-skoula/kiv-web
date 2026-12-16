@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\Role;
 use App\Objects\Auth;
 use App\Http\Middleware\MustBeAuthenticated;
 use Core\Exceptions\ORMException;
@@ -10,9 +11,21 @@ use Core\Routing\Objects\Response;
 
 /**
  * POST /login
+ *
+ * The admin part reuses this with different constants, see {@see AdminLoginController}.
+ * The constants are read with `static::`, so a subclass's values win.
  */
 class LoginController extends Controller
 {
+    /** Where to go after logging in, unless the user was on their way to another page. */
+    public const string HOME_URL = '/';
+
+    /** The page with the form, where errors are sent back to. */
+    public const string LOGIN_URL = '/login';
+
+    /** The lowest role allowed to log in here. */
+    public const Role MINIMUM_ROLE = Role::Reporter;
+
     /**
      * @throws ORMException
      */
@@ -31,14 +44,20 @@ class LoginController extends Controller
             $errors['email'] = 'Wrong email or password.';
         }
 
+        // Checked only after the password matched, so the form can't be used to find out who is staff.
+        if(! $errors && ! Auth::user()->role->isAtLeast(static::MINIMUM_ROLE)) {
+            Auth::logout();
+            $errors['email'] = 'Tento účet sem nemá přístup.';
+        }
+
         if($errors) {
-            return Response::redirect('/login')
+            return Response::redirect(static::LOGIN_URL)
                 ->withErrors($errors)
                 ->withOldInput($this->request->form);
         }
 
         $session = $this->request->session;
-        $intended = $session->get(MustBeAuthenticated::INTENDED_URL_KEY, '/');
+        $intended = $session->get(MustBeAuthenticated::INTENDED_URL_KEY, static::HOME_URL);
         $session->forget(MustBeAuthenticated::INTENDED_URL_KEY);
 
         return Response::redirect($intended)->flash('status', 'You are logged in.');

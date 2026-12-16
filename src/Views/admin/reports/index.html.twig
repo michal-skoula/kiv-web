@@ -1,0 +1,110 @@
+{% extends 'layouts/admin.html.twig' %}
+
+{% block title %}Hlášení{% endblock %}
+
+{% block content %}
+    <h1 class="mb-3 text-2xl font-bold">Hlášení</h1>
+
+    <form method="get" action="/admin/reports" class="mb-3 flex flex-wrap items-end gap-2.5">
+
+        <div class="min-w-0 flex-[2_1_240px]">
+            <label class="lbl mt-0" for="q">Hledat</label>
+            <input
+                class="field"
+                id="q"
+                name="q"
+                type="search"
+                placeholder="Zastávka nebo text hlášení"
+                value="{{ filters.q }}"
+            >
+        </div>
+
+        <div class="min-w-0 flex-[1_1_160px]">
+            <label class="lbl mt-0" for="sort">Řadit</label>
+
+            <select class="field" id="sort" name="sort">
+                {% for key, value in {'newest': 'Nejnovější', 'oldest': 'Nejstarší'} %}
+                    <option value="{{ key }}" {% if filters.sort == key %} selected {% endif %}>{{ value }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="min-w-0 flex-[1_1_180px]">
+            <label class="lbl mt-0" for="category">Kategorie</label>
+            <select class="field" id="category" name="category">
+                <option value="">Všechny</option>
+                {% for category in categories %}
+                    <option
+                        {% if filters.category == category.id %} selected {% endif %}
+                        value="{{ category.id }}"
+                    >{{ category.name }} </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="min-w-0 flex-[1_1_140px]">
+            <label class="lbl mt-0" for="status">Stav</label>
+            <select class="field" id="status" name="status">
+                <option value="">Všechny</option>
+                {% for status in statuses %}
+                    <option
+                        value="{{ status.value }}"
+                        {% if filters.status == status.value %} selected {% endif %}
+                    >{{ status.label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn">Filtrovat</button>
+    </form>
+
+    <p class="mb-2 text-sm text-neutral-600">{{ reports|length }} z {{ total }} hlášení</p>
+
+    <!-- Wide table: scrolls sideways inside this box on a phone -->
+    <div class="overflow-x-auto">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col" class="w-[5%]">#</th>
+                    <th scope="col" class="w-[16%]">Zastávka</th>
+                    <th scope="col" class="w-[17%]">Kategorie</th>
+                    <th scope="col" class="w-[34%]">Popis</th>
+                    <th scope="col" class="w-[10%]">Stav</th>
+                    <th scope="col" class="w-[9%]">Datum</th>
+                    <th scope="col" class="w-[9%]"><span class="sr-only">Akce</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in reports %}
+                    <tr>
+                        <td>{{ report.id }}</td>
+                        <td><strong>{{ report.stop.name }}</strong></td>
+                        <td>{{ report.category.name }}</td>
+
+                        {# Long descriptions make tall rows, so they're cut to 80 characters. #}
+                        <td>
+                            {{ report.description|length > 120
+                                ? report.description|slice(0, 120)|trim ~ '…'
+                                : report.description }}
+                        </td>
+
+                        <td><span class="chip chip-{{ report.status.value }}">{{ report.status.label }}</span></td>
+
+                        <td class="whitespace-nowrap">{{ report.created_at|date('j. n. Y') }}</td>
+
+                        <td>
+                            <div class="flex flex-col items-start gap-1">
+                                {# Resolve goes here once status changes exist #}
+                                <a href="/admin/reports/{{ report.id }}" class="link">Detail</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="7">Filtrům neodpovídá žádné hlášení.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

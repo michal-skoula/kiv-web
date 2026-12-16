@@ -86,10 +86,12 @@ final class Router
             return $this->executeResult($result);
         }
 
-        /** @var Middleware[] $middleware */
+        /** @var array<class-string<Middleware>|Middleware> $middleware */
         $middleware = array_merge(App::instance()->defaultMiddleware, $route->middleware ?? []);
         foreach($middleware as $mw) {
-            $response = new $mw()->handle($this->request);
+            // Class names are only built here, so routes that never match never construct their middleware.
+            $instance = $mw instanceof Middleware ? $mw : new $mw();
+            $response = $instance->handle($this->request);
             $response?->send();
         }
 

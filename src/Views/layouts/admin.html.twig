@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Dispečink{% endblock %} · PID Závady</title>
+    <link rel="stylesheet" href="/output.css">
+</head>
+<body class="font-sans leading-normal text-neutral-900">
+<div class="flex flex-wrap items-start">
+
+    {% block nav %}
+        {% set user = auth_user() %}
+        <nav class="flex max-w-full flex-[1_1_200px] flex-col items-start gap-1 border-r border-neutral-300 p-4">
+            <strong class="text-lg">PID Závady</strong>
+            {% if user %}
+                <span class="mb-2 text-sm text-neutral-600">{{ user.name }} · {{ user.role.label }}</span>
+            {% endif %}
+
+            <a href="/admin/reports" class="link">Hlášení</a>
+
+            {% if user and user.isAtLeast(enum('App\\Enums\\Role').Admin) %}
+                <a href="/admin/users" class="link">Uživatelé</a>
+            {% endif %}
+
+            <form method="post" action="/admin/logout">
+                {# CSRF #}
+                <button type="submit" class="link">Odhlásit</button>
+            </form>
+        </nav>
+    {% endblock %}
+
+    <main class="min-w-0 flex-[999_1_640px] px-5 pt-4 pb-10">
+        {% if flash('status') %}
+            <p class="mb-3 border border-neutral-400 bg-neutral-100 px-3 py-2.5" role="status">{{ flash('status') }}</p>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+</div>
+</body>
+</html>
