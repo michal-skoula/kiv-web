@@ -14,27 +14,27 @@
     {# @var user \App\Models\User|null #}
     {% set isTechnician = user and user.is(enum('App\\Enums\\Role').Technician) %}
     <header class="relative z-1100 flex flex-col border-b border-line bg-paper px-5 pt-3 md:flex-row md:items-center md:gap-8 md:px-8 md:pt-0">
-        <a href="{{ isTechnician ? '/tasks' : '/' }}" class="display text-2xl font-bold">PID Závady</a>
+        <a href="{{ isTechnician ? '/tasks' : '/' }}" class="font-display tracking-tight leading-display text-2xl font-bold">PID Závady</a>
 
         {# TODO(twig): put aria-current="page" on the link of the page you're on (needs the current path, or a block each page sets). #}
         <nav class="flex gap-5 overflow-x-auto md:flex-1" aria-label="Hlavní">
             {% if isTechnician %}
-                <a href="/tasks" class="nav-link">Úkoly</a>
-                <a href="/" class="nav-link">Mapa</a>
+                <a href="/tasks" class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted hover:text-ink aria-current:text-ink aria-current:inset-shadow-tab">Úkoly</a>
+                <a href="/" class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted hover:text-ink aria-current:text-ink aria-current:inset-shadow-tab">Mapa</a>
             {% elseif user %}
-                <a href="/" class="nav-link">Mapa</a>
-                <a href="/issues" class="nav-link">Moje hlášení</a>
+                <a href="/" class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted hover:text-ink aria-current:text-ink aria-current:inset-shadow-tab">Mapa</a>
+                <a href="/issues" class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted hover:text-ink aria-current:text-ink aria-current:inset-shadow-tab">Moje hlášení</a>
             {% endif %}
 
             {% if user %}
-                <span class="nav-link ml-auto hover:text-muted">{{ user.name }}</span>
+                <span class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted aria-current:text-ink aria-current:inset-shadow-tab ml-auto hover:text-muted">{{ user.name }}</span>
                 <form method="post" action="/logout" class="flex">
                     {# CSRF #}
-                    <button type="submit" class="nav-link">Odhlásit</button>
+                    <button type="submit" class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted hover:text-ink aria-current:text-ink aria-current:inset-shadow-tab">Odhlásit</button>
                 </form>
             {% else %}
-                <a href="/login" class="nav-link ml-auto">Přihlásit</a>
-                <a href="/register" class="nav-link">Registrace</a>
+                <a href="/login" class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted hover:text-ink aria-current:text-ink aria-current:inset-shadow-tab ml-auto">Přihlásit</a>
+                <a href="/register" class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted hover:text-ink aria-current:text-ink aria-current:inset-shadow-tab">Registrace</a>
             {% endif %}
         </nav>
     </header>

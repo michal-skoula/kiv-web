@@ -7,25 +7,25 @@
 {% block title %}Hlášení #{{ report.id }}{% endblock %}
 
 {% block content %}
-    <a href="/admin/reports" class="link self-start">← Zpět na hlášení</a>
+    <a href="/admin/reports" class="font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand self-start">← Zpět na hlášení</a>
 
     <div class="grid gap-10 lg:grid-cols-3">
         <article class="flex flex-col gap-8 lg:col-span-2">
             <header class="flex flex-col gap-3">
                 <p class="flex flex-wrap items-center gap-x-2">
                     <span class="chip chip-{{ report.status.value }}">{{ report.status.label }}</span>
-                    <span class="meta">#{{ report.id }} · <time datetime="{{ report.created_at|date('c') }}">{{ report.created_at|date('j. n. Y H:i') }}</time></span>
+                    <span class="text-sm text-muted">#{{ report.id }} · <time datetime="{{ report.created_at|date('c') }}">{{ report.created_at|date('j. n. Y H:i') }}</time></span>
                 </p>
-                <h1 class="display text-4xl md:text-5xl">{{ report.category.name }}, {{ report.stop.name }}</h1>
+                <h1 class="font-display font-semibold tracking-tight leading-display text-4xl md:text-5xl">{{ report.category.name }}, {{ report.stop.name }}</h1>
             </header>
 
             <dl class="grid gap-x-4 gap-y-2 sm:grid-cols-2">
                 <div class="flex flex-col">
-                    <dt class="meta">Zastávka</dt>
+                    <dt class="text-sm text-muted">Zastávka</dt>
                     <dd>
                         {{ report.stop.name }}{% if report.stop.info %}, {{ report.stop.info }}{% endif %}
                         <a
-                            class="link block"
+                            class="font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand block"
                             href="https://www.openstreetmap.org/?mlat={{ report.stop.lat }}&amp;mlon={{ report.stop.lon }}#map=18/{{ report.stop.lat }}/{{ report.stop.lon }}"
                             target="_blank"
                             rel="noopener"
@@ -33,18 +33,18 @@
                     </dd>
                 </div>
                 <div class="flex flex-col">
-                    <dt class="meta">Nahlásil(a)</dt>
+                    <dt class="text-sm text-muted">Nahlásil(a)</dt>
                     <dd>
                         {{ report.user.name }}
-                        <a class="link block" href="mailto:{{ report.user.email }}">{{ report.user.email }}</a>
+                        <a class="font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand block" href="mailto:{{ report.user.email }}">{{ report.user.email }}</a>
                     </dd>
                 </div>
                 <div class="flex flex-col">
-                    <dt class="meta">Technik</dt>
+                    <dt class="text-sm text-muted">Technik</dt>
                     <dd>{{ report.technician ? report.technician.name : 'Nepřiděleno' }}</dd>
                 </div>
                 <div class="flex flex-col">
-                    <dt class="meta">Nahlášeno</dt>
+                    <dt class="text-sm text-muted">Nahlášeno</dt>
                     <dd><time datetime="{{ report.created_at|date('c') }}">{{ report.created_at|date('j. n. Y H:i') }}</time></dd>
                 </div>
             </dl>
@@ -52,8 +52,8 @@
             <p class="font-display text-xl whitespace-pre-line md:text-2xl">{{ report.description }}</p>
 
             {% if report.resolved_at %}
-                <section class="panel gap-2" aria-label="Vyřízení">
-                    <p class="meta">
+                <section class="flex flex-col rounded-2xl border border-line p-5 gap-2" aria-label="Vyřízení">
+                    <p class="text-sm text-muted">
                         <strong class="font-semibold text-ink">{{ report.status.label }}</strong>
                         · {{ report.resolver.name }} ({{ report.resolver.role.label }})
                         · <time datetime="{{ report.resolved_at|date('c') }}">{{ report.resolved_at|date('j. n. Y H:i') }}</time>
@@ -63,7 +63,7 @@
             {% endif %}
 
             <section class="flex flex-col gap-4" aria-labelledby="photos">
-                <h2 id="photos" class="display text-2xl">Fotky</h2>
+                <h2 id="photos" class="font-display font-semibold tracking-tight leading-display text-2xl">Fotky</h2>
                 {% if report.images %}
                     <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
                         {% for image in report.images %}
@@ -92,24 +92,24 @@
                                         type="button"
                                         popovertarget="image-{{ image.id }}"
                                         popovertargetaction="hide"
-                                        class="btn btn-sec absolute top-6 right-6"
+                                        class="btn hover:bg-zone absolute top-6 right-6"
                                     >Zavřít</button>
                                 </div>
                             </li>
                         {% endfor %}
                     </ul>
                 {% else %}
-                    <p class="meta">Bez fotek.</p>
+                    <p class="text-sm text-muted">Bez fotek.</p>
                 {% endif %}
             </section>
 
             <section class="flex flex-col gap-5" aria-labelledby="comments">
-                <h2 id="comments" class="display text-2xl">Komentáře</h2>
+                <h2 id="comments" class="font-display font-semibold tracking-tight leading-display text-2xl">Komentáře</h2>
                 {% if report.comments %}
                     <ol class="relative flex flex-col gap-5 before:absolute before:inset-y-2 before:left-1.5 before:w-px before:bg-line">
                         {% for comment in report.comments %}
                             <li class="relative flex flex-col pl-8 before:absolute before:top-1.5 before:left-0 before:size-3 before:rounded-full before:bg-paper before:ring-2 before:ring-muted before:ring-inset">
-                                <p class="meta">
+                                <p class="text-sm text-muted">
                                     <strong class="font-semibold text-ink">{{ comment.user.name }}</strong>
                                     · {{ comment.user.role.label }}
                                     · <time datetime="{{ comment.created_at|date('c') }}">{{ comment.created_at|date('j. n. Y H:i') }}</time>
@@ -119,19 +119,19 @@
                         {% endfor %}
                     </ol>
                 {% else %}
-                    <p class="meta">Zatím bez komentářů.</p>
+                    <p class="text-sm text-muted">Zatím bez komentářů.</p>
                 {% endif %}
             </section>
         </article>
 
-        <aside class="panel self-start" aria-labelledby="actions">
-            <h2 id="actions" class="display text-2xl">Vyřízení</h2>
+        <aside class="flex flex-col gap-5 rounded-2xl border border-line p-5 self-start" aria-labelledby="actions">
+            <h2 id="actions" class="font-display font-semibold tracking-tight leading-display text-2xl">Vyřízení</h2>
 
             {% if nextStatuses %}
                 <form method="post" action="/admin/details/{{ report.id }}/status" class="flex flex-col gap-3 border-b border-line pb-5" novalidate>
                     {# CSRF #}
-                    <div class="fgroup">
-                        <label class="lbl" for="status">Změnit stav</label>
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-semibold text-muted" for="status">Změnit stav</label>
                         <select class="field" id="status" name="status">
                             {% for status in nextStatuses %}
                                 <option value="{{ status.value }}" {% if old('status') == status.value %} selected {% endif %}>{{ status.label }}</option>
@@ -139,22 +139,22 @@
                         </select>
                     </div>
 
-                    <div class="fgroup">
-                        <label class="lbl" for="resolution">Jak se to vyřešilo, nebo proč je zamítnuté</label>
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-semibold text-muted" for="resolution">Jak se to vyřešilo, nebo proč je zamítnuté</label>
                         <textarea class="field" id="resolution" name="resolution" rows="3" placeholder="Povinné při vyřešení a zamítnutí.">{{ old('resolution') }}</textarea>
                         {% if error('resolution') %}
-                            <p class="error">{{ error('resolution') }}</p>
+                            <p class="text-sm font-semibold text-danger">{{ error('resolution') }}</p>
                         {% endif %}
                     </div>
 
-                    <button type="submit" class="btn btn-main self-start">Změnit stav</button>
+                    <button type="submit" class="btn border-brand bg-brand text-white hover:bg-brand-dark self-start">Změnit stav</button>
                 </form>
             {% endif %}
 
             <form method="post" action="/admin/details/{{ report.id }}/assign" class="flex flex-col gap-3 border-b border-line pb-5">
                 {# CSRF #}
-                <div class="fgroup">
-                    <label class="lbl" for="assigned_to">Přidělit technikovi</label>
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-sm font-semibold text-muted" for="assigned_to">Přidělit technikovi</label>
                     <select class="field" id="assigned_to" name="assigned_to">
                         <option value="">Nepřiděleno</option>
                         {% for technician in technicians %}
@@ -165,16 +165,16 @@
                         {% endfor %}
                     </select>
                     {% if error('assigned_to') %}
-                        <p class="error">{{ error('assigned_to') }}</p>
+                        <p class="text-sm font-semibold text-danger">{{ error('assigned_to') }}</p>
                     {% endif %}
                 </div>
-                <button type="submit" class="btn btn-sec self-start">Uložit přidělení</button>
+                <button type="submit" class="btn hover:bg-zone self-start">Uložit přidělení</button>
             </form>
 
             <form method="post" action="/admin/details/{{ report.id }}/comments" class="flex flex-col gap-3 border-b border-line pb-5" novalidate>
                 {# CSRF #}
-                <div class="fgroup">
-                    <label class="lbl" for="body">Komentář</label>
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-sm font-semibold text-muted" for="body">Komentář</label>
                     <textarea
                         class="field"
                         id="body"
@@ -184,11 +184,11 @@
                         required
                     >{{ old('body') }}</textarea>
                     {% if error('body') %}
-                        <p class="error">{{ error('body') }}</p>
+                        <p class="text-sm font-semibold text-danger">{{ error('body') }}</p>
                     {% endif %}
                 </div>
 
-                <button type="submit" class="btn btn-main self-start">Přidat komentář</button>
+                <button type="submit" class="btn border-brand bg-brand text-white hover:bg-brand-dark self-start">Přidat komentář</button>
             </form>
 
             <form
@@ -197,7 +197,7 @@
                 onsubmit="return confirm('Opravdu chcete smazat hlášení: {{ report.description|e('js') }}?')"
             >
                 {# CSRF #}
-                <button type="submit" class="btn btn-danger">Smazat hlášení</button>
+                <button type="submit" class="btn border-danger/40 text-danger hover:bg-danger/5">Smazat hlášení</button>
             </form>
         </aside>
     </div>

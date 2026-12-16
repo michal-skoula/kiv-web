@@ -9,7 +9,7 @@
     </figure>
 
     <header class="flex flex-col gap-2">
-        <h1 class="display text-4xl">Přihlaste se a nahlaste závadu</h1>
+        <h1 class="font-display font-semibold tracking-tight leading-display text-4xl">Přihlaste se a nahlaste závadu</h1>
         <p class="text-muted">Rozbité sklo, tmavá zastávka, chybějící jízdní řád. Dispečink se ozve.</p>
     </header>
 
@@ -17,7 +17,7 @@
         {# CSRF #}
 
         <div class="flex flex-col gap-1.5">
-            <label class="lbl" for="email">E-mail</label>
+            <label class="text-sm font-semibold text-muted" for="email">E-mail</label>
             <input
                 class="field"
                 id="email"
@@ -29,12 +29,12 @@
                 autofocus
             >
             {% if error('email') %}
-                <p class="error">{{ error('email') }}</p>
+                <p class="text-sm font-semibold text-danger">{{ error('email') }}</p>
             {% endif %}
         </div>
 
         <div class="flex flex-col gap-1.5">
-            <label class="lbl" for="password">Heslo</label>
+            <label class="text-sm font-semibold text-muted" for="password">Heslo</label>
             <input
                 class="field"
                 id="password"
@@ -44,15 +44,15 @@
                 required
             >
             {% if error('password') %}
-                <p class="error">{{ error('password') }}</p>
+                <p class="text-sm font-semibold text-danger">{{ error('password') }}</p>
             {% endif %}
         </div>
 
-        <button type="submit" class="btn btn-main sm:self-start">Přihlásit</button>
+        <button type="submit" class="btn border-brand bg-brand text-white hover:bg-brand-dark sm:self-start">Přihlásit</button>
     </form>
 
     <footer class="flex flex-col gap-1">
-        <p>Nemáte účet? <a href="/register" class="link">Registrace</a></p>
-        <p class="text-sm text-muted">Dispečink a správa se přihlašují v části <a href="/admin/login" class="link">/admin</a>.</p>
+        <p>Nemáte účet? <a href="/register" class="font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand">Registrace</a></p>
+        <p class="text-sm text-muted">Dispečink a správa se přihlašují v části <a href="/admin/login" class="font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand">/admin</a>.</p>
     </footer>
 {% endblock %}

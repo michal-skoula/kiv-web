@@ -7,53 +7,75 @@
 {% block title %}Zastávky{% endblock %}
 
 {% block content %}
-    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h1 class="text-2xl font-bold">Zastávky</h1>
-        <a href="/admin/stops/create" class="btn btn-main inline-flex items-center no-underline">Nová zastávka</a>
-    </div>
+    <header class="flex flex-wrap items-end justify-between gap-4">
+        <div class="flex flex-col gap-1">
+            <h1 class="font-display font-semibold tracking-tight leading-display text-4xl md:text-5xl">Zastávky</h1>
+            <p class="text-sm text-muted">{{ stops|length }} z {{ total }} zastávek</p>
+        </div>
+        <a href="/admin/stops/create" class="btn border-brand bg-brand text-white hover:bg-brand-dark">Nová zastávka</a>
+    </header>
 
-    <form method="get" action="/admin/stops" class="mb-3 flex flex-wrap items-end gap-2.5">
-        <div class="min-w-0 flex-[2_1_240px]">
-            <label class="lbl mt-0" for="q">Hledat</label>
+    <form method="get" action="/admin/stops" class="flex max-w-xl items-end gap-3" role="search">
+        <div class="flex flex-col gap-1.5 flex-1">
+            <label class="text-sm font-semibold text-muted" for="q">Hledat</label>
             <input class="field" id="q" name="q" type="search" placeholder="Název nebo GTFS id" value="{{ q }}">
         </div>
-        <button type="submit" class="btn">Hledat</button>
+        <button type="submit" class="btn hover:bg-zone">Hledat</button>
     </form>
 
-    <p class="mb-2 text-sm text-neutral-600">{{ stops|length }} z {{ total }} zastávek</p>
+    <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {% for stop in stops %}
+            <li>
+                <article class="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-card">
+                    {% if stop.image %}
+                        <img src="{{ stop.imageUrl }}" alt="" class="aspect-4/3 w-full object-cover" loading="lazy">
+                    {% else %}
+                        <div class="aspect-4/3 w-full bg-zone" aria-hidden="true"></div>
+                    {% endif %}
 
-    <div class="overflow-x-auto">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th scope="col" class="w-[12%]">Fotka</th>
-                    <th scope="col" class="w-[22%]">Název</th>
-                    <th scope="col" class="w-[26%]">Info</th>
-                    <th scope="col" class="w-[14%]">GTFS id</th>
-                    <th scope="col" class="w-[16%]">Poloha</th>
-                    <th scope="col" class="w-[10%]"><span class="sr-only">Akce</span></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for stop in stops %}
-                    <tr>
-                        <td>
-                            {% if stop.image %}
-                                <img src="{{ stop.imageUrl }}" alt="" class="aspect-4/3 w-20 rounded object-cover" loading="lazy">
+                    <div class="flex flex-1 flex-col gap-3 p-4">
+                        <header class="flex flex-col gap-1">
+                            <h2 class="font-display font-semibold tracking-tight leading-display text-2xl">{{ stop.name }}</h2>
+                            {% if stop.info %}
+                                <p class="text-sm text-muted">{{ stop.info }}</p>
                             {% endif %}
-                        </td>
-                        <td><strong>{{ stop.name }}</strong></td>
-                        <td>{{ stop.info }}</td>
-                        <td>{{ stop.gtfs_id }}</td>
-                        <td class="whitespace-nowrap">{{ stop.lat }}, {{ stop.lon }}</td>
-                        <td><a href="/admin/stops/{{ stop.id }}" class="link">Upravit</a></td>
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="6">Žádná zastávka neodpovídá.</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+                        </header>
+
+                        <dl class="flex flex-col text-sm">
+                            <div class="flex gap-2">
+                                <dt class="text-muted">GTFS id</dt>
+                                <dd>{{ stop.gtfs_id }}</dd>
+                            </div>
+                            <div class="flex gap-2">
+                                <dt class="text-muted">Poloha</dt>
+                                <dd>{{ stop.lat }}, {{ stop.lon }}</dd>
+                            </div>
+                        </dl>
+
+                        <div class="mt-auto flex gap-2">
+                            <a href="/admin/stops/{{ stop.id }}" class="btn hover:bg-zone min-h-10">Upravit</a>
+                            <button type="button" popovertarget="delete-stop-{{ stop.id }}" class="btn border-danger/40 text-danger hover:bg-danger/5 min-h-10">Smazat</button>
+                        </div>
+                    </div>
+                </article>
+
+                <div id="delete-stop-{{ stop.id }}" popover class="m-auto w-full max-w-md flex-col gap-4 rounded-3xl bg-paper p-7 text-ink shadow-float backdrop:bg-ink/40 open:flex" role="alertdialog" aria-labelledby="delete-stop-{{ stop.id }}-title">
+                    <h2 id="delete-stop-{{ stop.id }}-title" class="font-display font-semibold tracking-tight leading-display text-3xl">Smazat zastávku {{ stop.name }}?</h2>
+                    <p>
+                        Smazáním zastávky smažete i všechna hlášení k ní, včetně jejich fotek a komentářů
+                        {# TODO(twig): report count for this stop, e.g. (počet: {{ stop.reports|length }}). #}.
+                        Zastávka zmizí také ze všech linek. Tohle nejde vrátit.
+                    </p>
+                    {# TODO(twig): the POST /admin/stops/{stop}/delete route is being added; this action assumes that URL. #}
+                    <form method="post" action="/admin/stops/{{ stop.id }}/delete" class="flex flex-wrap gap-2">
+                        {# CSRF #}
+                        <button type="submit" class="btn border-danger bg-danger text-white hover:bg-danger/90">Ano, smazat i hlášení</button>
+                        <button type="button" popovertarget="delete-stop-{{ stop.id }}" popovertargetaction="hide" class="btn hover:bg-zone">Zrušit</button>
+                    </form>
+                </div>
+            </li>
+        {% else %}
+            <li class="rounded-2xl bg-zone p-5 text-muted">Žádná zastávka neodpovídá.</li>
+        {% endfor %}
+    </ul>
 {% endblock %}

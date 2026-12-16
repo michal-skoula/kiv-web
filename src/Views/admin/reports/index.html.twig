@@ -10,13 +10,13 @@
 
 {% block content %}
     <header class="flex flex-col gap-1">
-        <h1 class="display text-4xl md:text-5xl">Hlášení</h1>
+        <h1 class="font-display font-semibold tracking-tight leading-display text-4xl md:text-5xl">Hlášení</h1>
         {# TODO(twig): a short summary next to the title, e.g. "9 nových čeká na přidělení"; needs per-status counts from the controller. #}
     </header>
 
     <form method="get" action="/admin/reports" class="flex flex-wrap items-end gap-3" role="search">
-        <div class="fgroup flex-2 basis-60">
-            <label class="lbl" for="q">Hledat</label>
+        <div class="flex flex-col gap-1.5 flex-2 basis-60">
+            <label class="text-sm font-semibold text-muted" for="q">Hledat</label>
             <input
                 class="field"
                 id="q"
@@ -27,8 +27,8 @@
             >
         </div>
 
-        <div class="fgroup flex-1 basis-40">
-            <label class="lbl" for="sort">Řadit</label>
+        <div class="flex flex-col gap-1.5 flex-1 basis-40">
+            <label class="text-sm font-semibold text-muted" for="sort">Řadit</label>
             <select class="field" id="sort" name="sort">
                 {% for key, value in {'newest': 'Nejnovější', 'oldest': 'Nejstarší', 'photos': 'S fotkami nahoře', 'comments': 'S komentáři nahoře'} %}
                     <option value="{{ key }}" {% if filters.sort == key %} selected {% endif %}>{{ value }}</option>
@@ -36,8 +36,8 @@
             </select>
         </div>
 
-        <div class="fgroup flex-1 basis-44">
-            <label class="lbl" for="category">Kategorie</label>
+        <div class="flex flex-col gap-1.5 flex-1 basis-44">
+            <label class="text-sm font-semibold text-muted" for="category">Kategorie</label>
             <select class="field" id="category" name="category">
                 <option value="">Všechny</option>
                 {% for category in categories %}
@@ -49,8 +49,8 @@
             </select>
         </div>
 
-        <div class="fgroup flex-1 basis-36">
-            <label class="lbl" for="status">Stav</label>
+        <div class="flex flex-col gap-1.5 flex-1 basis-36">
+            <label class="text-sm font-semibold text-muted" for="status">Stav</label>
             <select class="field" id="status" name="status">
                 <option value="">Všechny</option>
                 {% for status in statuses %}
@@ -62,11 +62,11 @@
             </select>
         </div>
 
-        <button type="submit" class="btn btn-main">Filtrovat</button>
+        <button type="submit" class="btn border-brand bg-brand text-white hover:bg-brand-dark">Filtrovat</button>
     </form>
 
     <section class="flex flex-col gap-2" aria-label="Výsledky">
-        <p class="meta">{{ reports|length }} z {{ total }} hlášení</p>
+        <p class="text-sm text-muted">{{ reports|length }} z {{ total }} hlášení</p>
 
         {# Wide table: scrolls sideways inside this box on a phone. #}
         <div class="overflow-x-auto">
@@ -84,10 +84,10 @@
                 <tbody>
                     {% for report in reports %}
                         <tr class="transition-colors hover:bg-zone/60">
-                            <td class="meta">{{ report.id }}</td>
+                            <td class="text-sm text-muted">{{ report.id }}</td>
                             <td>
-                                <p class="display text-xl">{{ report.stop.name }}</p>
-                                <p class="meta">{{ report.category.name }}</p>
+                                <p class="font-display font-semibold tracking-tight leading-display text-xl">{{ report.stop.name }}</p>
+                                <p class="text-sm text-muted">{{ report.category.name }}</p>
                                 {# Long descriptions make tall rows, so they're cut to 120 characters. #}
                                 <p class="text-sm">
                                     {{ report.description|length > 120
@@ -96,9 +96,9 @@
                                 </p>
                             </td>
                             <td><span class="chip chip-{{ report.status.value }}">{{ report.status.label }}</span></td>
-                            <td class="meta">{{ report.images|length }} fotek · {{ report.comments|length }} koment.</td>
-                            <td class="meta whitespace-nowrap"><time datetime="{{ report.created_at|date('c') }}">{{ report.created_at|date('j. n. Y') }}</time></td>
-                            <td><a href="/admin/details/{{ report.id }}" class="link">Detail</a></td>
+                            <td class="text-sm text-muted">{{ report.images|length }} fotek · {{ report.comments|length }} koment.</td>
+                            <td class="text-sm text-muted whitespace-nowrap"><time datetime="{{ report.created_at|date('c') }}">{{ report.created_at|date('j. n. Y') }}</time></td>
+                            <td><a href="/admin/details/{{ report.id }}" class="font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand">Detail</a></td>
                         </tr>
                     {% else %}
                         <tr>

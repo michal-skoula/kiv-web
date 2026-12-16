@@ -8,19 +8,19 @@
 {% block title %}Linky{% endblock %}
 
 {% block content %}
-    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h1 class="text-2xl font-bold">Linky</h1>
-        <a href="/admin/routes/create" class="btn btn-main inline-flex items-center no-underline">Nová linka</a>
-    </div>
+    <header class="flex flex-wrap items-end justify-between gap-4">
+        <h1 class="font-display font-semibold tracking-tight leading-display text-4xl md:text-5xl">Linky</h1>
+        <a href="/admin/routes/create" class="btn border-brand bg-brand text-white hover:bg-brand-dark">Nová linka</a>
+    </header>
 
-    <form method="get" action="/admin/routes" class="mb-3 flex flex-wrap items-end gap-2.5">
-        <div class="min-w-0 flex-[2_1_240px]">
-            <label class="lbl mt-0" for="q">Hledat</label>
+    <form method="get" action="/admin/routes" class="flex flex-wrap items-end gap-3" role="search">
+        <div class="flex flex-col gap-1.5 flex-2 basis-60">
+            <label class="text-sm font-semibold text-muted" for="q">Hledat</label>
             <input class="field" id="q" name="q" type="search" placeholder="Číslo nebo trasa" value="{{ filters.q }}">
         </div>
 
-        <div class="min-w-0 flex-[1_1_160px]">
-            <label class="lbl mt-0" for="type">Druh</label>
+        <div class="flex flex-col gap-1.5 flex-1 basis-40">
+            <label class="text-sm font-semibold text-muted" for="type">Druh</label>
             <select class="field" id="type" name="type">
                 <option value="">Všechny</option>
                 {% for vehicle in vehicles %}
@@ -29,41 +29,60 @@
             </select>
         </div>
 
-        <button type="submit" class="btn">Filtrovat</button>
+        <button type="submit" class="btn border-brand bg-brand text-white hover:bg-brand-dark">Filtrovat</button>
     </form>
 
-    <p class="mb-2 text-sm text-neutral-600">{{ routes|length }} z {{ total }} linek</p>
+    <section class="flex flex-col gap-2" aria-label="Výsledky">
+        <p class="text-sm text-muted">{{ routes|length }} z {{ total }} linek</p>
 
-    <div class="overflow-x-auto">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th scope="col" class="w-[10%]">Linka</th>
-                    <th scope="col" class="w-[38%]">Trasa</th>
-                    <th scope="col" class="w-[8%]">Zastávek</th>
-                    <th scope="col" class="w-[14%]">Druh</th>
-                    <th scope="col" class="w-[18%]">GTFS id</th>
-                    <th scope="col" class="w-[12%]"><span class="sr-only">Akce</span></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for line in routes %}
+        <div class="overflow-x-auto">
+            <table class="table">
+                <thead>
                     <tr>
-                        <td>
-                            <span class="inline-block min-w-10 rounded px-2 py-0.5 text-center font-bold text-white" style="background-color: {{'#'}}{{ line.color }}">{{ line.short_name }}</span>
-                        </td>
-                        <td>{{ line.long_name }}</td>
-                        <td>{{ line.routeStops|length }}</td>
-                        <td>{{ line.type.label }}</td>
-                        <td>{{ line.gtfs_id }}</td>
-                        <td><a href="/admin/routes/{{ line.id }}" class="link">Upravit</a></td>
+                        <th scope="col" class="w-20">Linka</th>
+                        <th scope="col">Trasa</th>
+                        <th scope="col" class="w-24">Zastávek</th>
+                        <th scope="col" class="w-32">Druh</th>
+                        <th scope="col" class="w-28">GTFS id</th>
+                        <th scope="col" class="w-48"><span class="sr-only">Akce</span></th>
                     </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="6">Filtrům neodpovídá žádná linka.</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+                </thead>
+                <tbody>
+                    {% for line in routes %}
+                        <tr class="transition-colors hover:bg-zone/60">
+                            <td>
+                                {# The badge colour is the line's own, from data. #}
+                                <span class="inline-grid h-8 min-w-10 place-items-center rounded-full px-2 font-bold text-white" style="background-color: {{'#'}}{{ line.color }}">{{ line.short_name }}</span>
+                            </td>
+                            <td>{{ line.long_name }}</td>
+                            <td>{{ line.routeStops|length }}</td>
+                            <td>{{ line.type.label }}</td>
+                            <td class="text-sm text-muted">{{ line.gtfs_id }}</td>
+                            <td>
+                                <div class="flex gap-2">
+                                    <a href="/admin/routes/{{ line.id }}" class="btn hover:bg-zone min-h-10">Upravit</a>
+                                    <button type="button" popovertarget="delete-route-{{ line.id }}" class="btn border-danger/40 text-danger hover:bg-danger/5 min-h-10">Smazat</button>
+                                </div>
+
+                                <div id="delete-route-{{ line.id }}" popover class="m-auto w-full max-w-md flex-col gap-4 rounded-3xl bg-paper p-7 text-ink shadow-float backdrop:bg-ink/40 open:flex" role="alertdialog" aria-labelledby="delete-route-{{ line.id }}-title">
+                                    <h2 id="delete-route-{{ line.id }}-title" class="font-display font-semibold tracking-tight leading-display text-3xl">Smazat linku {{ line.short_name }}?</h2>
+                                    <p>Smaže se jen linka a její trasa na mapě. Zastávky i hlášení zůstanou.</p>
+                                    {# TODO(twig): the POST /admin/routes/{route}/delete route is being added; this action assumes that URL. #}
+                                    <form method="post" action="/admin/routes/{{ line.id }}/delete" class="flex flex-wrap gap-2">
+                                        {# CSRF #}
+                                        <button type="submit" class="btn border-danger bg-danger text-white hover:bg-danger/90">Smazat linku</button>
+                                        <button type="button" popovertarget="delete-route-{{ line.id }}" popovertargetaction="hide" class="btn hover:bg-zone">Zrušit</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6">Filtrům neodpovídá žádná linka.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
 {% endblock %}

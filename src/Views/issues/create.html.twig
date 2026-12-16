@@ -8,8 +8,8 @@
 
 {% block content %}
     <header class="flex flex-col items-start gap-1">
-        <a href="/?{{ map|url_encode }}" class="link">← Zpět na mapu</a>
-        <h1 class="display text-4xl">Nahlásit závadu</h1>
+        <a href="/?{{ map|url_encode }}" class="font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand">← Zpět na mapu</a>
+        <h1 class="font-display font-semibold tracking-tight leading-display text-4xl">Nahlásit závadu</h1>
     </header>
 
     <form method="post" action="/issues" enctype="multipart/form-data" class="flex flex-col gap-8" novalidate>
@@ -21,19 +21,19 @@
         <input type="hidden" name="stop_id" value="{{ stop.id }}">
 
         <section class="flex items-center gap-4 rounded-2xl bg-zone px-4 py-3" aria-labelledby="stop-heading">
-            {# TODO(twig): route badges for the stop, e.g. <span class="route" style="background-color: #…">A</span>; needs stop.routes and a loop. #}
+            {# TODO(twig): route badges for the stop, e.g. <span class="inline-grid size-7 place-items-center rounded-full text-xs font-bold text-white" style="background-color: #…">A</span>; needs stop.routes and a loop. #}
             <dl class="flex flex-col">
-                <dt id="stop-heading" class="meta">Zastávka</dt>
-                <dd class="display text-2xl">{{ stop.name }}</dd>
+                <dt id="stop-heading" class="text-sm text-muted">Zastávka</dt>
+                <dd class="font-display font-semibold tracking-tight leading-display text-2xl">{{ stop.name }}</dd>
                 {% if stop.info %}
-                    <dd class="meta">{{ stop.info }}</dd>
+                    <dd class="text-sm text-muted">{{ stop.info }}</dd>
                 {% endif %}
             </dl>
-            <a href="/?{{ map|url_encode }}" class="link ml-auto text-sm">Změnit</a>
+            <a href="/?{{ map|url_encode }}" class="font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand ml-auto text-sm">Změnit</a>
         </section>
 
         <div class="flex flex-col gap-2">
-            <label class="qlbl" for="category_id">Co je špatně? <span class="text-danger" aria-hidden="true">*</span></label>
+            <label class="font-display text-2xl font-semibold" for="category_id">Co je špatně? <span class="text-danger" aria-hidden="true">*</span></label>
             <select class="field" id="category_id" name="category_id" required>
                 <option value="">Vyberte kategorii</option>
                 {% for category in categories %}
@@ -44,12 +44,12 @@
                 {% endfor %}
             </select>
             {% if error('category_id') %}
-                <p class="error">{{ error('category_id') }}</p>
+                <p class="text-sm font-semibold text-danger">{{ error('category_id') }}</p>
             {% endif %}
         </div>
 
         <div class="flex flex-col gap-2">
-            <label class="qlbl" for="description">Popište, co se děje <span class="text-danger" aria-hidden="true">*</span></label>
+            <label class="font-display text-2xl font-semibold" for="description">Popište, co se děje <span class="text-danger" aria-hidden="true">*</span></label>
             <textarea
                 class="field"
                 id="description"
@@ -59,12 +59,12 @@
                 required
             >{{ old('description') }}</textarea>
             {% if error('description') %}
-                <p class="error">{{ error('description') }}</p>
+                <p class="text-sm font-semibold text-danger">{{ error('description') }}</p>
             {% endif %}
         </div>
 
         <div class="flex flex-col gap-2">
-            <label class="qlbl" for="images">Přidejte fotky</label>
+            <label class="font-display text-2xl font-semibold" for="images">Přidejte fotky</label>
             <input
                 class="field"
                 id="images"
@@ -74,12 +74,12 @@
                 multiple
                 aria-describedby="images-hint"
             >
-            <p id="images-hint" class="meta">JPEG, PNG nebo GIF, nejvýš 10 MB na fotku. Můžete vybrat víc najednou.</p>
+            <p id="images-hint" class="text-sm text-muted">JPEG, PNG nebo GIF, nejvýš 10 MB na fotku. Můžete vybrat víc najednou.</p>
             {% if error('images') %}
-                <p class="error">{{ error('images') }}</p>
+                <p class="text-sm font-semibold text-danger">{{ error('images') }}</p>
             {% endif %}
         </div>
 
-        <button type="submit" class="btn btn-main sm:self-start">Odeslat hlášení</button>
+        <button type="submit" class="btn border-brand bg-brand text-white hover:bg-brand-dark sm:self-start">Odeslat hlášení</button>
     </form>
 {% endblock %}

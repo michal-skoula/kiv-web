@@ -14,26 +14,26 @@
         {% set user = auth_user() %}
         {# @var user \App\Models\User|null #}
         <header class="flex flex-col border-b border-line bg-paper px-5 pt-3 md:flex-row md:items-center md:gap-8 md:px-8 md:pt-0">
-            <span class="display text-2xl font-bold">PID Závady</span>
+            <span class="font-display tracking-tight leading-display text-2xl font-bold">PID Závady</span>
 
             {# TODO(twig): put aria-current="page" on the link of the section you're in (needs the current path, or a block each page sets). #}
             <nav class="flex gap-6 overflow-x-auto md:flex-1 md:self-stretch" aria-label="Správa">
                 {% if user and user.is(enum('App\\Enums\\Role').Dispatcher) %}
-                    <a href="/admin/reports" class="nav-link">Hlášení</a>
+                    <a href="/admin/reports" class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted hover:text-ink aria-current:text-ink aria-current:inset-shadow-tab">Hlášení</a>
                 {% endif %}
 
                 {% if user and user.is(enum('App\\Enums\\Role').Admin) %}
-                    <a href="/admin/users" class="nav-link">Uživatelé</a>
-                    <a href="/admin/stops" class="nav-link">Zastávky</a>
-                    <a href="/admin/routes" class="nav-link">Linky</a>
+                    <a href="/admin/users" class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted hover:text-ink aria-current:text-ink aria-current:inset-shadow-tab">Uživatelé</a>
+                    <a href="/admin/stops" class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted hover:text-ink aria-current:text-ink aria-current:inset-shadow-tab">Zastávky</a>
+                    <a href="/admin/routes" class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted hover:text-ink aria-current:text-ink aria-current:inset-shadow-tab">Linky</a>
                 {% endif %}
 
                 {% if user %}
-                    <span class="nav-link ml-auto hover:text-muted">{{ user.name }} · {{ user.role.label }}</span>
+                    <span class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted aria-current:text-ink aria-current:inset-shadow-tab ml-auto hover:text-muted">{{ user.name }} · {{ user.role.label }}</span>
                 {% endif %}
                 <form method="post" action="/admin/logout" class="flex">
                     {# CSRF #}
-                    <button type="submit" class="nav-link">Odhlásit</button>
+                    <button type="submit" class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted hover:text-ink aria-current:text-ink aria-current:inset-shadow-tab">Odhlásit</button>
                 </form>
             </nav>
         </header>

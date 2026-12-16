@@ -1,0 +1,25 @@
+{#
+    Standalone on purpose: no layout, no auth_user(), no session or database.
+    When this page renders, any of those may be the thing that broke.
+#}
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chyba serveru · PID Závady</title>
+    <link rel="stylesheet" href="/output.css">
+</head>
+<body class="flex min-h-dvh flex-col">
+    <header class="border-b border-line px-5 py-4 md:px-8">
+        <a href="/" class="font-display tracking-tight leading-display text-2xl font-bold">PID Závady</a>
+    </header>
+
+    <main class="mx-auto flex w-full max-w-2xl flex-col items-start gap-5 px-5 py-16">
+        <p class="font-display text-8xl leading-none font-bold text-danger">500</p>
+        <h1 class="font-display font-semibold tracking-tight leading-display text-4xl">Něco se pokazilo u nás</h1>
+        <p class="text-lg text-muted">Server narazil na chybu. Vaše hlášení se nemuselo uložit, zkuste to prosím za chvíli znovu.</p>
+        <a href="/" class="btn border-brand bg-brand text-white hover:bg-brand-dark">Zkusit znovu</a>
+    </main>
+</body>
+</html>

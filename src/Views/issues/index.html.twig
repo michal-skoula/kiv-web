@@ -8,14 +8,14 @@
 
 {% block content %}
     <header class="flex flex-col gap-2">
-        <h1 class="display text-4xl">Moje hlášení</h1>
+        <h1 class="font-display font-semibold tracking-tight leading-display text-4xl">Moje hlášení</h1>
     </header>
 
-    <nav class="tabs" aria-label="Filtr">
+    <nav class="flex gap-5 overflow-x-auto border-b border-line" aria-label="Filtr">
         {% for key, label in filters %}
             <a
                 href="/issues?filter={{ key }}"
-                class="nav-link"
+                class="flex min-h-11 shrink-0 cursor-pointer items-center font-medium whitespace-nowrap text-muted hover:text-ink aria-current:text-ink aria-current:inset-shadow-tab"
                 {% if key == filter %} aria-current="page" {% endif %}
             >{{ label }}</a>
         {% endfor %}
@@ -24,16 +24,16 @@
     <ul class="flex flex-col gap-4">
         {% for report in reports %}
             <li>
-                <a href="/issues/{{ report.id }}?filter={{ filter }}" class="card">
+                <a href="/issues/{{ report.id }}?filter={{ filter }}" class="flex flex-col gap-2 rounded-2xl bg-white p-5 shadow-card transition-shadow hover:shadow-float">
                     <article class="flex flex-col gap-2">
                         <p class="flex flex-wrap items-center justify-between gap-2">
                             <span class="chip chip-{{ report.status.value }}">{{ report.status.label }}</span>
-                            <time class="meta" datetime="{{ report.created_at|date('c') }}">{{ report.created_at|date('j. n. Y') }}</time>
+                            <time class="text-sm text-muted" datetime="{{ report.created_at|date('c') }}">{{ report.created_at|date('j. n. Y') }}</time>
                         </p>
 
                         <header>
-                            <h2 class="display text-2xl">{{ report.category.name }}</h2>
-                            <p class="meta">{{ report.stop.name }}</p>
+                            <h2 class="font-display font-semibold tracking-tight leading-display text-2xl">{{ report.category.name }}</h2>
+                            <p class="text-sm text-muted">{{ report.stop.name }}</p>
                         </header>
 
                         <p>
@@ -42,7 +42,7 @@
                                 : report.description }}
                         </p>
 
-                        <p class="meta">
+                        <p class="text-sm text-muted">
                             Fotky: {{ report.images|length }} · Komentáře: {{ report.comments|length }}
                         </p>
                     </article>
@@ -50,7 +50,7 @@
             </li>
         {% else %}
             <li class="rounded-2xl bg-zone p-5 text-muted">
-                Tady nic není. <a href="/" class="link">Nahlásit závadu na mapě</a>
+                Tady nic není. <a href="/" class="font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand">Nahlásit závadu na mapě</a>
             </li>
         {% endfor %}
     </ul>

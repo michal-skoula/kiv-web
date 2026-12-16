@@ -1,0 +1,23 @@
+{% extends 'layouts/app.html.twig' %}
+
+{# Generic error page for 401, 403 and 413. #}
+{# @var status int #}
+{# @var message string|null #}
+
+{% block title %}Chyba · PID Závady{% endblock %}
+
+{% block content %}
+    <section class="flex flex-col items-start gap-5 py-10" aria-labelledby="error-title">
+        {# TODO(twig): print the status code here, e.g. {{ status }}. #}
+        <p class="font-display text-8xl leading-none font-bold text-brand">403</p>
+        {# TODO(twig): pick the heading by status: 401 "Nejdřív se přihlaste", 403 "Sem nemáte přístup", 413 "Soubory jsou moc velké". #}
+        <h1 id="error-title" class="font-display font-semibold tracking-tight leading-display text-4xl">Sem nemáte přístup</h1>
+        {# TODO(twig): print message when set, otherwise a sentence that fits the status (413: "Fotky dohromady mají přes limit serveru. Zkuste jich poslat míň, nebo je zmenšete."). #}
+        <p class="text-lg text-muted">Tahle část aplikace patří jiné roli.</p>
+        <nav class="flex flex-wrap gap-2" aria-label="Kam dál">
+            {# TODO(twig): link to the home of the signed-in role; for 401 show only the login link. #}
+            <a href="/" class="btn border-brand bg-brand text-white hover:bg-brand-dark">Zpět domů</a>
+            <a href="/login" class="btn hover:bg-zone">Přihlásit se</a>
+        </nav>
+    </section>
+{% endblock %}

@@ -41,8 +41,7 @@
     <article
         id="stop-panel"
         popover="manual"
-        class="inset-x-2 top-auto bottom-2 m-0 max-h-sheet w-auto max-w-none flex-col gap-3 overflow-y-auto rounded-3xl bg-paper p-5 pt-3 text-ink shadow-float open:flex
-               md:right-6 md:bottom-6 md:left-auto md:w-md md:pt-5"
+        class="inset-x-2 top-auto bottom-2 m-0 max-h-sheet w-auto max-w-none flex-col gap-3 overflow-y-auto rounded-3xl bg-paper p-5 pt-3 text-ink shadow-float open:flex md:right-6 md:bottom-6 md:left-auto md:w-md md:pt-5"
     >
         <div class="mx-auto h-1 w-10 rounded-full bg-ink/20 md:hidden" aria-hidden="true"></div>
 
@@ -50,15 +49,15 @@
             type="button"
             popovertarget="stop-panel"
             popovertargetaction="hide"
-            class="btn btn-sec absolute top-3 right-3 z-10 min-h-10 bg-paper/90 px-3.5"
+            class="btn hover:bg-zone absolute top-3 right-3 z-10 min-h-10 bg-paper/90 px-3.5"
             aria-label="Zavřít"
         >×</button>
 
         <img id="stop-image" src="" alt="" class="aspect-video w-full rounded-2xl object-cover" hidden>
 
         <header class="flex flex-col gap-2 pr-14">
-            <h2 id="stop-name" class="display text-3xl"></h2>
-            <p id="stop-info" class="meta"></p>
+            <h2 id="stop-name" class="font-display font-semibold tracking-tight leading-display text-3xl"></h2>
+            <p id="stop-info" class="text-sm text-muted"></p>
             <div id="stop-routes" class="flex flex-wrap gap-1"></div>
         </header>
 
@@ -66,7 +65,7 @@
 
         <ul id="stop-reports" class="flex flex-col"></ul>
 
-        <a id="stop-report" href="/issues/create" class="btn btn-main w-full">Nahlásit závadu</a>
+        <a id="stop-report" href="/issues/create" class="btn border-brand bg-brand text-white hover:bg-brand-dark w-full">Nahlásit závadu</a>
     </article>
 {% endblock %}
 

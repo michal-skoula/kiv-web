@@ -8,17 +8,19 @@
 {% block title %}Uživatelé{% endblock %}
 
 {% block content %}
-    <h1 class="mb-1 text-2xl font-bold">Uživatelé</h1>
-    <p class="mb-3 text-neutral-600">Deaktivovaný účet se nemůže přihlásit, jeho hlášení a komentáře zůstávají.</p>
+    <header class="flex flex-col gap-2">
+        <h1 class="font-display font-semibold tracking-tight leading-display text-4xl md:text-5xl">Uživatelé</h1>
+        <p class="text-muted">Deaktivovaný účet se nemůže přihlásit, jeho hlášení a komentáře zůstávají.</p>
+    </header>
 
-    <form method="get" action="/admin/users" class="mb-3 flex flex-wrap items-end gap-2.5">
-        <div class="min-w-0 flex-[2_1_240px]">
-            <label class="lbl mt-0" for="q">Hledat</label>
+    <form method="get" action="/admin/users" class="flex flex-wrap items-end gap-3" role="search">
+        <div class="flex flex-col gap-1.5 flex-2 basis-60">
+            <label class="text-sm font-semibold text-muted" for="q">Hledat</label>
             <input class="field" id="q" name="q" type="search" placeholder="Jméno nebo e-mail" value="{{ filters.q }}">
         </div>
 
-        <div class="min-w-0 flex-[1_1_160px]">
-            <label class="lbl mt-0" for="role">Role</label>
+        <div class="flex flex-col gap-1.5 flex-1 basis-40">
+            <label class="text-sm font-semibold text-muted" for="role">Role</label>
             <select class="field" id="role" name="role">
                 <option value="">Všechny</option>
                 {% for role in roles %}
@@ -27,8 +29,8 @@
             </select>
         </div>
 
-        <div class="min-w-0 flex-[1_1_160px]">
-            <label class="lbl mt-0" for="status">Účet</label>
+        <div class="flex flex-col gap-1.5 flex-1 basis-40">
+            <label class="text-sm font-semibold text-muted" for="status">Účet</label>
             <select class="field" id="status" name="status">
                 {% for key, label in {'': 'Všechny', 'active': 'Aktivní', 'disabled': 'Deaktivované'} %}
                     <option value="{{ key }}" {% if filters.status == key %} selected {% endif %}>{{ label }}</option>
@@ -36,76 +38,82 @@
             </select>
         </div>
 
-        <button type="submit" class="btn">Filtrovat</button>
+        <button type="submit" class="btn border-brand bg-brand text-white hover:bg-brand-dark">Filtrovat</button>
     </form>
 
-    <p class="mb-2 text-sm text-neutral-600">{{ users|length }} z {{ total }} uživatelů</p>
+    <section class="flex flex-col gap-2" aria-label="Výsledky">
+        <p class="text-sm text-muted">{{ users|length }} z {{ total }} uživatelů</p>
 
-    <div class="overflow-x-auto">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th scope="col" class="w-[20%]">Jméno</th>
-                    <th scope="col" class="w-[26%]">E-mail</th>
-                    <th scope="col" class="w-[28%]">Role</th>
-                    <th scope="col" class="w-[12%]">Účet</th>
-                    <th scope="col" class="w-[14%]"><span class="sr-only">Akce</span></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for user in users %}
-                    {% set isSelf = user.id == auth_user().id %}
+        <div class="overflow-x-auto">
+            <table class="table">
+                <thead>
                     <tr>
-                        <td>{{ user.name }}{% if isSelf %} <span class="text-neutral-600">(vy)</span>{% endif %}</td>
-                        <td>{{ user.email }}</td>
-                        <td>
-                            {% if isSelf %}
-                                {{ user.role.label }}
-                            {% else %}
-                                <form method="post" action="/admin/users/{{ user.id }}" class="flex gap-2">
-                                    {# CSRF #}
-                                    <select class="field min-h-9 py-1" name="role" aria-label="Role uživatele {{ user.name }}">
-                                        {% for role in roles %}
-                                            <option value="{{ role.value }}" {% if user.role == role %} selected {% endif %}>{{ role.label }}</option>
-                                        {% endfor %}
-                                    </select>
-                                    <button type="submit" class="btn min-h-9 py-1">Uložit</button>
-                                </form>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <span class="chip">{{ user.is_disabled ? 'Deaktivovaný' : 'Aktivní' }}</span>
-                        </td>
-                        <td>
-                            {% if not isSelf %}
-                                {% if user.is_disabled %}
-                                    <form
-                                        method="post"
-                                        action="/admin/users/{{ user.id }}/enable"
-                                        onsubmit="return confirm('Opravdu znovu aktivovat účet {{ user.name|e('js') }}? Bude se moct zase přihlásit.')"
-                                    >
-                                        {# CSRF #}
-                                        <button type="submit" class="btn min-h-9 py-1">Aktivovat</button>
-                                    </form>
+                        <th scope="col" class="w-1/5">Jméno</th>
+                        <th scope="col" class="w-1/4">E-mail</th>
+                        <th scope="col">Role</th>
+                        <th scope="col" class="w-32">Účet</th>
+                        <th scope="col" class="w-36"><span class="sr-only">Akce</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                        {% set isSelf = user.id == auth_user().id %}
+                        <tr class="transition-colors hover:bg-zone/60">
+                            <td>
+                                <span class="font-semibold">{{ user.name }}</span>
+                                {% if isSelf %} <span class="text-muted">(vy)</span>{% endif %}
+                            </td>
+                            <td>{{ user.email }}</td>
+                            <td>
+                                {% if isSelf %}
+                                    {{ user.role.label }}
                                 {% else %}
-                                    <form
-                                        method="post"
-                                        action="/admin/users/{{ user.id }}/disable"
-                                        onsubmit="return confirm('Opravdu deaktivovat účet {{ user.name|e('js') }}? Nebude se moct přihlásit.')"
-                                    >
+                                    <form method="post" action="/admin/users/{{ user.id }}" class="flex gap-2">
                                         {# CSRF #}
-                                        <button type="submit" class="btn btn-danger min-h-9 py-1">Deaktivovat</button>
+                                        <select class="field min-h-10 py-2" name="role" aria-label="Role uživatele {{ user.name }}">
+                                            {% for role in roles %}
+                                                <option value="{{ role.value }}" {% if user.role == role %} selected {% endif %}>{{ role.label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <button type="submit" class="btn hover:bg-zone min-h-10">Uložit</button>
                                     </form>
                                 {% endif %}
-                            {% endif %}
-                        </td>
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="5">Filtrům neodpovídá žádný uživatel.</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+                            </td>
+                            <td>
+                                {# TODO(twig): colour the account state, e.g. text-ok for active and text-muted for disabled (needs a conditional class). #}
+                                <span class="chip">{{ user.is_disabled ? 'Deaktivovaný' : 'Aktivní' }}</span>
+                            </td>
+                            <td>
+                                {% if not isSelf %}
+                                    {% if user.is_disabled %}
+                                        <form
+                                            method="post"
+                                            action="/admin/users/{{ user.id }}/enable"
+                                            onsubmit="return confirm('Opravdu znovu aktivovat účet {{ user.name|e('js') }}? Bude se moct zase přihlásit.')"
+                                        >
+                                            {# CSRF #}
+                                            <button type="submit" class="btn hover:bg-zone min-h-10">Aktivovat</button>
+                                        </form>
+                                    {% else %}
+                                        <form
+                                            method="post"
+                                            action="/admin/users/{{ user.id }}/disable"
+                                            onsubmit="return confirm('Opravdu deaktivovat účet {{ user.name|e('js') }}? Nebude se moct přihlásit.')"
+                                        >
+                                            {# CSRF #}
+                                            <button type="submit" class="btn border-danger/40 text-danger hover:bg-danger/5 min-h-10">Deaktivovat</button>
+                                        </form>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5">Filtrům neodpovídá žádný uživatel.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
 {% endblock %}

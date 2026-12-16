@@ -8,16 +8,16 @@
 {% block content %}
     <section class="mx-auto flex w-full max-w-md flex-col gap-6 pt-12" aria-labelledby="login-heading">
         <header class="flex flex-col gap-2">
-            <p class="display text-2xl font-bold">PID Závady</p>
-            <h1 id="login-heading" class="display text-4xl">Přihlášení do dispečinku</h1>
+            <p class="font-display tracking-tight leading-display text-2xl font-bold">PID Závady</p>
+            <h1 id="login-heading" class="font-display font-semibold tracking-tight leading-display text-4xl">Přihlášení do dispečinku</h1>
             <p class="text-muted">Pro dispečery a správce. Oznamovatelé a technici používají mobilní aplikaci.</p>
         </header>
 
         <form method="post" action="/admin/login" class="flex flex-col gap-5" novalidate>
             {# CSRF #}
 
-            <div class="fgroup">
-                <label class="lbl" for="email">E-mail</label>
+            <div class="flex flex-col gap-1.5">
+                <label class="text-sm font-semibold text-muted" for="email">E-mail</label>
                 <input
                     class="field"
                     id="email"
@@ -29,12 +29,12 @@
                     autofocus
                 >
                 {% if error('email') %}
-                    <p class="error">{{ error('email') }}</p>
+                    <p class="text-sm font-semibold text-danger">{{ error('email') }}</p>
                 {% endif %}
             </div>
 
-            <div class="fgroup">
-                <label class="lbl" for="password">Heslo</label>
+            <div class="flex flex-col gap-1.5">
+                <label class="text-sm font-semibold text-muted" for="password">Heslo</label>
                 <input
                     class="field"
                     id="password"
@@ -44,11 +44,11 @@
                     required
                 >
                 {% if error('password') %}
-                    <p class="error">{{ error('password') }}</p>
+                    <p class="text-sm font-semibold text-danger">{{ error('password') }}</p>
                 {% endif %}
             </div>
 
-            <button type="submit" class="btn btn-main sm:self-start">Přihlásit</button>
+            <button type="submit" class="btn border-brand bg-brand text-white hover:bg-brand-dark sm:self-start">Přihlásit</button>
         </form>
     </section>
 {% endblock %}

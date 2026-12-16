@@ -8,87 +8,125 @@
 {% block title %}{{ line ? 'Linka ' ~ line.short_name : 'Nová linka' }}{% endblock %}
 
 {% block content %}
-    <a href="/admin/routes" class="link">← Zpět na linky</a>
-    <h1 class="mt-1 mb-3 text-2xl font-bold">{{ line ? 'Linka ' ~ line.short_name : 'Nová linka' }}</h1>
+    <header class="flex flex-col items-start gap-1">
+        <a href="/admin/routes" class="font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand">← Zpět na linky</a>
+        <h1 class="font-display font-semibold tracking-tight leading-display text-4xl md:text-5xl">{{ line ? 'Linka ' ~ line.short_name : 'Nová linka' }}</h1>
+    </header>
 
-    <form method="post" action="{{ line ? '/admin/routes/' ~ line.id : '/admin/routes' }}" class="max-w-xl" novalidate>
+    <form method="post" action="{{ line ? '/admin/routes/' ~ line.id : '/admin/routes' }}" class="grid max-w-5xl gap-8 md:grid-cols-2" novalidate>
         {# CSRF #}
-        <label class="lbl mt-0" for="short_name">Označení <span class="text-red-700" aria-hidden="true">*</span></label>
-        <input class="field" id="short_name" name="short_name" required placeholder="A, 22, 135, S1" value="{{ old('short_name') ?? (line ? line.short_name : '') }}">
-        {% if error('short_name') %}
-            <p class="text-sm font-semibold text-red-700">{{ error('short_name') }}</p>
-        {% endif %}
+        <fieldset class="flex flex-col gap-5">
+            <legend class="sr-only">Údaje o lince</legend>
 
-        <label class="lbl" for="long_name">Trasa</label>
-        <input class="field" id="long_name" name="long_name" placeholder="Zličín - Černý Most" value="{{ old('long_name') ?? (line ? line.long_name : '') }}">
+            <div class="flex flex-col gap-1.5">
+                <label class="text-sm font-semibold text-muted" for="short_name">Označení <span class="text-danger" aria-hidden="true">*</span></label>
+                <input class="field" id="short_name" name="short_name" required placeholder="A, 22, 135, S1" value="{{ old('short_name') ?? (line ? line.short_name : '') }}">
+                {% if error('short_name') %}
+                    <p class="text-sm font-semibold text-danger">{{ error('short_name') }}</p>
+                {% endif %}
+            </div>
 
-        <label class="lbl" for="gtfs_id">GTFS id <span class="text-red-700" aria-hidden="true">*</span></label>
-        <input class="field" id="gtfs_id" name="gtfs_id" required placeholder="L992" value="{{ old('gtfs_id') ?? (line ? line.gtfs_id : '') }}">
-        {% if error('gtfs_id') %}
-            <p class="text-sm font-semibold text-red-700">{{ error('gtfs_id') }}</p>
-        {% endif %}
+            <div class="flex flex-col gap-1.5">
+                <label class="text-sm font-semibold text-muted" for="long_name">Trasa</label>
+                <input class="field" id="long_name" name="long_name" placeholder="Zličín - Černý Most" value="{{ old('long_name') ?? (line ? line.long_name : '') }}">
+            </div>
 
-        {% set selectedType = old('type') ?? (line ? line.type.value : '') %}
-        <label class="lbl" for="type">Druh dopravy <span class="text-red-700" aria-hidden="true">*</span></label>
-        <select class="field" id="type" name="type" required>
-            <option value="">Vyberte</option>
-            {% for vehicle in vehicles %}
-                <option value="{{ vehicle.value }}" {% if selectedType != '' and selectedType == vehicle.value %} selected {% endif %}>{{ vehicle.label }}</option>
-            {% endfor %}
-        </select>
-        {% if error('type') %}
-            <p class="text-sm font-semibold text-red-700">{{ error('type') }}</p>
-        {% endif %}
+            <div class="flex flex-col gap-1.5">
+                <label class="text-sm font-semibold text-muted" for="gtfs_id">GTFS id <span class="text-danger" aria-hidden="true">*</span></label>
+                <input class="field" id="gtfs_id" name="gtfs_id" required placeholder="L992" value="{{ old('gtfs_id') ?? (line ? line.gtfs_id : '') }}">
+                {% if error('gtfs_id') %}
+                    <p class="text-sm font-semibold text-danger">{{ error('gtfs_id') }}</p>
+                {% endif %}
+            </div>
 
-        <label class="lbl" for="color">Barva <span class="text-red-700" aria-hidden="true">*</span></label>
-        <input class="h-11 w-24 cursor-pointer rounded border border-neutral-500" id="color" name="color" type="color" value="{{ old('color') ?? (line ? '#' ~ line.color : '#7A0603') }}">
-        {% if error('color') %}
-            <p class="text-sm font-semibold text-red-700">{{ error('color') }}</p>
-        {% endif %}
+            {% set selectedType = old('type') ?? (line ? line.type.value : '') %}
+            <div class="flex flex-col gap-1.5">
+                <label class="text-sm font-semibold text-muted" for="type">Druh dopravy <span class="text-danger" aria-hidden="true">*</span></label>
+                <select class="field" id="type" name="type" required>
+                    <option value="">Vyberte</option>
+                    {% for vehicle in vehicles %}
+                        <option value="{{ vehicle.value }}" {% if selectedType != '' and selectedType == vehicle.value %} selected {% endif %}>{{ vehicle.label }}</option>
+                    {% endfor %}
+                </select>
+                {% if error('type') %}
+                    <p class="text-sm font-semibold text-danger">{{ error('type') }}</p>
+                {% endif %}
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+                <label class="text-sm font-semibold text-muted" for="color">Barva <span class="text-danger" aria-hidden="true">*</span></label>
+                <input class="h-12 w-24 cursor-pointer rounded-xl border border-line bg-white p-1" id="color" name="color" type="color" value="{{ old('color') ?? (line ? '#' ~ line.color : '#7A0603') }}">
+                {% if error('color') %}
+                    <p class="text-sm font-semibold text-danger">{{ error('color') }}</p>
+                {% endif %}
+            </div>
+        </fieldset>
 
         {% set oldStops = old('stops') %}
         {% set chosenStops = oldStops is iterable ? oldStops : lineStopIds %}
 
-        <fieldset class="mt-4">
-            <legend class="lbl mt-0">Zastávky v pořadí</legend>
+        <fieldset class="flex flex-col gap-3">
+            <legend class="text-sm font-semibold text-muted">Zastávky v pořadí</legend>
 
-            <ol id="route-stops" class="mt-2 flex flex-col gap-2">
+            <ol id="route-stops" class="flex flex-col gap-2">
                 {% for slot in 0..chosenStops|length %}
                     {% set chosen = chosenStops[slot] ?? '' %}
                     <li class="flex items-center gap-2">
-                        <span class="w-6 text-right text-sm text-neutral-600">{{ slot + 1 }}.</span>
-                        <select class="field" name="stops[]" aria-label="Zastávka {{ slot + 1 }}">
+                        <span class="w-6 shrink-0 text-right text-sm text-muted tabular-nums">{{ slot + 1 }}.</span>
+                        <select class="field flex-1" name="stops[]" aria-label="Zastávka {{ slot + 1 }}">
                             <option value="">–</option>
                             {% for stop in stops %}
                                 <option value="{{ stop.id }}" {% if chosen != '' and chosen == stop.id %} selected {% endif %}>{{ stop.name }}</option>
                             {% endfor %}
                         </select>
-                        <button type="button" class="btn min-h-10 px-3" data-remove aria-label="Odebrat zastávku">×</button>
+                        <button type="button" class="btn hover:bg-zone min-h-10 px-3" data-remove aria-label="Odebrat zastávku">×</button>
                     </li>
                 {% endfor %}
             </ol>
 
             <template id="route-stop-template">
                 <li class="flex items-center gap-2">
-                    <span class="w-6 text-right text-sm text-neutral-600"></span>
-                    <select class="field" name="stops[]">
+                    <span class="w-6 shrink-0 text-right text-sm text-muted tabular-nums"></span>
+                    <select class="field flex-1" name="stops[]">
                         <option value="">–</option>
                         {% for stop in stops %}
                             <option value="{{ stop.id }}">{{ stop.name }}</option>
                         {% endfor %}
                     </select>
-                    <button type="button" class="btn min-h-10 px-3" data-remove aria-label="Odebrat zastávku">×</button>
+                    <button type="button" class="btn hover:bg-zone min-h-10 px-3" data-remove aria-label="Odebrat zastávku">×</button>
                 </li>
             </template>
 
-            <button type="button" id="add-route-stop" class="btn mt-2">+ Přidat zastávku</button>
+            <button type="button" id="add-route-stop" class="btn hover:bg-zone self-start">+ Přidat zastávku</button>
         </fieldset>
 
-        <div class="mt-4 flex gap-2">
-            <button type="submit" class="btn btn-main">Uložit</button>
-            <a href="/admin/routes" class="btn inline-flex items-center no-underline">Zrušit</a>
+        <div class="flex gap-2 md:col-span-2">
+            <button type="submit" class="btn border-brand bg-brand text-white hover:bg-brand-dark">Uložit</button>
+            <a href="/admin/routes" class="btn hover:bg-zone">Zrušit</a>
         </div>
     </form>
+
+    {# TODO(twig): review this guard. It is the one conditional added here, so the delete section only shows when editing an existing line. #}
+    {% if line %}
+        <section class="flex max-w-5xl flex-wrap items-center gap-4 border-t border-line pt-6" aria-labelledby="delete-route-heading">
+            <div class="flex flex-1 flex-col gap-1">
+                <h2 id="delete-route-heading" class="font-semibold">Smazat linku</h2>
+                <p class="text-sm text-muted">Hlášení zůstanou, smaže se jen linka a její trasa.</p>
+            </div>
+            <button type="button" popovertarget="delete-route" class="btn border-danger/40 text-danger hover:bg-danger/5">Smazat linku</button>
+        </section>
+
+        <div id="delete-route" popover class="m-auto w-full max-w-md flex-col gap-4 rounded-3xl bg-paper p-7 text-ink shadow-float backdrop:bg-ink/40 open:flex" role="alertdialog" aria-labelledby="delete-route-title">
+            <h2 id="delete-route-title" class="font-display font-semibold tracking-tight leading-display text-3xl">Smazat linku {{ line.short_name }}?</h2>
+            <p>Smaže se jen linka a její trasa na mapě. Zastávky i hlášení zůstanou.</p>
+            {# TODO(twig): the POST /admin/routes/{route}/delete route is being added; this action assumes that URL. #}
+            <form method="post" action="/admin/routes/{{ line.id }}/delete" class="flex flex-wrap gap-2">
+                {# CSRF #}
+                <button type="submit" class="btn border-danger bg-danger text-white hover:bg-danger/90">Smazat linku</button>
+                <button type="button" popovertarget="delete-route" popovertargetaction="hide" class="btn hover:bg-zone">Zrušit</button>
+            </form>
+        </div>
+    {% endif %}
 {% endblock %}
 
 {% block scripts %}
