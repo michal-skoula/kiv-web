@@ -23,7 +23,7 @@ class DebugController extends Controller
         return match ($preferred) {
             'application/json' => Response::ok($this->getJson())
                 ->addHeader('Content-Type', 'application/json'),
-            default => Response::ok($this->getHtml())
+            default => Response::serverError($this->getHtml())
                 ->addHeader('Content-Type', 'text/html'),
         };
     }

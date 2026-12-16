@@ -17,14 +17,11 @@ use Core\Routing\Objects\Response;
  */
 class LoginController extends Controller
 {
-    /** Where to go after logging in, unless the user was on their way to another page. */
-    public const string HOME_URL = '/';
-
     /** The page with the form, where errors are sent back to. */
     public const string LOGIN_URL = '/login';
 
     /** The roles allowed to log in here. */
-    public const array ROLES = [Role::Reporter, Role::Technician, Role::Dispatcher, Role::Admin];
+    public const array ROLES = [Role::Reporter, Role::Technician];
 
     /**
      * @throws ORMException
@@ -57,8 +54,7 @@ class LoginController extends Controller
         }
 
         $session = $this->request->session;
-        $home = Auth::user()->is(Role::Technician) ? '/tasks' : static::HOME_URL;
-        $intended = $session->get(MustBeAuthenticated::INTENDED_URL_KEY, $home);
+        $intended = $session->get(MustBeAuthenticated::INTENDED_URL_KEY, Auth::user()->role->homeUrl());
         $session->forget(MustBeAuthenticated::INTENDED_URL_KEY);
 
         return Response::redirect($intended)->flash('status', 'You are logged in.');

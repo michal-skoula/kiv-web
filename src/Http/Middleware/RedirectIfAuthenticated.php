@@ -13,13 +13,13 @@ use Core\Routing\Objects\Response;
 final class RedirectIfAuthenticated implements Middleware
 {
     public function __construct(
-        private string $redirectUrl = '/'
+        private ?string $redirectUrl = null
     ) {}
 
     /**
-     * @param string $url Where to redirect the user after auth succeeds.
+     * @param string|null $url Where to send logged-in users, or null for their role's home page.
      */
-    public static function to(string $url = '/'): self
+    public static function to(?string $url = null): self
     {
         return new self($url);
     }
@@ -28,6 +28,10 @@ final class RedirectIfAuthenticated implements Middleware
      */
     public function handle(Request $request): Response|null
     {
-        return Auth::check() ? Response::redirect($this->redirectUrl) : null;
+        if(! Auth::check()) {
+            return null;
+        }
+
+        return Response::redirect($this->redirectUrl ?? Auth::user()->role->homeUrl());
     }
 }

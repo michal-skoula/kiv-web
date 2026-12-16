@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Role;
 use App\Models\Comment;
 use App\Models\Report;
+use App\Models\User;
 use Core\Routing\Controllers\Controller;
 use Core\Views\TwigView;
 
@@ -22,6 +24,7 @@ class ReportDetailController extends Controller
 
         return new TwigView('admin.reports.detail', [
             'report' => $report,
+            'technicians' => User::select(where: 'role = ?', orderBy: 'name', bindings: [Role::Technician->value]),
         ]);
     }
 }

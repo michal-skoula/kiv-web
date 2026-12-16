@@ -13,7 +13,7 @@ use Core\Routing\Objects\Route;
  *
  * Example: `AuthRoute::get('/issues', ...)`
  */
-final class AuthRoute extends Route
+final class AuthedRoute extends Route
 {
     /**
      * @throws RoutingException

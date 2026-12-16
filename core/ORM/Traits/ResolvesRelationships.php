@@ -66,7 +66,7 @@ trait ResolvesRelationships
             }
 
             // This model holds the key, ex. reports.user_id -> users.id
-            $result = $related::find($this->{$key});
+            $result = $this->{$key} === null ? null : $related::find($this->{$key});
         }
         else {
             // The related models hold the key, ex. users.id <- reports.user_id
@@ -122,7 +122,7 @@ trait ResolvesRelationships
                 }
 
                 foreach($models as $model) {
-                    $model->lookedUpRelations[$relationship] = $byId[$model->{$key}] ?? null;
+                    $model->lookedUpRelations[$relationship] = $model->{$key} === null ? null : ($byId[$model->{$key}] ?? null);
                 }
 
                 continue;

@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Role;
+use App\Http\Controllers\Admin\AssignTechnicianController;
 use App\Http\Controllers\Admin\CommentStoreController;
 use App\Http\Controllers\Admin\ReportDeleteController;
 use App\Http\Controllers\Admin\ReportDetailController;
@@ -23,8 +24,9 @@ use App\Http\Controllers\StopImageController;
 use App\Http\Controllers\Tasks\TaskIndexController;
 use App\Http\Middleware\MustHaveRole;
 use App\Http\Middleware\RedirectIfAuthenticated;
-use App\Objects\AdminRoute;
-use App\Objects\AuthRoute;
+use App\Objects\AuthedRoute;
+use App\Objects\DispatcherRoute;
+use App\Objects\ReporterRoute;
 use Core\Facades\App;
 use Core\Routing\Controllers\Debug\PrettyDebugController;
 use Core\Routing\Controllers\NotFoundController;
@@ -49,41 +51,39 @@ Route::get('/register', fn() => new TwigView('auth.register'))
 Route::post('/register', RegisterController::class)
     ->middleware(RedirectIfAuthenticated::class);
 
-AuthRoute::post('/logout', LogoutController::class);
+AuthedRoute::post('/logout', LogoutController::class);
 
 Route::get('/admin/login', fn() => new TwigView('admin.auth.login'))
-    ->middleware(RedirectIfAuthenticated::to('/admin/reports'));
+    ->middleware(RedirectIfAuthenticated::class);
 
 Route::post('/admin/login', AdminLoginController::class)
-    ->middleware(RedirectIfAuthenticated::to('/admin/reports'));
+    ->middleware(RedirectIfAuthenticated::class);
 
-AuthRoute::post('/admin/logout', AdminLogoutController::class);
+AuthedRoute::post('/admin/logout', AdminLogoutController::class);
 
 
 // Admin
-AdminRoute::get('/', fn() => Response::redirect(AdminLoginController::HOME_URL));
-AdminRoute::get('/reports', ReportIndexController::class);
-AdminRoute::get('/details/{report%m}', ReportDetailController::class);
-AdminRoute::post('/details/{report%m}/delete', ReportDeleteController::class)
-    ->middleware(MustHaveRole::of(Role::Admin));
-AdminRoute::post('/details/{report%m}/comments', CommentStoreController::class);
+DispatcherRoute::get('/', fn() => Response::redirect(AdminLoginController::HOME_URL));
+DispatcherRoute::get('/reports', ReportIndexController::class);
+DispatcherRoute::get('/details/{report%m}', ReportDetailController::class);
+DispatcherRoute::post('/details/{report%m}/delete', ReportDeleteController::class);
+DispatcherRoute::post('/details/{report%m}/comments', CommentStoreController::class);
+DispatcherRoute::post('/details/{report%m}/assign', AssignTechnicianController::class);
 
 // App
-$canReport = MustHaveRole::of(Role::Reporter, Role::Dispatcher, Role::Admin);
+ReporterRoute::get('/', MapController::class);
 
-AuthRoute::get('/', MapController::class);
+AuthedRoute::get('/storage/images/{image%m}', ImageController::class);
+AuthedRoute::get('/storage/stops/{stop%m}', StopImageController::class);
 
-AuthRoute::get('/storage/images/{image%m}', ImageController::class);
-AuthRoute::get('/storage/stops/{stop%m}', StopImageController::class);
+ReporterRoute::get('/issues/create', IssueCreateController::class);
+ReporterRoute::post('/issues', IssueStoreController::class);
+ReporterRoute::get('/issues', IssueIndexController::class);
 
-AuthRoute::get('/issues/create', IssueCreateController::class)->middleware($canReport);
-AuthRoute::post('/issues', IssueStoreController::class)->middleware($canReport);
-AuthRoute::get('/issues', IssueIndexController::class)->middleware($canReport);
-
-AuthRoute::get('/issues/{report%m}', IssueDetailController::class);
-AuthRoute::post('/issues/{report%m}/comments', IssueCommentController::class);
-AuthRoute::post('/issues/{report%m}/resolve', IssueResolveController::class);
-AuthRoute::post('/issues/{report%m}/delete', IssueDeleteController::class);
+AuthedRoute::get('/issues/{report%m}', IssueDetailController::class);
+AuthedRoute::post('/issues/{report%m}/comments', IssueCommentController::class);
+ReporterRoute::post('/issues/{report%m}/resolve', IssueResolveController::class);
+ReporterRoute::post('/issues/{report%m}/delete', IssueDeleteController::class);
 
 Route::get('/tasks', TaskIndexController::class)
     ->middleware(MustHaveRole::of(Role::Technician));

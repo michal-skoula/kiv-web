@@ -10,23 +10,23 @@ use Core\Routing\Enums\Method;
 use Core\Routing\Objects\Route;
 
 /**
- * A route for /admin: its path gets the `/admin` prefix and only dispatchers and admins get through.
+ * A route for the dispatcher part under /admin: its path gets the `/admin` prefix and only dispatchers get through.
  *
- * Example: `AdminRoute::get('/reports', ...)` is `/admin/reports`.
+ * Example: `DispatcherRoute::get('/reports', ...)` is `/admin/reports`.
  */
-final class AdminRoute extends Route
+final class DispatcherRoute extends Route
 {
     public const string PREFIX = '/admin';
 
     /**
      * @throws RoutingException
      *
-     * @internal Use the named constructors, ex. `AdminRoute::get()`.
+     * @internal Use the named constructors, ex. `DispatcherRoute::get()`.
      */
     public function __construct(string $route, Method $method, string|Closure $controller)
     {
         parent::__construct(self::PREFIX . '/' . trim($route, '/'), $method, $controller);
 
-        $this->middleware(MustHaveRole::of(Role::Dispatcher, Role::Admin));
+        $this->middleware(MustHaveRole::of(Role::Dispatcher));
     }
 }
