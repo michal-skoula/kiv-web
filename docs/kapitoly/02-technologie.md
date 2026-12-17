@@ -2,7 +2,7 @@
 
 | Technologie | Verze | Kde se používá |
 |----------------------|----------|--------------------------------------------------------------------|
-| PHP | 8.5 | Celý backend, framework v `core/` i aplikace v `src/`. Kód používá enumy, atributy, `readonly` třídy, asymetrickou viditelnost `private(set)` a operátor `\|>`. |
+| PHP | 8.5 | Celý backend, framework v `core/` i aplikace v `src/`. Kód používá enumy, atributy, `readonly` třídy, asymetrickou viditelnost `private(set)` a pipe operátor `|>`. |
 | SQLite přes PDO | 3 | Databáze v souboru `db/database.sqlite`. Připojení je třída `Pdo\Sqlite` v `core/App/Application.php`, dotazy skládá ORM v `core/ORM/`. |
 | Twig | 3.31 | Šablony v `src/Views/`. Vykresluje je `core/Views/TwigView.php`. |
 | vlucas/phpdotenv | 5.8 | Načtení konfigurace ze souboru `.env` při startu aplikace. |

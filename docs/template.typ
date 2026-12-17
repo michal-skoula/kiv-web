@@ -3,8 +3,18 @@
 #let horizontalRule = line(start: (25%, 0%), end: (75%, 0%))
 #let divider = if "divider" in std { divider } else { horizontalRule }
 
+#let in-code-block = state("in-code-block", false)
+
 $if(highlighting-definitions)$
 $highlighting-definitions$
+
+// Pandoc's highlighter (Skylighting) draws a plain white block and wraps every token in an inline raw().
+// This version matches the other code blocks and marks itself, so the inline-code box below skips the tokens.
+#let Skylighting(fill: none, number: false, start: 1, sourcelines) = {
+  in-code-block.update(true)
+  block(fill: rgb("#eff1f5"), inset: 9pt, radius: 3pt, width: 100%, sourcelines.join(EndLine()))
+  in-code-block.update(false)
+}
 $endif$
 
 #let accent = rgb("#1f2937")
@@ -38,7 +48,12 @@ $endif$
 // Unfinished values in the text and metadata stand out.
 #show "DOPLNIT": it => highlight(fill: rgb("#fde68a"), text(weight: "bold", fill: rgb("#92400e"), it))
 
-#set heading(numbering: "1.1")
+// Chapters count from 0, so the opening "Co jsem se naučil" is 0 and Zadání stays 1.
+#set heading(numbering: (..nums) => {
+  let parts = nums.pos()
+  parts.at(0) = parts.at(0) - 1
+  numbering("1.1", ..parts)
+})
 #show heading: set text(font: sans, fill: accent)
 #show heading.where(level: 1): it => {
   v(0.9em)
@@ -47,8 +62,10 @@ $endif$
 #show heading.where(level: 2): it => block(above: 1.2em, below: 0.6em, text(size: 11.5pt, weight: "semibold", it))
 
 #show raw: set text(font: "DejaVu Sans Mono", size: 0.82em)
-#show raw.where(block: false): box.with(fill: luma(243), inset: (x: 1.5pt), outset: (y: 1.5pt), radius: 1.5pt)
-#show raw.where(block: true): block.with(fill: luma(245), inset: 9pt, radius: 3pt, width: 100%)
+#show raw.where(block: false): it => context {
+  if in-code-block.get() { it } else { box(fill: luma(243), inset: (x: 1.5pt), outset: (y: 1.5pt), radius: 1.5pt, it) }
+}
+#show raw.where(block: true): block.with(fill: rgb("#eff1f5"), inset: 9pt, radius: 3pt, width: 100%)
 #show link: set text(fill: rgb("#1d4ed8"))
 
 #set table(
@@ -66,7 +83,9 @@ $endif$
 #show figure.caption: set text(size: 8.5pt, fill: muted)
 #show figure: set block(above: 1.1em, below: 1.2em)
 
-// Title block
+// Title block and contents share the first page.
+// FAV/KIV logo top right, 12 mm high: the ZČU logo manual sets 11 mm as the smallest printed size.
+#place(top + right, dy: -1cm, image("assets/fav-kiv-logo.svg", height: 12mm))
 #block(width: 100%, below: 1.4em)[
   #text(font: sans, size: 24pt, weight: "bold", fill: accent)[$title$]
 $if(subtitle)$
@@ -93,7 +112,10 @@ $endif$
 ]
 
 $if(toc)$
+#show outline.entry.where(level: 1): set text(font: sans, weight: "semibold")
+#show outline.entry.where(level: 1): set block(above: 1.1em)
 #outline(title: [Obsah], depth: $toc-depth$)
+#pagebreak()
 $endif$
 
 $body$

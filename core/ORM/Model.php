@@ -6,7 +6,7 @@ use Core\Contracts\Arrayable;
 use Core\Exceptions\ORMException;
 use Core\Exceptions\ORMMappingException;
 use Core\Facades\App;
-use Core\ORM\Attributes\ORM;
+use Core\ORM\Attributes\Orm;
 use Core\ORM\Traits\AutoSetsCreatedAt;
 use Core\ORM\Traits\FindsModels;
 use Core\ORM\Traits\MapsRowToModel;
@@ -27,7 +27,7 @@ abstract class Model implements Arrayable
     /**
      * The primary key.
      */
-    #[ORM]
+    #[Orm]
     final readonly public int $id;
 
     /**

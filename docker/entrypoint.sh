@@ -14,7 +14,6 @@ APP_ENV=production
 APP_DEBUG=false
 LOG_LEVEL=${LOG_LEVEL:-warning}
 DB_PATH=${DB_PATH}
-GOLEMIO_API_KEY="${GOLEMIO_API_KEY:-}"
 EOF
 
 mkdir -p storage/uploads storage/logs

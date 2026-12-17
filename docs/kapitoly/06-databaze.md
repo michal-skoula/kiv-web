@@ -1,6 +1,6 @@
 # Databáze
 
-Databáze je jeden soubor SQLite, cestu určuje proměnná `DB_PATH` v `.env`. Schéma vzniká výhradně z migrací v `db/Migrations/`. Diagram níže vzniká přímo z nich. Skript `docs/tools/er_diagram.py` spustí bloky UP všech migrací v paměťové databázi a schéma přečte zpět přes `PRAGMA table_info` a `PRAGMA foreign_key_list`. Při každém sestavení dokumentace se diagram vytvoří znovu, takže odpovídá aktuálním migracím.
+Databáze je jeden soubor SQLite, cestu určuje proměnná `DB_PATH` v `.env`. Schéma vzniká výhradně z migrací v `db/Migrations/`. Diagram níže vzniká přímo z nich. Skript `docs/tools/er_diagram.py` nejdřív vytvoří tabulku `migrations` stejným SQL jako migrátor, pak spustí bloky UP všech migrací v paměťové databázi a schéma přečte zpět přes `PRAGMA table_info` a `PRAGMA foreign_key_list`. Při každém sestavení dokumentace se diagram vytvoří znovu, takže odpovídá aktuálním migracím.
 
 ![ER diagram. PK je primární klíč, FK cizí klíč, UQ unikátní sloupec, NULL sloupec, který smí být prázdný. Na straně rodiče dvě čárky znamenají právě jeden záznam, čárka s kroužkem nejvýš jeden.](images/er.svg)
 
@@ -16,6 +16,6 @@ Databáze je jeden soubor SQLite, cestu určuje proměnná `DB_PATH` v `.env`. S
 | `reports` | Hlášení. Odkazuje na autora `user_id`, zastávku, kategorii a volitelně na technika `assigned_to`. Sloupce `resolved_by`, `resolved_at` a `resolution` se vyplní při vyřešení nebo zamítnutí. |
 | `images` | Fotky k hlášení, `file` je cesta k souboru ve `storage/uploads/`. Smazání hlášení smaže i záznamy fotek. |
 | `comments` | Komentáře k hlášení s autorem. Smazání hlášení smaže i komentáře. |
-| `migrations` | Technická tabulka migrátoru se seznamem spuštěných migrací a číslem dávky. V diagramu není, protože ji nevytváří migrace, ale migrátor sám. |
+| `migrations` | Technická tabulka migrátoru se seznamem spuštěných migrací a číslem dávky. Nevytváří ji migrace, ale migrátor sám, a v diagramu stojí samostatně, protože na ni nic neodkazuje. |
 
 Integritu hlídá databáze. Každá vazba je cizí klíč a připojení zapíná `PRAGMA foreign_keys = ON`, bez kterého SQLite cizí klíče nekontroluje. Na všech sloupcích s cizím klíčem je index.

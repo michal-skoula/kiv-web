@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Stops;
 
 use App\Models\Stop;
+use Core\Exceptions\ORMException;
 use Core\Routing\Controllers\Controller;
 use Core\Views\TwigView;
 
@@ -13,6 +14,9 @@ use Core\Views\TwigView;
  */
 class StopFormController extends Controller
 {
+    /**
+     * @throws ORMException
+     */
     public function handle(): TwigView
     {
         /** @var Stop|null $stop */
@@ -20,6 +24,7 @@ class StopFormController extends Controller
 
         return new TwigView('admin.stops.form', [
             'stop' => $stop,
+            'reportCount' => $stop ? count($stop->reports()) : 0,
         ]);
     }
 }

@@ -1,6 +1,7 @@
 {% extends 'layouts/admin.html.twig' %}
 
 {# @var stop \App\Models\Stop|null #}
+{# @var reportCount int #}
 
 {% block title %}{{ stop ? stop.name : 'Nová zastávka' }}{% endblock %}
 
@@ -105,11 +106,9 @@
         <div id="delete-stop" popover class="m-auto w-full max-w-md flex-col gap-4 rounded-3xl bg-paper p-7 text-ink shadow-float backdrop:bg-ink/40 open:flex" role="alertdialog" aria-labelledby="delete-stop-title">
             <h2 id="delete-stop-title" class="font-display font-semibold tracking-tight leading-display text-3xl">Smazat zastávku {{ stop.name }}?</h2>
             <p>
-                Smazáním zastávky smažete i všechna hlášení k ní, včetně jejich fotek a komentářů
-                {# TODO(twig): report count for this stop, e.g. (počet: {{ stop.reports|length }}). #}.
+                Smazáním zastávky smažete i všechna hlášení k ní ({{ reportCount }}), včetně jejich fotek a komentářů.
                 Zastávka zmizí také ze všech linek. Tohle nejde vrátit.
             </p>
-            {# TODO(twig): the POST /admin/stops/{stop}/delete route is being added; this action assumes that URL. #}
             <form method="post" action="/admin/stops/{{ stop.id }}/delete" class="flex flex-wrap gap-2">
                 {# CSRF #}
                 <button type="submit" class="btn border-danger bg-danger text-white hover:bg-danger/90">Ano, smazat i hlášení</button>

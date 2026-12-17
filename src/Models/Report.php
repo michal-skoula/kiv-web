@@ -7,7 +7,7 @@ use App\Enums\Role;
 use Core\Exceptions\ORMException;
 use Core\ORM\Attributes\BelongsTo;
 use Core\ORM\Attributes\HasChildren;
-use Core\ORM\Attributes\ORM;
+use Core\ORM\Attributes\Orm;
 use Core\ORM\Model;
 use DateTimeImmutable;
 use LogicException;
@@ -16,26 +16,26 @@ class Report extends Model
 {
     public static string $table = 'reports';
 
-    #[ORM] public int $user_id;
+    #[Orm] public int $user_id;
 
-    #[ORM] public int $category_id;
+    #[Orm] public int $category_id;
 
-    #[ORM] public int $stop_id;
-    #[ORM] public ?int $assigned_to = null;
+    #[Orm] public int $stop_id;
+    #[Orm] public ?int $assigned_to = null;
 
-    #[ORM] private(set) ReportStatus $status;
+    #[Orm] private(set) ReportStatus $status;
 
-    #[ORM] public string $description;
+    #[Orm] public string $description;
 
-    #[ORM] public DateTimeImmutable $created_at;
+    #[Orm] public DateTimeImmutable $created_at;
 
     /** Who closed it, set together with the two below by moveTo(). */
-    #[ORM] private(set) ?int $resolved_by = null;
+    #[Orm] private(set) ?int $resolved_by = null;
 
-    #[ORM] private(set) ?DateTimeImmutable $resolved_at = null;
+    #[Orm] private(set) ?DateTimeImmutable $resolved_at = null;
 
     /** How it was resolved, or why it was rejected. */
-    #[ORM] private(set) ?string $resolution = null;
+    #[Orm] private(set) ?string $resolution = null;
 
     #[BelongsTo(Category::class, 'category_id')]
     public function category(): Category

@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Core\ORM\Attributes\BelongsTo;
-use Core\ORM\Attributes\ORM;
+use Core\ORM\Attributes\Orm;
 use Core\ORM\Model;
 use Core\Routing\Objects\File;
 use DateTimeImmutable;
@@ -12,11 +12,11 @@ class Image extends Model
 {
     public static string $table = 'images';
 
-    #[ORM] public int $report_id;
+    #[Orm] public int $report_id;
 
-    #[ORM] public File $file;
+    #[Orm] public File $file;
 
-    #[ORM] public DateTimeImmutable $created_at;
+    #[Orm] public DateTimeImmutable $created_at;
 
     public function url(): string
     {

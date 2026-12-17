@@ -151,25 +151,27 @@
                 </form>
             {% endif %}
 
-            <form method="post" action="/admin/details/{{ report.id }}/assign" class="flex flex-col gap-3 border-b border-line pb-5">
-                {# CSRF #}
-                <div class="flex flex-col gap-1.5">
-                    <label class="text-sm font-semibold text-muted" for="assigned_to">Přidělit technikovi</label>
-                    <select class="field" id="assigned_to" name="assigned_to">
-                        <option value="">Nepřiděleno</option>
-                        {% for technician in technicians %}
-                            <option
-                                value="{{ technician.id }}"
-                                {% if report.assigned_to == technician.id %} selected {% endif %}
-                            >{{ technician.name }}</option>
-                        {% endfor %}
-                    </select>
-                    {% if error('assigned_to') %}
-                        <p class="text-sm font-semibold text-danger">{{ error('assigned_to') }}</p>
-                    {% endif %}
-                </div>
-                <button type="submit" class="btn hover:bg-zone self-start">Uložit přidělení</button>
-            </form>
+            {% if not report.status.isClosed %}
+                <form method="post" action="/admin/details/{{ report.id }}/assign" class="flex flex-col gap-3 border-b border-line pb-5">
+                    {# CSRF #}
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-semibold text-muted" for="assigned_to">Přidělit technikovi</label>
+                        <select class="field" id="assigned_to" name="assigned_to">
+                            <option value="">Nepřiděleno</option>
+                            {% for technician in technicians %}
+                                <option
+                                    value="{{ technician.id }}"
+                                    {% if report.assigned_to == technician.id %} selected {% endif %}
+                                >{{ technician.name }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if error('assigned_to') %}
+                            <p class="text-sm font-semibold text-danger">{{ error('assigned_to') }}</p>
+                        {% endif %}
+                    </div>
+                    <button type="submit" class="btn hover:bg-zone self-start">Uložit přidělení</button>
+                </form>
+            {% endif %}
 
             <form method="post" action="/admin/details/{{ report.id }}/comments" class="flex flex-col gap-3 border-b border-line pb-5" novalidate>
                 {# CSRF #}

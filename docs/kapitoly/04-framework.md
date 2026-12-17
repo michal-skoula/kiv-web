@@ -1,6 +1,8 @@
 # Framework v `core/`
 
-Framework je napsaný od nuly. Jeho API je inspirované Laravelem, routy se zapisují jako `Route::get('/issues', IssueIndexController::class)` a modely se ukládají voláním `$report->save()`. Vnitřek je vlastní a nezná aplikaci, kterou pohání. Jediné místo, kde core předpokládá něco o aplikaci, je jmenný prostor modelů `App\Models` pro binding parametrů rout.
+Nejzábavnější částí tvorby semestrální práce pro mě byla stavba vlastního frameworku. Framework tvoří také většinu kódu práce, konkrétně 68,9 % všech řádků kódu v souborech `.php`. Inspiroval jsem se mě dobře známým Laravelem, takže je mu spousta API frameworku dost podobná, s úpravami dle mých preferencí. ORM se spíš podobá zjednodušené Doctrine ze Symfony.
+
+Routy se zapisují jako `Route::get('/issues', IssueIndexController::class)` a modely se ukládají voláním `$report->save()`. Vnitřek je vlastní a nezná aplikaci, kterou pohání. Jediné místo, kde core předpokládá něco o aplikaci, je jmenný prostor modelů `App\Models` pro binding parametrů rout.
 
 ![Zjednodušený diagram tříd frameworku a míst, kde se na něj napojuje aplikace. Plná šipka s prázdným hrotem je dědičnost, čárkovaná implementace rozhraní nebo použití.](images/classes.svg)
 
@@ -22,14 +24,14 @@ Framework je napsaný od nuly. Jeho API je inspirované Laravelem, routy se zapi
 
 Definice routy se dělí na segmenty podle `/`. Segment ve složených závorkách je parametr. Otazník na začátku znamená nepovinný parametr, který smí být jen na konci. Přípona za znakem `%` určuje typ.
 
-| Zápis | Hodnota v kontroleru |
-|-----------------------------------|-----------------------------------------------------------------|
-| `{name}` nebo `{name%s}` | řetězec |
-| `{id%i}` | celé číslo |
-| `{ids%i[]}`, `{tags%s[]}` | pole čísel nebo řetězců oddělených čárkou |
-| `{report%m}` | model `App\Models\Report` načtený podle id |
-| `{report%m[]}` | pole modelů, chybějící id vrátí 404 |
-| `{?page%i}` | nepovinný parametr, chybí-li, je `null` |
+| Zápis                     | Hodnota v kontroleru                       |
+|---------------------------|--------------------------------------------|
+| `{name}` nebo `{name%s}`  | řetězec                                    |
+| `{id%i}`                  | celé číslo                                 |
+| `{ids%i[]}`, `{tags%s[]}` | pole čísel nebo řetězců oddělených čárkou  |
+| `{report%m}`              | model `App\Models\Report` načtený podle id |
+| `{report%m[]}`            | pole modelů, chybějící id vrátí 404        |
+| `{?page%i}`               | nepovinný parametr, chybí-li, je `null`    |
 
 Kontrola typu probíhá už při hledání routy. URL `/issues/abc` tedy routu `/issues/{report%m}` nenajde a skončí jako neexistující stránka. Které typy se načítají z databáze, určuje atribut `#[BoundBy(ModelResolver::class)]` přímo na případu enumu `SegmentDataType`. Nový druh bindingu tak stačí přidat jako další případ enumu a třídu s rozhraním `BindingResolver`.
 
@@ -37,12 +39,13 @@ Routa může mít middleware, buď jako název třídy, nebo jako instanci, kdy�
 
 ## Request, Response a session
 
-`Request` je neměnný objekt. Kromě URI, metody a hlaviček nese pole `params` z query stringu, `form` z těla formuláře a `files` s nahranými soubory. `Response` má pojmenované konstruktory `ok()`, `redirect()`, `notFound()`, `forbidden()`, `serverError()` a `file()` a plynulé metody pro hlavičky a cookies.
+`Request` je singleton objekt obalující funkce standardního PHP requestu do jednotného API. Kromě URI, metody a hlaviček nese pole `params` z query stringu, `form` z těla formuláře a `files` s nahranými soubory. `Response` má pojmenované konstruktory `ok()`, `redirect()`, `notFound()`, `forbidden()`, `serverError()` a `file()` a plynulé metody pro hlavičky a cookies.
 
 `Session` obaluje `$_SESSION`. Krátkodobé hodnoty pro příští požadavek, flash zprávy, drží ve dvou seznamech klíčů. Klíč zapsaný v požadavku N se při startu požadavku N+1 přesune ze seznamu nových do seznamu starých a při startu požadavku N+2 se smaže. Na tom stojí obvyklý vzor zpracování formuláře:
 
 ```php
 return Response::redirect('/issues/create')
+    ->flash('message', 'Ukázka flash message')
     ->withErrors(['description' => 'Popište, co je špatně.'])
     ->withOldInput($this->request->form);
 ```
@@ -59,16 +62,16 @@ Middleware `PostMaxSizeFix` řeší případ, kdy tělo požadavku přesáhne `p
 
 ## ORM
 
-ORM je Active Record. Model dědí z `Core\ORM\Model`, nastaví statickou vlastnost `$table` a sloupce označí atributem `#[ORM]`. Název vlastnosti je název sloupce, typ vlastnosti určuje převod hodnoty.
+ORM je Active Record (ve skutečnosti vymyšlený z vlastní hlavy, otázkou "co mě štve na Eloquent v Laravelu" což byly chybějící striktní typování, intellisense a viditelnost), což mě přivedlo nevědomky ke spoustě pattern z ORM ve stylu Active Record. Model dědí z `Core\ORM\Model`, nastaví statickou vlastnost `$table` a sloupce označí atributem `#[Orm]`. Název vlastnosti je název sloupce, typ vlastnosti určuje převod hodnoty.
 
 ```php
 class Report extends Model
 {
     public static string $table = 'reports';
 
-    #[ORM] public int $stop_id;
-    #[ORM] private(set) ReportStatus $status;
-    #[ORM] public DateTimeImmutable $created_at;
+    #[Orm] public int $stop_id;
+    #[Orm] private(set) ReportStatus $status;
+    #[Orm] public DateTimeImmutable $created_at;
 
     #[BelongsTo(Stop::class, 'stop_id')]
     public function stop(): Stop { return $this->getRelated('stop'); }
@@ -77,11 +80,26 @@ class Report extends Model
     #[HasChildren(Image::class, 'report_id')]
     public function images(): array { return $this->getRelated('images'); }
 }
+
+class User extends Model
+{
+    public static string $table = 'users';
+
+    #[Orm] private(set) string $email {
+        set => self::normalizeEmail($value);
+    }
+
+    #[Orm] private string $password {
+        set => password_hash($value, PASSWORD_BCRYPT);
+    }
+}
 ```
+
+Viditelnost a property hooky z PHP 8.4 tu dělají práci, kterou by jinak musely dělat settery. `private(set)` jde číst odkudkoli, ale zapsat jen zevnitř třídy, takže stav hlášení se dá změnit jen metodou `moveTo()`, která hlídá povolené přechody. Hook na `email` ho normalizuje při každém přiřazení a hook na `password` heslo zahashuje. Heslo je navíc `private`, takže se nedostane do `toArray()`, šablony ani výpisu objektu.
 
 Převod mezi sloupcem a vlastností řídí `PropertySerializationService` podle typu vlastnosti. `DateTimeImmutable` se ukládá jako řetězec ISO 8601, backed enum jako svoje hodnota, `bool` jako 0 a 1, pole jako JSON a třída s rozhraním `ModelPropertySerializable` přes vlastní metody. `int`, `float` a `string` projdou beze změny. Union a intersection typy ORM odmítne výjimkou.
 
-- **Čtení.** `select()` přijímá části dotazu jako pojmenované argumenty `where`, `orderBy`, `limit` a hodnoty pro zástupné znaky `?` v `bindings`. Nad ním stojí `find()`, `findOrFail()`, `findAll()`, `all()`, `first()` a `latest()`. Řádky se na objekty mapují přes reflexi.
+- **Čtení.** `select()` přijímá části dotazu jako pojmenované argumenty `where`, `orderBy`, `limit` a hodnoty pro zástupné znaky `?` v `bindings`. Nad ním stojí `find()`, `findOrFail()`, `findAll()`, `all()`, `first()` a `latest()`. Řádky se na objekty mapují přes reflexi metodou `setRawValue()`, která property hooky nespustí. Hodnoty z databáze už jsou ve finální podobě a hook na `password` by jinak zahashoval už uložený hash.
 - **Zápis.** `save()` u nového modelu provede `INSERT ... RETURNING id` a doplní `created_at`, pokud ho model má. U načteného modelu porovná aktuální hodnoty se snímkem z načtení a `UPDATE` zapíše jen změněné sloupce. `delete()` smaže řádek podle id.
 - **Relace.** Metoda s atributem `#[BelongsTo]` znamená, že cizí klíč je v tomto modelu, `#[HasChildren]` znamená, že je v souvisejícím modelu. Návratový typ metody určuje, jestli vrací jeden model, nebo pole. Výsledek se při prvním volání uloží, druhé volání už dotaz nespouští.
 - **Eager loading.** `Report::select(..., with: ['stop', 'images'])` načte každou relaci pro všechny modely jedním dotazem s `IN (...)`. Seznam hlášení se tak načte konstantním počtem dotazů, ne jedním dotazem na řádek.
@@ -90,13 +108,13 @@ Převod mezi sloupcem a vlastností řídí `PropertySerializationService` podle
 
 Migrace je soubor SQL s názvem `RRRR-MM-DD HH-MM-SS název.sql` ve složce `db/Migrations/`. Obsahuje blok UP a blok DOWN vymezené komentáři `-- START UP MIGRATION BLOCK --` a `-- END UP MIGRATION BLOCK --`. Migrátor si v tabulce `migrations` pamatuje spuštěné soubory a číslo dávky. Každá migrace běží v transakci spolu se zápisem do této tabulky, takže chyba v SQL nezanechá polovičatý stav.
 
-| Příkaz | Co dělá |
-|-----------------------------------------------|-----------------------------------------------------|
-| `php db/migrator migrate` | spustí migrace, které ještě neběžely, jako novou dávku |
-| `php db/migrator rollback --steps=2` | vrátí poslední dvě dávky, bez parametru jednu |
-| `php db/migrator fresh` | vrátí všechny migrace a spustí je znovu |
-| `php db/migrator status` | vypíše, které migrace běžely |
-| `php db/migrator make --name=create_x_table` | vytvoří nový soubor migrace s prázdnými bloky |
+| Příkaz                                       | Co dělá                                                |
+|----------------------------------------------|--------------------------------------------------------|
+| `php db/migrator migrate`                    | spustí migrace, které ještě neběžely, jako novou dávku |
+| `php db/migrator rollback --steps=2`         | vrátí poslední dvě dávky, bez parametru jednu          |
+| `php db/migrator fresh`                      | vrátí všechny migrace a spustí je znovu                |
+| `php db/migrator status`                     | vypíše, které migrace běžely                           |
+| `php db/migrator make --name=create_x_table` | vytvoří nový soubor migrace s prázdnými bloky          |
 
 Příkazy, které mění schéma, mají atribut `#[PreventInProduction]`. Při `APP_ENV=production` je migrátor odmítne, pokud nedostanou přepínač `--force`.
 

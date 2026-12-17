@@ -2,7 +2,7 @@
 
 namespace Tests\Unit\Core\ORM\Fixtures;
 
-use Core\ORM\Attributes\ORM;
+use Core\ORM\Attributes\Orm;
 use Core\ORM\Model;
 use DateTimeImmutable;
 
@@ -10,20 +10,20 @@ class Post extends Model
 {
     public static string $table = 'test_posts';
 
-    #[ORM] public string $title;
+    #[Orm] public string $title;
 
-    #[ORM] public ?string $text;
+    #[Orm] public ?string $text;
 
-    #[ORM] public Status $status;
+    #[Orm] public Status $status;
 
-    #[ORM] public bool $is_pinned;
-    #[ORM] public int $view_count;
+    #[Orm] public bool $is_pinned;
+    #[Orm] public int $view_count;
 
-    #[ORM] public array $tags;
+    #[Orm] public array $tags;
 
-    #[ORM] public DateTimeImmutable $published_at;
+    #[Orm] public DateTimeImmutable $published_at;
 
-    #[ORM] public readonly DateTimeImmutable $created_at;
+    #[Orm] public readonly DateTimeImmutable $created_at;
 }
 
 

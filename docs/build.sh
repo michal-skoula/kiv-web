@@ -20,7 +20,7 @@ fi
 # Everything below runs inside the container, with docs/ as the working directory.
 
 echo "ER diagram from db/Migrations"
-python3 tools/er_diagram.py ../db/Migrations > diagrams/er.dot
+python3 tools/er_diagram.py ../db/Migrations ../core/Migrations/Actions/CreateMigrationsTable.php > diagrams/er.dot
 
 echo "Diagrams"
 for dot_file in diagrams/*.dot; do
@@ -39,6 +39,7 @@ pandoc kapitoly/*.md \
     --lua-filter tools/filters.lua \
     --columns 40 \
     --wrap preserve \
+    --syntax-highlighting=tools/catppuccin-latte.theme \
     --pdf-engine typst \
     --pdf-engine-opt=--font-path=/usr/share/fonts \
     --output dokumentace.pdf

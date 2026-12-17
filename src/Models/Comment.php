@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Core\ORM\Attributes\BelongsTo;
-use Core\ORM\Attributes\ORM;
+use Core\ORM\Attributes\Orm;
 use Core\ORM\Model;
 use DateTimeImmutable;
 
@@ -11,13 +11,13 @@ class Comment extends Model
 {
     public static string $table = 'comments';
 
-    #[ORM] public int $report_id;
+    #[Orm] public int $report_id;
 
-    #[ORM] public int $user_id;
+    #[Orm] public int $user_id;
 
-    #[ORM] public string $body;
+    #[Orm] public string $body;
 
-    #[ORM] public DateTimeImmutable $created_at;
+    #[Orm] public DateTimeImmutable $created_at;
 
     #[BelongsTo(Report::class, 'report_id')]
     public function report(): Report

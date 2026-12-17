@@ -5,7 +5,7 @@ namespace Core\ORM\Attributes;
 use Attribute;
 
 #[Attribute]
-class ORM
+class Orm
 {
     /**
      * Marks an ORM Model's property as a column.

@@ -24,6 +24,10 @@ class AssignTechnicianController extends Controller
         $detailUrl = "/admin/details/{$report->id}";
         $technicianId = $this->request->form['assigned_to'] ?? '';
 
+        if($report->status->isClosed()) {
+            return Response::redirect($detailUrl)->flash('status', 'Uzavřené hlášení už nejde přidělit.');
+        }
+
         if($technicianId === '') {
             $report->assigned_to = null;
             $report->save();

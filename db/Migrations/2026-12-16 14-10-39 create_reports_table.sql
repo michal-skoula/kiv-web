@@ -14,7 +14,7 @@ create table reports (
 
     constraint reports_fk_user foreign key (user_id) references users,
     constraint reports_fk_category foreign key (category_id) references categories,
-    constraint reports_fk_stop foreign key (stop_id) references stops,
+    constraint reports_fk_stop foreign key (stop_id) references stops on delete cascade,
     constraint reports_fk_assigned_to foreign key (assigned_to) references users
 );
 

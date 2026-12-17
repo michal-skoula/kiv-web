@@ -3,7 +3,7 @@
 namespace Core\ORM\Traits;
 
 use Core\Exceptions\ORMMappingException;
-use Core\ORM\Attributes\ORM;
+use Core\ORM\Attributes\Orm;
 use Core\ORM\Contracts\Serializer;
 use Core\ORM\Model;
 use Core\ORM\Services\PropertySerializationService;
@@ -51,7 +51,7 @@ trait MapsRowToModel
      */
     private static function castAndSetOrFail(Model $model, ReflectionProperty $property, mixed $value): void
     {
-        if(! $property->getAttributes(ORM::class)) {
+        if(! $property->getAttributes(Orm::class)) {
             throw ORMMappingException::propertyNotAttributed($property->getName());
         }
 
@@ -66,9 +66,12 @@ trait MapsRowToModel
                 throw ORMMappingException::missingTypeDeclaration($property->getName());
             }
 
-            $property->setValue(
-                objectOrValue: $model,
-                value: PropertySerializationService::deserialize($type, $value)
+            // setRawValue instead of setValue, so property set hooks don't run when loading a row.
+            // values from the DB are already in their final form, ex. the password hook would hash the stored hash again
+            // and login would never match. hooks still run on every normal assignment in app code, ex. `$user->email = ...`.
+            $property->setRawValue(
+                $model,
+                PropertySerializationService::deserialize($type, $value)
             );
         }
         catch(Error $e) {

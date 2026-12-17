@@ -6,13 +6,13 @@ Aplikace je MVC postavené na frameworku. Modely v `src/Models/` mapují tabulky
 
 Routy jsou v `src/Http/routes.php` a `src/Http/auth.php`. Oprávnění se nekontrolují v kontrolerech, ale už při registraci routy. Každá role má vlastní podtřídu `Route`, která v konstruktoru přidá middleware a u administrace i prefix `/admin`.
 
-| Třída routy | Prefix | Kdo projde |
-|------------------------------|---------------|-------------------------------------------------------|
-| `Route` | | kdokoli, přihlášení a registrace |
-| `AuthedRoute` | | přihlášený uživatel s libovolnou rolí |
-| `ReporterRoute` | | oznamovatel |
-| `DispatcherRoute` | `/admin` | dispečer |
-| `AdministratorRoute` | `/admin` | administrátor |
+| Třída routy          | Prefix   | Kdo projde                            |
+|----------------------|----------|---------------------------------------|
+| `Route`              |          | kdokoli, přihlášení a registrace      |
+| `AuthedRoute`        |          | přihlášený uživatel s libovolnou rolí |
+| `ReporterRoute`      |          | oznamovatel                           |
+| `DispatcherRoute`    | `/admin` | dispečer                              |
+| `AdministratorRoute` | `/admin` | administrátor                         |
 
 Zápis `AdministratorRoute::get('/stops/{stop%m}', StopFormController::class)` tak vytvoří routu `/admin/stops/{stop%m}`, kterou otevře jen administrátor. Funguje to díky tomu, že pojmenované konstruktory v `Route` vytvářejí objekt přes `new static`.
 

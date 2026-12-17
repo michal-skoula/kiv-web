@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Core\ORM\Attributes\HasChildren;
-use Core\ORM\Attributes\ORM;
+use Core\ORM\Attributes\Orm;
 use Core\ORM\Model;
 use Core\Routing\Objects\File;
 use DateTimeImmutable;
@@ -12,21 +12,21 @@ class Stop extends Model
 {
     public static string $table = 'stops';
 
-    #[ORM] public string $gtfs_id;
+    #[Orm] public string $gtfs_id;
 
-    #[ORM] public string $name;
+    #[Orm] public string $name;
 
-    #[ORM] public ?string $info;
+    #[Orm] public ?string $info;
 
-    #[ORM] public ?string $url;
+    #[Orm] public ?string $url;
 
-    #[ORM] public string $lat;
+    #[Orm] public string $lat;
 
-    #[ORM] public string $lon;
+    #[Orm] public string $lon;
 
-    #[ORM] public ?File $image = null;
+    #[Orm] public ?File $image = null;
 
-    #[ORM] public DateTimeImmutable $created_at;
+    #[Orm] public DateTimeImmutable $created_at;
 
     /** @return Report[] */
     #[HasChildren(Report::class, 'stop_id')]

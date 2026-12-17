@@ -28,7 +28,7 @@ Oznamovatel a technik používají mobilní část na `/login`, dispečer a admi
 
 - **Routing.** Typované parametry v definici routy, `{report%m}` rovnou načte model `Report` z databáze a neexistující id skončí jako nenalezená stránka.
 - **Middleware.** Rozhraní s jednou metodou, která vrátí `null` nebo hotovou odpověď. Role se hlídají podtřídami `Route`, třeba `DispatcherRoute::get(...)`.
-- **ORM.** Active Record nad PDO. Sloupce jsou vlastnosti s atributem `#[ORM]`, relace metody s `#[BelongsTo]` a `#[HasChildren]`, eager loading přes `with: [...]`. Enumy, data, pole i vlastní třídy se převádějí podle typu vlastnosti.
+- **ORM.** Active Record nad PDO. Sloupce jsou vlastnosti s atributem `#[Orm]`, relace metody s `#[BelongsTo]` a `#[HasChildren]`, eager loading přes `with: [...]`. Enumy, data, pole i vlastní třídy se převádějí podle typu vlastnosti.
 - **Session.** Flash zprávy, chyby validace a původní vstup formuláře pro jeden další požadavek.
 - **Nahrávání souborů.** Typ podle obsahu souboru, náhodné jméno, úložiště mimo `public/`.
 - **Migrace.** SQL soubory s blokem UP a DOWN, konzolový migrátor s dávkami a transakcemi.

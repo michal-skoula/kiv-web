@@ -21,9 +21,11 @@ use App\Http\Controllers\Issues\MapController;
 use App\Http\Controllers\StopImageController;
 use App\Http\Controllers\Tasks\TaskIndexController;
 use App\Http\Middleware\MustHaveRole;
+use App\Http\Controllers\Admin\Routes\RouteDeleteController;
 use App\Http\Controllers\Admin\Routes\RouteFormController;
 use App\Http\Controllers\Admin\Routes\RouteIndexController;
 use App\Http\Controllers\Admin\Routes\RouteSaveController;
+use App\Http\Controllers\Admin\Stops\StopDeleteController;
 use App\Http\Controllers\Admin\Stops\StopFormController;
 use App\Http\Controllers\Admin\Stops\StopIndexController;
 use App\Http\Controllers\Admin\Stops\StopSaveController;
@@ -67,12 +69,14 @@ AdministratorRoute::get('/stops/create', StopFormController::class);
 AdministratorRoute::post('/stops', StopSaveController::class);
 AdministratorRoute::get('/stops/{stop%m}', StopFormController::class);
 AdministratorRoute::post('/stops/{stop%m}', StopSaveController::class);
+AdministratorRoute::post('/stops/{stop%m}/delete', StopDeleteController::class);
 
 AdministratorRoute::get('/routes', RouteIndexController::class);
 AdministratorRoute::get('/routes/create', RouteFormController::class);
 AdministratorRoute::post('/routes', RouteSaveController::class);
 AdministratorRoute::get('/routes/{transportRoute%m}', RouteFormController::class);
 AdministratorRoute::post('/routes/{transportRoute%m}', RouteSaveController::class);
+AdministratorRoute::post('/routes/{transportRoute%m}/delete', RouteDeleteController::class);
 
 // App
 AuthedRoute::get('/', MapController::class);

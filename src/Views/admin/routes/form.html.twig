@@ -119,7 +119,6 @@
         <div id="delete-route" popover class="m-auto w-full max-w-md flex-col gap-4 rounded-3xl bg-paper p-7 text-ink shadow-float backdrop:bg-ink/40 open:flex" role="alertdialog" aria-labelledby="delete-route-title">
             <h2 id="delete-route-title" class="font-display font-semibold tracking-tight leading-display text-3xl">Smazat linku {{ line.short_name }}?</h2>
             <p>Smaže se jen linka a její trasa na mapě. Zastávky i hlášení zůstanou.</p>
-            {# TODO(twig): the POST /admin/routes/{route}/delete route is being added; this action assumes that URL. #}
             <form method="post" action="/admin/routes/{{ line.id }}/delete" class="flex flex-wrap gap-2">
                 {# CSRF #}
                 <button type="submit" class="btn border-danger bg-danger text-white hover:bg-danger/90">Smazat linku</button>

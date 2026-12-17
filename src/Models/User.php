@@ -5,7 +5,7 @@ namespace App\Models;
 use App\Enums\Role;
 use Core\Exceptions\ORMException;
 use Core\ORM\Attributes\HasChildren;
-use Core\ORM\Attributes\ORM;
+use Core\ORM\Attributes\Orm;
 use Core\ORM\Model;
 use DateTimeImmutable;
 
@@ -13,23 +13,27 @@ class User extends Model
 {
     public static string $table = 'users';
 
-    #[ORM]
+    #[Orm]
     public string $name;
 
-    #[ORM]
-    public string $email;
+    #[Orm]
+    private(set) string $email {
+        set => self::normalizeEmail($value);
+    }
 
     /** bcrypt hash, private so it can't end up leaked in some random log or dump. */
-    #[ORM]
-    private string $password;
+    #[Orm]
+    private string $password {
+        set => password_hash($value, PASSWORD_BCRYPT);
+    }
 
-    #[ORM]
+    #[Orm]
     public Role $role;
 
-    #[ORM]
+    #[Orm]
     public bool $is_disabled = false;
 
-    #[ORM]
+    #[Orm]
     public readonly DateTimeImmutable $created_at;
 
     /** @return Report[] */
@@ -66,9 +70,9 @@ class User extends Model
         $user = new static();
         $user->name = $name;
         $user->role = $role;
-        $user->email = self::normalizeEmail($email);
+        $user->email = $email;
         $user->created_at = new DateTimeImmutable();
-        $user->setPassword($password);
+        $user->password = $password;
 
         return $user;
     }
@@ -88,12 +92,6 @@ class User extends Model
     public function getPasswordHash(): string
     {
         return $this->password;
-    }
-
-    public function setPassword(string $password): void
-    {
-        // bcrypt is the PASSWORD_DEFAULT, but who knows when that'll randomly change lol.
-        $this->password = password_hash($password, PASSWORD_BCRYPT);
     }
 
     public function is(Role ...$roles): bool
